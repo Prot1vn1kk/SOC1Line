@@ -21,7 +21,7 @@ export function QuestionCard({ question, seed, picked, onPick, reveal, label }: 
   return (
     <section className="card question" data-open={!shown} aria-label={label ?? 'Вопрос'}>
       {label && <p className="label">{label}</p>}
-      {question.situation && <p className="situation">{question.situation}</p>}
+      {question.situation && <p className={question.situation.includes('\n') ? 'situation code' : 'situation'}>{question.situation}</p>}
       <h3>{question.question}</h3>
       <div className="options">
         {order.map((i, place) => {
