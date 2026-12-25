@@ -1,10 +1,13 @@
 import { defineConfig } from '@playwright/test'
 
+// SITE=https://… — проверить уже опубликованный сайт вместо локальной сборки.
+const site = process.env.SITE
+
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: site ?? 'http://localhost:4173',
     // Берём уже установленный браузер, чтобы ничего не скачивать.
     channel: process.platform === 'win32' ? 'msedge' : 'chrome',
     viewport: { width: 360, height: 740 },
@@ -12,7 +15,7 @@ export default defineConfig({
     isMobile: true,
     locale: 'ru-RU',
   },
-  webServer: {
+  webServer: site ? undefined : {
     command: 'npm run preview -- --port 4173 --strictPort',
     url: 'http://localhost:4173',
     reuseExistingServer: false,

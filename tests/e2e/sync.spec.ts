@@ -31,7 +31,7 @@ test('прогресс переходит с компьютера на теле�
     const context = await browser.newContext()
     await github.attach(context)
     const page = await context.newPage()
-    await page.goto('http://localhost:4173/#/progress')
+    await page.goto('/#/progress')
     return page
   }
   const connect = async (page: Awaited<ReturnType<typeof open>>, token: string) => {
@@ -39,7 +39,7 @@ test('прогресс переходит с компьютера на теле�
     await page.getByRole('button', { name: 'Подключить' }).click()
   }
   const answerFirst = async (page: Awaited<ReturnType<typeof open>>, lesson: string) => {
-    await page.goto(`http://localhost:4173/#/lesson/00-start/${lesson}`)
+    await page.goto(`/#/lesson/00-start/${lesson}`)
     await page.getByRole('button', { name: 'К вопросам' }).click()
     await page.locator('.option').first().click()
   }
@@ -57,13 +57,13 @@ test('прогресс переходит с компьютера на теле�
   // Телефон: свой ответ уже есть, после подключения видны оба урока.
   const phone = await open()
   await answerFirst(phone, '02-os')
-  await phone.goto('http://localhost:4173/#/progress')
+  await phone.goto('/#/progress')
   await connect(phone, TOKEN)
   await expect(phone.getByText('Нашёл ваше сохранение')).toBeVisible()
   await expect.poll(() => Object.keys(github.saved().lessons).sort()).toEqual(['00-start/01-computer', '00-start/02-os'])
 
   // Компьютер забирает урок с телефона при следующем открытии.
-  await computer.goto('http://localhost:4173/#/')
+  await computer.goto('/#/')
   await computer.reload()
   await expect(computer.locator('.lessons').getByText('начат', { exact: true })).toHaveCount(2)
 
@@ -75,7 +75,7 @@ test('прогресс переходит с компьютера на теле�
 
   // Токена нет в файле экспорта и в самом сохранении.
   expect(JSON.stringify(github.saved())).not.toContain(TOKEN)
-  await computer.goto('http://localhost:4173/#/progress')
+  await computer.goto('/#/progress')
   await computer.getByRole('button', { name: 'Отключить' }).click()
   expect(await computer.evaluate(() => JSON.stringify(localStorage))).not.toContain(TOKEN)
 })
