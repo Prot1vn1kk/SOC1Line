@@ -120,7 +120,7 @@ function Test({ moduleId, title, test }: { moduleId: string; title: string; test
           Назад
         </button>
         {at < questions.length - 1 ? (
-          <button disabled={!(q.id in own.draft)} onClick={() => setAt(at + 1)}>
+          <button disabled={!(q.id in own.draft)} onClick={() => setAt(at + 1)} data-next>
             Следующий
           </button>
         ) : (

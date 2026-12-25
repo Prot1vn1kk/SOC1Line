@@ -96,15 +96,19 @@
     ]
   },
   "vm": {
-    "system": "Ubuntu",
+    "system": "Kali Linux",
     "steps": [
-      { "command": "id", "look": "Покажет ваш UID и группы. Убедитесь, что UID не равен 0." },
+      { "command": "id", "look": "Покажет ваш UID и группы. Убедитесь, что UID не равен 0: с версии 2020.1 Kali по умолчанию работает под обычным пользователем." },
       { "command": "ls -l /etc/passwd /etc/shadow", "look": "Сравните начало строк. У passwd буква r стоит и в последней тройке символов: его могут читать все." },
-      { "command": "cat /etc/shadow", "look": "Должен прийти отказ: Permission denied. Так и задумано." },
-      { "command": "sudo id", "look": "Система спросит ваш пароль, а потом покажет uid=0(root): команда выполнилась с правами root." }
-    ]
+      { "command": "cat /etc/shadow", "look": "Должен прийти отказ: Permission denied или «Отказано в доступе». Так и задумано." },
+      { "command": "sudo id", "look": "Система спросит ваш пароль, а потом покажет uid=0(root): команда выполнилась с правами root." },
+      { "command": "passwd", "look": "Сменит ваш пароль. В готовых образах Kali пользователь и пароль известны всем: kali и kali. Если вы его ещё не меняли, сделайте это сейчас." }
+    ],
+    "ubuntu": "Команды те же. Пароль вы задавали сами при установке, поэтому последний шаг можно пропустить."
   },
   "sources": [
+    { "title": "Kali: пользователь и пароль по умолчанию", "url": "https://www.kali.org/docs/introduction/default-credentials/" },
+    { "title": "Kali: всё о sudo", "url": "https://www.kali.org/docs/general-use/sudo/" },
     { "title": "Microsoft Learn: локальные учётные записи Windows", "url": "https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/local-accounts" },
     { "title": "Microsoft Learn: контроль учётных записей (UAC)", "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/" },
     { "title": "NIST: определение least privilege", "url": "https://csrc.nist.gov/glossary/term/least_privilege" },

@@ -46,6 +46,8 @@ export function ProgressPage() {
         Пройдено уроков: {done} из {allLessons.length}.
       </p>
 
+      <div className="halves">
+      <section>
       <h2>Навыки</h2>
       <ul className="skills">
         {allLessons.map((l) => (
@@ -73,6 +75,8 @@ export function ProgressPage() {
           })}
       </ul>
 
+      </section>
+      <section>
       <h2>Проверка с Claude</h2>
       <p>Кнопка копирует оценки и слабые темы. Вставьте текст в чат, и Claude проверит вас устно.</p>
       <div className="buttons">
@@ -117,6 +121,8 @@ export function ProgressPage() {
       >
         Удалить прогресс
       </button>
+      </section>
+      </div>
     </>
   )
 }

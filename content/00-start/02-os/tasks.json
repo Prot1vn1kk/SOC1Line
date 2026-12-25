@@ -86,13 +86,16 @@
     ]
   },
   "vm": {
-    "system": "Ubuntu",
+    "system": "Kali Linux",
     "steps": [
-      { "command": "cat /etc/os-release", "look": "Покажет название и версию дистрибутива. Найдите строку PRETTY_NAME." },
-      { "command": "uname -r", "look": "Покажет версию ядра Linux. Именно её сверяют со списком исправленных уязвимостей." }
-    ]
+      { "command": "cat /etc/os-release", "look": "Покажет название и версию дистрибутива. В строке PRETTY_NAME должно быть слово Kali, а в ID_LIKE — debian: на нём основана Kali." },
+      { "command": "uname -r", "look": "Покажет версию ядра. Её сверяют со списком исправленных уязвимостей. У Kali ядро своё, поэтому в версии обычно есть слово kali." }
+    ],
+    "ubuntu": "Команды те же, но в PRETTY_NAME будет Ubuntu."
   },
   "sources": [
+    { "title": "Kali: что это за система", "url": "https://www.kali.org/docs/introduction/what-is-kali-linux/" },
+    { "title": "Kali: кому подходит и чем отличается", "url": "https://www.kali.org/docs/introduction/should-i-use-kali-linux/" },
     { "title": "NIST: определение operating system", "url": "https://csrc.nist.gov/glossary/term/operating_system" },
     { "title": "Microsoft Learn: пользовательский режим и режим ядра", "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode" },
     { "title": "CISA: исправления и обновления программ", "url": "https://www.cisa.gov/news-events/news/understanding-patches-and-software-updates" },

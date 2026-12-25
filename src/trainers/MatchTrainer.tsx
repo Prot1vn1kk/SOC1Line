@@ -42,7 +42,7 @@ export function MatchTrainer({ task, seed, solved, onSolve }: Props) {
       <h3>{task.title}</h3>
       <p>{task.intro}</p>
       {open.length > 0 ? (
-        <>
+        <div className="board">
           <div className="terms">
             {terms
               .filter((i) => !isSolved(i))
@@ -72,7 +72,7 @@ export function MatchTrainer({ task, seed, solved, onSolve }: Props) {
                 </button>
               ))}
           </div>
-        </>
+        </div>
       ) : (
         <Verdict ok>Все пары собраны.</Verdict>
       )}

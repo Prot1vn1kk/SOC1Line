@@ -96,15 +96,17 @@
     ]
   },
   "vm": {
-    "system": "Ubuntu",
+    "system": "Kali Linux",
     "steps": [
-      { "command": "ps -p 1 -o pid,ppid,user,comm", "look": "Покажет самый первый процесс. На обычной Ubuntu в последнем столбце будет systemd." },
-      { "command": "ps -p $$ -o pid,ppid,comm", "look": "Покажет вашу командную оболочку. Запомните число в столбце PPID." },
-      { "command": "ps -p $PPID -o pid,comm", "look": "Покажет её родителя. Номер должен совпасть с тем, что вы запомнили." },
+      { "command": "ps -p 1 -o pid,ppid,user,comm", "look": "Покажет самый первый процесс. В последнем столбце должен быть systemd." },
+      { "command": "ps -p $$ -o pid,ppid,comm", "look": "Покажет вашу командную оболочку, в Kali это zsh. Запомните число в столбце PPID." },
+      { "command": "ps -p $PPID -o pid,comm", "look": "Покажет её родителя: обычно это программа терминала. Номер должен совпасть с тем, что вы запомнили." },
       { "command": "systemctl list-units --type=service --state=running", "look": "Покажет работающие службы. Для выхода из списка нажмите q." }
-    ]
+    ],
+    "ubuntu": "Во второй команде вместо zsh будет bash."
   },
   "sources": [
+    { "title": "Kali: оболочка ZSH по умолчанию", "url": "https://www.kali.org/blog/kali-linux-2020-4-release/" },
     { "title": "Microsoft Learn: процессы и потоки", "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/about-processes-and-threads" },
     { "title": "Microsoft Learn: номера процессов", "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/process-handles-and-identifiers" },
     { "title": "Microsoft Learn: службы Windows", "url": "https://learn.microsoft.com/en-us/windows/win32/services/services" },

@@ -19,12 +19,12 @@ export function QuestionCard({ question, seed, picked, onPick, reveal, label }: 
   const shown = answered && reveal
   const right = question.options[question.answer]!
   return (
-    <section className="card question" aria-label={label ?? 'Вопрос'}>
+    <section className="card question" data-open={!shown} aria-label={label ?? 'Вопрос'}>
       {label && <p className="label">{label}</p>}
       {question.situation && <p className="situation">{question.situation}</p>}
       <h3>{question.question}</h3>
       <div className="options">
-        {order.map((i) => {
+        {order.map((i, place) => {
           const option = question.options[i]!
           const state = !shown
             ? picked === i
@@ -43,7 +43,8 @@ export function QuestionCard({ question, seed, picked, onPick, reveal, label }: 
                 disabled={shown}
                 onClick={() => onPick(i)}
               >
-                {option.text}
+                <kbd aria-hidden="true">{place + 1}</kbd>
+                <span>{option.text}</span>
               </button>
               {shown && state === 'rest' && <p className="why">{sentence(option.why)}</p>}
             </div>

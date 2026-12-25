@@ -106,7 +106,7 @@ function Card({ cardKey, onAnswer, onNext }: { cardKey: string; onAnswer: (ok: b
         }}
       />
       <div className="buttons">
-        <button disabled={picked === undefined} onClick={onNext}>
+        <button disabled={picked === undefined} onClick={onNext} data-next>
           Следующий
         </button>
       </div>

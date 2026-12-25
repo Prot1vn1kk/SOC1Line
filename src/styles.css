@@ -95,7 +95,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .rail li { height: 5px; border-radius: 3px; background: var(--line); margin: 0; }
 .rail li.past { background: #8d7038; }
 .rail li.now { background: var(--signal); }
-.rail span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rail span, .rail button { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .step-title { margin-top: 0; }
 .group { margin-top: 1.5rem; }
 .prose h2 { font-size: 1.2rem; }
@@ -165,4 +165,87 @@ progress::-moz-progress-bar { background: var(--signal); }
   .tabs a.active { border-bottom-color: var(--signal); }
   .hero .button { display: inline-flex; margin-right: .75rem; }
   .card { padding: 1.4rem 1.5rem; }
+}
+
+/* Части, которые нужны только на компьютере */
+.side, .contents, .option kbd, .copy { display: none; }
+.option { gap: .7rem; }
+.command { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+kbd {
+  display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .35rem; flex: none;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--muted); font: 400 .8rem var(--mono);
+}
+
+@media (min-width: 700px) {
+  .copy { display: inline-flex; min-height: 40px; padding: .3rem .8rem; font-size: .9rem; font-weight: 400; flex: none; }
+  .command { background: var(--bg); border-radius: 8px; padding: .4rem .4rem .4rem .9rem; }
+  .vm .command code { padding: 0; }
+}
+
+@media (min-width: 1080px) {
+  body { font-size: 1.03rem; }
+  #root { display: grid; grid-template-columns: 18rem minmax(0, 1fr); }
+  .top { display: none; }
+  main { width: 100%; max-width: 72rem; margin: 0; padding: 2.75rem 3.5rem 4rem; }
+
+  /* Боковое меню */
+  .side {
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    padding: 1.5rem 1rem; background: var(--panel); border-right: 1px solid var(--line);
+  }
+  .side .brand { font-size: 1.15rem; padding: 0 .75rem 1.25rem; }
+  .side ul { list-style: none; padding: 0; margin: 0; }
+  .side li { margin: 0; }
+  .side h2 { font-size: .95rem; margin: 1.5rem .75rem .4rem; }
+  .side li a {
+    display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 40px;
+    padding: .4rem .75rem; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: .95rem; line-height: 1.3;
+  }
+  .side li a:hover { background: var(--panel-2); color: var(--text); }
+  .side li a.active { background: var(--panel-2); color: var(--text); box-shadow: inset 3px 0 0 var(--signal); }
+  .side small { white-space: nowrap; font-family: var(--mono); font-size: .8rem; }
+  .keys { margin: auto .75rem 0; padding-top: 1.5rem; color: var(--muted); font-size: .85rem; line-height: 2.1; }
+
+  /* Программа: готовый модуль во всю ширину, будущие — по два в ряд */
+  .hero p { max-width: 42rem; }
+  .modules { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+  .modules > li:not(.closed) { grid-column: 1 / -1; }
+  .modules > li:not(.closed) .lessons { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+
+  /* Урок */
+  .rail { gap: 8px; max-width: 46rem; margin-bottom: 2rem; }
+  .rail li { height: auto; background: none; border-top: 4px solid var(--line); border-radius: 0; }
+  .rail li.past { background: none; border-color: #8d7038; }
+  .rail li.now { background: none; border-color: var(--signal); }
+  .rail span, .rail button {
+    position: static; width: auto; height: auto; clip-path: none; overflow: visible; display: block;
+    padding: .4rem 0; font-size: .88rem; line-height: 1.4; font-weight: 400; color: var(--muted); background: none; border: 0; text-align: left;
+  }
+  .rail .now span { color: var(--text); }
+  .rail button:hover { text-decoration: underline; color: var(--text); }
+  .reading { display: grid; grid-template-columns: minmax(0, 46rem); }
+  .card, article > .buttons, article > p { max-width: 52rem; }
+  .option kbd { display: inline-grid; }
+  .why { margin-left: 3.4rem; }
+
+  /* Схема из 2–4 шагов идёт слева направо */
+  .flow.wide { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2rem; }
+  .flow.wide li { margin: 0; }
+  .flow.wide li:not(:last-child)::after { content: '→'; left: auto; right: -2rem; width: 2rem; text-align: center; bottom: auto; top: 50%; transform: translateY(-50%); }
+
+  /* Сопоставление: слова слева, описания справа */
+  .board { display: grid; grid-template-columns: minmax(12rem, 2fr) 3fr; column-gap: 1.5rem; align-items: start; }
+  .board .match-message { grid-column: 1 / -1; order: -1; min-height: 4.5rem; }
+  .board .terms { flex-direction: column; flex-wrap: nowrap; }
+  .board .chip { justify-content: flex-start; text-align: left; overflow-wrap: anywhere; min-height: 48px; }
+
+  .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+  .halves h2:first-child { margin-top: 1rem; }
+}
+
+@media (min-width: 1320px) {
+  .reading { grid-template-columns: minmax(0, 46rem) 13rem; gap: 3.5rem; }
+  .contents { display: block; position: sticky; top: 2rem; align-self: start; }
+  .contents .link { display: block; min-height: 0; padding: .35rem 0; text-align: left; text-decoration: none; color: var(--muted); font-size: .92rem; }
+  .contents .link:hover { color: var(--text); text-decoration: underline; }
 }

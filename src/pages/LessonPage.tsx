@@ -15,7 +15,8 @@ import { update, useProgress } from '../storage/store'
 import { MatchTrainer } from '../trainers/MatchTrainer'
 import { QuestionCard } from '../trainers/QuestionCard'
 import { LoadError, Loading, plural, Score, sentence } from '../ui/bits'
-import { LessonText } from '../ui/LessonText'
+import { CopyButton } from '../ui/CopyButton'
+import { LessonText, TextContents } from '../ui/LessonText'
 import { useLoaded } from '../ui/useLoaded'
 
 const STEPS = ['Теория', 'Вопросы', 'Практика', 'Своими словами', 'Итог']
@@ -144,7 +145,7 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
       <ol className="rail" aria-label="Шаги урока">
         {STEPS.map((name, i) => (
           <li key={name} className={i < step ? 'past' : i === step ? 'now' : ''} aria-current={i === step || undefined}>
-            <span>{name}</span>
+            {i < step ? <button onClick={() => go(i)}>{name}</button> : <span>{name}</span>}
           </li>
         ))}
       </ol>
@@ -154,9 +155,14 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
 
       {step === 0 && (
         <>
-          <LessonText>{text}</LessonText>
-          <Sources tasks={tasks} />
-          <Buttons next="К вопросам" onNext={() => go(1)} />
+          <div className="reading">
+            <div>
+              <LessonText>{text}</LessonText>
+              <Sources tasks={tasks} />
+              <Buttons next="К вопросам" onNext={() => go(1)} />
+            </div>
+            <TextContents text={text} />
+          </div>
         </>
       )}
 
@@ -207,7 +213,7 @@ function Buttons(props: { onBack?: () => void; next: string; onNext: () => void;
           Назад
         </button>
       )}
-      <button onClick={props.onNext} disabled={left > 0}>
+      <button onClick={props.onNext} disabled={left > 0} data-next>
         {props.next}
       </button>
       {left > 0 && <p className="muted small">Осталось {plural(left, 'задание', 'задания', 'заданий')}.</p>}
@@ -236,17 +242,25 @@ function Sources({ tasks }: { tasks: LessonTasks }) {
 function VmTask({ vm }: { vm: NonNullable<LessonTasks['vm']> }) {
   return (
     <section className="card vm">
-      <p className="label">Задание на виртуалке: {vm.system}</p>
+      <p className="label">Задание в {vm.system}</p>
       <h3>Настоящие команды</h3>
-      <p>Их не нужно вводить на сайте. Откройте терминал в своей виртуальной машине и выполните команды по порядку.</p>
+      <p>Их не нужно вводить на сайте. Откройте терминал в своей системе и выполните команды по порядку.</p>
       <ol>
         {vm.steps.map((s) => (
           <li key={s.command}>
-            <code>{s.command}</code>
+            <div className="command">
+              <code>{s.command}</code>
+              <CopyButton text={s.command} />
+            </div>
             <p>{s.look}</p>
           </li>
         ))}
       </ol>
+      {vm.ubuntu && (
+        <p className="muted small">
+          <b>Если у вас Ubuntu.</b> {vm.ubuntu}
+        </p>
+      )}
     </section>
   )
 }

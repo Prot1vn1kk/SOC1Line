@@ -63,6 +63,8 @@ export const lessonSchema = z.object({
     .object({
       system: text,
       steps: z.array(z.object({ command: text, look: text })).min(1),
+      /** Чем отличается то же задание на Ubuntu. */
+      ubuntu: text.optional(),
     })
     .optional(),
   sources: z.array(z.object({ title: text, url: z.url({ protocol: /^https$/ }) })).min(1),

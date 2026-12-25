@@ -7,6 +7,8 @@ import { ProgressPage } from './pages/ProgressPage'
 import { ReviewPage } from './pages/ReviewPage'
 import { TestPage } from './pages/TestPage'
 import { useProgress, useStorageProblem } from './storage/store'
+import { Sidebar } from './ui/Sidebar'
+import { useHotkeys } from './ui/useHotkeys'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -30,10 +32,12 @@ function StorageWarning() {
 }
 
 export function App() {
+  useHotkeys()
   const due = dueReviews(useProgress(), localDay()).length
   return (
     <HashRouter>
       <ScrollToTop />
+      <Sidebar />
       <header className="top">
         <Link to="/" className="brand">
           SOC<b>1</b>Line

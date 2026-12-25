@@ -96,12 +96,14 @@
     ]
   },
   "vm": {
-    "system": "Ubuntu",
+    "system": "Kali Linux",
     "steps": [
       { "command": "ls /", "look": "Покажет папки в корне. Найдите etc, home, tmp и var." },
       { "command": "ls -l /var/log", "look": "Покажет журналы. Запомните два-три имени: в модуле о Linux мы их откроем." },
-      { "command": "touch ~/Test.txt ~/test.txt && ls ~", "look": "Создаст два пустых файла в вашей личной папке. Убедитесь, что Linux считает их разными." }
-    ]
+      { "command": "touch ~/Test.txt ~/test.txt && ls ~", "look": "Создаст два пустых файла в вашей личной папке. Убедитесь, что Linux считает их разными." },
+      { "command": "rm ~/Test.txt ~/test.txt", "look": "Удалит оба учебных файла. Корзины у этой команды нет, поэтому сначала перечитайте имена." }
+    ],
+    "ubuntu": "Команды те же, но набор файлов в /var/log отличается."
   },
   "sources": [
     { "title": "Microsoft Learn: имена файлов и пути", "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file" },

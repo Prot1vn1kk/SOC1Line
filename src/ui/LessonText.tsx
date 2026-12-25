@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm'
 /** Схема из блока ```flow: одна строка — один шаг, «Название | пояснение». */
 function Flow({ source }: { source: string }) {
   return (
-    <ol className="flow">
+    <ol className={`flow ${source.trim().split('\n').length <= 4 ? 'wide' : ''}`}>
       {source
         .trim()
         .split('\n')
@@ -18,6 +18,25 @@ function Flow({ source }: { source: string }) {
           )
         })}
     </ol>
+  )
+}
+
+/** Содержание урока сбоку от текста. Видно только на широком экране. */
+export function TextContents({ text }: { text: string }) {
+  const titles = [...text.matchAll(/^## (.+)$/gm)].map((m) => m[1]!)
+  return (
+    <nav className="contents" aria-label="Содержание урока">
+      <p className="label">В этом уроке</p>
+      {titles.map((title, i) => (
+        <button
+          key={title}
+          className="link"
+          onClick={() => document.querySelectorAll('.prose h2')[i]?.scrollIntoView({ block: 'start' })}
+        >
+          {title}
+        </button>
+      ))}
+    </nav>
   )
 }
 

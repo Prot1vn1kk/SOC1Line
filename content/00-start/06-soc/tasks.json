@@ -109,11 +109,13 @@
     ]
   },
   "vm": {
-    "system": "Ubuntu",
+    "system": "Kali Linux",
     "steps": [
       { "command": "journalctl -n 20 --no-pager", "look": "Покажет 20 последних событий системы. Это обычные события, а не алерты." },
-      { "command": "journalctl -n 5 --no-pager -o short-iso", "look": "Те же события с полной датой. Точное время обязательно для хорошей эскалации." }
-    ]
+      { "command": "sudo -k; sudo ls /root", "look": "Первая часть заставит sudo снова спросить пароль. Введите его один раз неверно, затем верно. Вы только что создали два события." },
+      { "command": "sudo journalctl -t sudo -n 10 --no-pager -o short-iso", "look": "Найдите свои действия: неверный пароль и выполненную команду ls /root. Выпишите время, пользователя и команду, как для эскалации." }
+    ],
+    "ubuntu": "Команды такие же, но запись о неверном пароле может выглядеть немного иначе."
   },
   "sources": [
     { "title": "Microsoft Learn: задачи SOC", "url": "https://learn.microsoft.com/en-us/security/operations/overview" },
