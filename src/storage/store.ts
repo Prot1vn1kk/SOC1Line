@@ -54,5 +54,7 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l)
 }
 
+export const getProgress = () => state
+export const onProgress = subscribe
 export const useProgress = () => useSyncExternalStore(subscribe, () => state)
 export const useStorageProblem = () => useSyncExternalStore(subscribe, () => problem)

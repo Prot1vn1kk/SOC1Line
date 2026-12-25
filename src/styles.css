@@ -57,7 +57,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .brand { font-family: var(--mono); color: var(--text); text-decoration: none; padding: .4rem 0; }
 .brand b { color: var(--signal); }
 .tabs {
-  position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr);
+  position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(4, auto);
   background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs a { display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 56px; color: var(--muted); text-decoration: none; font-size: .95rem; border-top: 3px solid transparent; }
@@ -91,7 +91,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
 /* Урок */
 .crumbs { font-size: .9rem; color: var(--muted); margin-bottom: .5rem; }
-.rail { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0; margin: 1rem 0 1.25rem; }
+.rail { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 0; margin: 1rem 0 1.25rem; }
 .rail li { height: 5px; border-radius: 3px; background: var(--line); margin: 0; }
 .rail li.past { background: #8d7038; }
 .rail li.now { background: var(--signal); }
@@ -157,6 +157,57 @@ progress::-webkit-progress-value { background: var(--signal); border-radius: 3px
 progress::-moz-progress-bar { background: var(--signal); }
 .status:empty { display: none; }
 
+/* Поля ввода */
+input:not([type='file']) {
+  width: 100%; min-width: 0; min-height: 48px; padding: .5rem .75rem; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; font: 400 1rem var(--mono);
+}
+input[aria-invalid='true'] { border-color: var(--bad); }
+.entry { display: flex; gap: .5rem; }
+.entry button { flex: none; }
+.entry + .muted { margin-top: .75rem; }
+
+/* Серия */
+.streak { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 2rem; background: var(--panel); border-radius: 12px; padding: 1rem; margin: 1.5rem 0; }
+.streak p { margin: 0; }
+.streak-number { font-size: 1.1rem; }
+.streak-number b { font: 600 1.9rem/1 var(--mono); color: var(--signal); margin-right: .3rem; }
+.week { list-style: none; display: grid; grid-template-columns: repeat(7, 2.25rem); gap: .35rem; padding: 0; margin: 0; }
+.week li { margin: 0; text-align: center; font-size: .8rem; color: var(--muted); }
+.week i { display: block; height: 8px; border-radius: 4px; background: linear-gradient(var(--signal) 0 0) 0 / var(--fill) 100% no-repeat var(--line); }
+.week .today { color: var(--text); font-weight: 600; }
+
+/* Терминал */
+.lab-tasks { margin-bottom: 1rem; }
+.lab-tasks > :last-child { margin-bottom: 0; }
+.mission h3 { font-weight: 500; font-size: 1.05rem; line-height: 1.45; text-wrap: pretty; }
+.done-list { color: var(--muted); font-size: .92rem; margin-top: .75rem; }
+.done-list summary { min-height: 44px; padding: .6rem 0; cursor: pointer; }
+.terminal { background: #0c0f12; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.screen { height: 17rem; overflow-y: auto; padding: .8rem; font: 400 .84rem/1.5 var(--mono); }
+.screen p { margin: 0; }
+.screen pre { margin: 0 0 .5rem; padding: 0; border: 0; background: none; border-radius: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.screen .typed { overflow-wrap: anywhere; }
+.screen .typed span, .terminal label { color: var(--ok); }
+.screen .err { color: var(--bad); white-space: pre-wrap; }
+.screen .note { font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: .92rem; color: var(--signal); margin-bottom: .6rem; }
+.terminal form { border-top: 1px solid var(--line); padding: .6rem .8rem; }
+.terminal label { display: block; font: 400 .84rem var(--mono); margin-bottom: .35rem; overflow-wrap: anywhere; }
+.quick { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 .8rem .6rem; align-items: center; }
+.quick .second { min-height: 44px; min-width: 40px; padding: 0 .5rem; font: 400 1rem var(--mono); }
+.quick .link { font-size: .92rem; margin-left: .25rem; }
+
+.subnet { display: grid; gap: .75rem; margin-bottom: 1rem; }
+.subnet label { font-size: .95rem; color: var(--muted); }
+
+/* Шпаргалка команд */
+.commands { border-top: 1px solid var(--line); padding: 1rem 0 .25rem; }
+.commands dl { margin: 0; }
+.commands dl div { padding: .5rem 0; }
+.commands dd { color: var(--muted); }
+.commands .example { background: none; padding: 0; color: var(--text); overflow-wrap: anywhere; }
+.commands.later dt, .commands.later dd { opacity: .65; }
+
 @media (min-width: 700px) {
   main { padding: 2rem 1rem 4rem; }
   h1 { font-size: 2.1rem; }
@@ -177,6 +228,8 @@ kbd {
 }
 
 @media (min-width: 700px) {
+  .subnet { grid-template-columns: 1fr 1fr; }
+  .commands dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
   .copy { display: inline-flex; min-height: 40px; padding: .3rem .8rem; font-size: .9rem; font-weight: 400; flex: none; }
   .command { background: var(--bg); border-radius: 8px; padding: .4rem .4rem .4rem .9rem; }
   .vm .command code { padding: 0; }
@@ -204,6 +257,8 @@ kbd {
   .side li a:hover { background: var(--panel-2); color: var(--text); }
   .side li a.active { background: var(--panel-2); color: var(--text); box-shadow: inset 3px 0 0 var(--signal); }
   .side small { white-space: nowrap; font-family: var(--mono); font-size: .8rem; }
+  .side-streak { margin: 0 .75rem 1.25rem; font-size: .9rem; color: var(--muted); }
+  .side-streak b { color: var(--signal); font-weight: 600; }
   .keys { margin: auto .75rem 0; padding-top: 1.5rem; color: var(--muted); font-size: .85rem; line-height: 2.1; }
 
   /* Программа: готовый модуль во всю ширину, будущие — по два в ряд */
@@ -224,6 +279,11 @@ kbd {
   .rail .now span { color: var(--text); }
   .rail button:hover { text-decoration: underline; color: var(--text); }
   .reading { display: grid; grid-template-columns: minmax(0, 46rem); }
+  .card.lab { max-width: none; }
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.75rem; align-items: start; }
+  .screen { height: 24rem; font-size: .9rem; }
+  .quick .second { display: none; }
+  .quick .link { margin: 0; }
   .card, article > .buttons, article > p { max-width: 52rem; }
   .option kbd { display: inline-grid; }
   .why { margin-left: 3.4rem; }

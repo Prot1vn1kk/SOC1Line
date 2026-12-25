@@ -54,9 +54,64 @@ export const casesSchema = z.object({
   questions: z.array(questionSchema).min(1),
 })
 
+/** Задачи на подсети: адреса и ответы считает сайт. */
+export const subnetSchema = z.object({
+  type: z.literal('subnet'),
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: text,
+  intro: text,
+  /** Длины маски, из которых берутся задачи. */
+  prefixes: z.array(z.number().int().min(8).max(30)).min(1),
+  count: z.number().int().min(1).max(6),
+})
+
+const checkSchema = z.strictObject({
+  command: text.optional(),
+  out: text.optional(),
+  match: text.optional(),
+  cwd: text.optional(),
+  exists: text.optional(),
+  missing: text.optional(),
+  file: z.strictObject({ path: text, has: text }).optional(),
+  mode: z.strictObject({ path: text, is: z.string().regex(/^[0-7]{3}$/) }).optional(),
+  gone: z.number().int().optional(),
+  err: text.optional(),
+})
+
+/** Шаг «Linux»: теория в Markdown, выдуманная машина и задания в имитации терминала. */
+export const labSchema = z.strictObject({
+  intro: z.string().min(200),
+  scenario: z.strictObject({
+    user: text,
+    host: text,
+    cwd: z.string().startsWith('/'),
+    files: z.record(z.string().startsWith('/'), z.string()),
+    access: z.record(z.string(), z.string().regex(/^[0-7]{3}( [a-z_-]+){0,2}$/)).optional(),
+    processes: z
+      .array(z.strictObject({ pid: z.number(), ppid: z.number(), user: text, command: text, cpu: z.string().optional() }))
+      .optional(),
+    commands: z.record(z.string(), z.string()).optional(),
+  }),
+  missions: z
+    .array(
+      z.strictObject({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        task: text,
+        hint: text,
+        solution: text,
+        check: checkSchema.refine((c) => Object.keys(c).length > 0, 'пустая проверка'),
+        why: text,
+        repeat: z.boolean().optional(),
+      }),
+    )
+    .min(4)
+    .max(10),
+})
+
 export const lessonSchema = z.object({
   quiz: z.array(questionSchema).min(3).max(5),
-  practice: z.array(z.discriminatedUnion('type', [matchSchema, casesSchema])).min(1),
+  practice: z.array(z.discriminatedUnion('type', [matchSchema, casesSchema, subnetSchema])).min(1),
+  lab: labSchema,
   explain: z.object({ prompt: text, reference: text, checklist: z.array(text).min(2) }),
   /** Настоящие команды для виртуальной машины. */
   vm: z
@@ -83,7 +138,12 @@ export const modulesSchema = z.array(
         id: z.string().regex(/^\d{2}-[a-z0-9-]+$/),
         title: text,
         skill: text,
-        minutes: z.number().int().min(5).max(40),
+        minutes: z.number().int().min(5).max(60),
+        /** Чему учит шаг «Linux» и какие команды в нём новые. */
+        linux: z.object({
+          skill: text,
+          commands: z.array(z.object({ name: text, what: text, example: text })).min(1),
+        }),
       }),
     ),
   }),
@@ -91,6 +151,7 @@ export const modulesSchema = z.array(
 
 export type Question = z.infer<typeof questionSchema>
 export type MatchTask = z.infer<typeof matchSchema>
+export type SubnetPractice = z.infer<typeof subnetSchema>
 export type CasesTask = z.infer<typeof casesSchema>
 export type LessonTasks = z.infer<typeof lessonSchema>
 export type ModuleTest = z.infer<typeof testSchema>

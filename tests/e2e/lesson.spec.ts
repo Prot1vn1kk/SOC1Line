@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import type { LessonTasks, ModuleTest, Question } from '../../src/engine/schema'
+import { makeSubnetTask } from '../../src/engine/subnet'
 
 const json = <T>(path: string) => JSON.parse(readFileSync(`content/${path}`, 'utf8')) as T
-const lessonIds = json<{ lessons: { id: string }[] }[]>('modules.json')[0]!.lessons.map((l) => l.id)
+const allModules = json<{ id: string; lessons: { id: string }[] }[]>('modules.json')
+const lessonIds = allModules[0]!.lessons.map((l) => l.id)
+const lessonCount = allModules.reduce((n, m) => n + m.lessons.length, 0)
 
 /** Страница не должна прокручиваться вбок. */
 async function noSideScroll(page: Page) {
@@ -17,9 +20,9 @@ async function answer(page: Page, label: string, q: Question, right = true) {
   return card
 }
 
-async function passLesson(page: Page, id: string, wrongFirst = false) {
-  const t = json<LessonTasks>(`00-start/${id}/tasks.json`)
-  await page.goto(`/#/lesson/00-start/${id}`)
+async function passLesson(page: Page, id: string, wrongFirst = false, module = '00-start') {
+  const t = json<LessonTasks>(`${module}/${id}/tasks.json`)
+  await page.goto(`/#/lesson/${module}/${id}`)
   await noSideScroll(page)
   await page.getByRole('button', { name: 'К вопросам' }).click()
   for (const [i, q] of t.quiz.entries()) {
@@ -35,10 +38,36 @@ async function passLesson(page: Page, id: string, wrongFirst = false) {
         await page.locator('.chip', { hasText: pair.left }).filter({ hasText: new RegExp(`^${escape(pair.left)}$`) }).click()
         await page.locator(`[data-pair="${i}"]`).click()
       }
+    } else if (task.type === 'subnet') {
+      for (let i = 0; i < task.count; i++) {
+        const s = makeSubnetTask(`${task.id}:${module}/${id}:1:${i}`, task.prefixes)
+        await expect(page.getByText(`Задача ${i + 1} из ${task.count}`)).toBeVisible()
+        await page.getByLabel('Маска').fill(i === 0 ? '255.0.0.0' : s.mask)
+        await page.getByLabel('Адрес сети').fill(s.network)
+        await page.getByLabel('Широковещательный адрес').fill(s.broadcast)
+        await page.getByLabel('Сколько устройств').fill(String(s.hosts))
+        await page.getByRole('button', { name: 'Проверить', exact: true }).click()
+        if (i === 0) {
+          await expect(page.getByText('Проверьте: маска.')).toBeVisible()
+          await page.getByLabel('Маска').fill(s.mask)
+          await page.getByRole('button', { name: 'Проверить', exact: true }).click()
+        }
+      }
+      await expect(page.getByText('Все задачи решены.')).toBeVisible()
     } else {
       for (const [i, q] of task.questions.entries()) await answer(page, `Ситуация ${i + 1} из ${task.questions.length}`, q)
     }
   }
+  await noSideScroll(page)
+  await page.getByRole('button', { name: 'К командам Linux' }).click()
+  await noSideScroll(page)
+  const terminal = page.getByLabel('Команда', { exact: true })
+  for (const m of t.lab.missions) {
+    await expect(page.getByRole('heading', { name: m.task })).toBeVisible()
+    await terminal.fill(m.solution)
+    await terminal.press('Enter')
+  }
+  await expect(page.getByText('Все задания выполнены.')).toBeVisible()
   await noSideScroll(page)
   await page.getByRole('button', { name: 'Дальше', exact: true }).click()
   await page.locator('#note').fill('Объясняю своими словами, как понял тему урока.')
@@ -97,6 +126,42 @@ test('весь модуль 0: шесть уроков, тест, повторе
   await noSideScroll(page)
 })
 
+test('весь модуль 1: сети вместе с Linux', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Пропустить проверку' }).click()
+  for (const { id } of allModules[1]!.lessons) await passLesson(page, id, false, '01-net')
+  await page.goto('/#/commands')
+  await noSideScroll(page)
+  await expect(page.getByText('ip neigh', { exact: true }).first()).toBeVisible()
+})
+
+test('терминал: подсказка снижает оценку, состояние переживает перезагрузку', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const lesson = { step: 3, pass: 1, answers: {}, matches: {}, labs: {}, note: '', selfRating: null, done: false }
+    const p = { version: 1, lessons: { '00-start/03-files': lesson }, skills: {}, tests: {}, review: {}, days: {} }
+    localStorage.setItem('soc1line.progress', JSON.stringify(p))
+  })
+  await page.goto('/#/lesson/00-start/03-files')
+  await page.reload()
+  const terminal = page.getByLabel('Команда', { exact: true })
+  await terminal.fill('cd Dow')
+  await page.getByRole('button', { name: 'Дополнить имя' }).click()
+  await expect(terminal).toHaveValue('cd Downloads/')
+  await page.getByRole('button', { name: 'Подсказка' }).click()
+  await page.getByRole('button', { name: 'Ввод' }).click()
+  await expect(page.getByText('Задание 2 из 8')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('.terminal label')).toHaveText('kali@kali:~/Downloads$')
+  await page.getByText('Выполнено: 1').click()
+  await expect(page.getByText('с подсказкой')).toBeVisible()
+  await terminal.fill('ды')
+  await terminal.press('Enter')
+  await expect(page.getByText('Вы хотели набрать ls')).toBeVisible()
+  await terminal.press('ArrowUp')
+  await expect(terminal).toHaveValue('ды')
+})
+
 test('экспорт, удаление, импорт и копирование для чата', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await passLesson(page, '01-computer', true)
@@ -113,10 +178,34 @@ test('экспорт, удаление, импорт и копирование �
 
   page.on('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'Удалить прогресс' }).click()
-  await expect(page.getByText('Пройдено уроков: 0 из 6')).toBeVisible()
+  await expect(page.getByText(`Пройдено уроков: 0 из ${lessonCount}`)).toBeVisible()
 
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
   await expect(page.getByRole('status')).toContainText('не изменён')
   await page.locator('input[type=file]').setInputFiles(file)
-  await expect(page.getByText('Пройдено уроков: 1 из 6')).toBeVisible()
+  await expect(page.getByText(`Пройдено уроков: 1 из ${lessonCount}`)).toBeVisible()
+})
+
+test('команда терминала приходит на повторение и уходит на 3 дня', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-27T10:00:00') })
+  await page.goto('/')
+  const key = '00-start/06-soc#lab-c6-top'
+  await page.evaluate((k) => {
+    const p = { version: 1, lessons: {}, skills: {}, tests: {}, review: { [k]: { stage: 0, due: '2026-12-27' } }, days: {} }
+    localStorage.setItem('soc1line.progress', JSON.stringify(p))
+  }, key)
+  await page.goto('/#/review')
+  await page.reload()
+  const mission = json<LessonTasks>('00-start/06-soc/tasks.json').lab.missions.find((m) => m.id === 'c6-top')!
+  await expect(page.getByRole('heading', { name: mission.task })).toBeVisible()
+  await noSideScroll(page)
+  const terminal = page.getByLabel('Команда', { exact: true })
+  await terminal.fill(mission.solution)
+  await terminal.press('Enter')
+  await expect(page.getByText('Верно.')).toBeVisible()
+  await page.getByRole('button', { name: 'Следующий' }).click()
+  await expect(page.getByText('верно 1 из 1')).toBeVisible()
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('soc1line.progress')!))
+  expect(saved.review[key]).toEqual({ stage: 1, due: '2026-12-30' })
+  expect(saved.days).toEqual({ '2026-12-27': 1 })
 })

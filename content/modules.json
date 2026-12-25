@@ -4,22 +4,500 @@
     "title": "Старт",
     "about": "Компьютер, операционная система, файлы, процессы, пользователи и работа SOC",
     "lessons": [
-      { "id": "01-computer", "title": "Из чего состоит компьютер", "skill": "Устройство компьютера", "minutes": 20 },
-      { "id": "02-os", "title": "Операционная система и программы", "skill": "Операционная система", "minutes": 20 },
-      { "id": "03-files", "title": "Файлы, папки и пути", "skill": "Файлы и пути", "minutes": 25 },
-      { "id": "04-processes", "title": "Процессы и службы", "skill": "Процессы и службы", "minutes": 25 },
-      { "id": "05-users", "title": "Пользователи и права", "skill": "Пользователи и права", "minutes": 25 },
-      { "id": "06-soc", "title": "Что такое SOC и чем занят L1", "skill": "Работа SOC", "minutes": 30 }
+      {
+        "id": "01-computer",
+        "title": "Из чего состоит компьютер",
+        "skill": "Устройство компьютера",
+        "minutes": 30,
+        "linux": {
+          "skill": "Первые команды",
+          "commands": [
+            {
+              "name": "whoami",
+              "what": "Имя текущего пользователя",
+              "example": "whoami"
+            },
+            {
+              "name": "pwd",
+              "what": "В какой вы папке",
+              "example": "pwd"
+            },
+            {
+              "name": "ls",
+              "what": "Что лежит в папке",
+              "example": "ls /var/log"
+            },
+            {
+              "name": "nproc",
+              "what": "Сколько процессоров доступно",
+              "example": "nproc"
+            },
+            {
+              "name": "free",
+              "what": "Оперативная память",
+              "example": "free -h"
+            },
+            {
+              "name": "df",
+              "what": "Место на дисках",
+              "example": "df -h"
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-os",
+        "title": "Операционная система и программы",
+        "skill": "Операционная система",
+        "minutes": 30,
+        "linux": {
+          "skill": "Чтение файлов и справка",
+          "commands": [
+            {
+              "name": "cat",
+              "what": "Показать файл целиком",
+              "example": "cat /etc/os-release"
+            },
+            {
+              "name": "head",
+              "what": "Начало файла",
+              "example": "head -n 3 /var/log/dpkg.log"
+            },
+            {
+              "name": "tail",
+              "what": "Конец файла",
+              "example": "tail -n 2 /var/log/dpkg.log"
+            },
+            {
+              "name": "uname",
+              "what": "Сведения о ядре",
+              "example": "uname -r"
+            },
+            {
+              "name": "man",
+              "what": "Справка по команде",
+              "example": "man head"
+            },
+            {
+              "name": "apt list",
+              "what": "Какие программы ждут обновления",
+              "example": "apt list --upgradable"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-files",
+        "title": "Файлы, папки и пути",
+        "skill": "Файлы и пути",
+        "minutes": 35,
+        "linux": {
+          "skill": "Файлы в терминале",
+          "commands": [
+            {
+              "name": "cd",
+              "what": "Перейти в папку",
+              "example": "cd Downloads"
+            },
+            {
+              "name": "ls -a",
+              "what": "Показать и скрытые файлы",
+              "example": "ls -la"
+            },
+            {
+              "name": "mkdir",
+              "what": "Создать папку",
+              "example": "mkdir case-01"
+            },
+            {
+              "name": "cp",
+              "what": "Скопировать",
+              "example": "cp report.txt case-01/"
+            },
+            {
+              "name": "mv",
+              "what": "Переместить или переименовать",
+              "example": "mv old.txt new.txt"
+            },
+            {
+              "name": "rm",
+              "what": "Удалить без корзины",
+              "example": "rm old.txt"
+            },
+            {
+              "name": "echo >",
+              "what": "Записать текст в файл",
+              "example": "echo проверено > notes.txt"
+            }
+          ]
+        }
+      },
+      {
+        "id": "04-processes",
+        "title": "Процессы и службы",
+        "skill": "Процессы и службы",
+        "minutes": 35,
+        "linux": {
+          "skill": "Процессы и конвейер",
+          "commands": [
+            {
+              "name": "ps",
+              "what": "Список процессов",
+              "example": "ps -ef"
+            },
+            {
+              "name": "|",
+              "what": "Передать вывод следующей команде",
+              "example": "ps -ef | grep ssh"
+            },
+            {
+              "name": "grep",
+              "what": "Оставить строки с нужным словом",
+              "example": "grep Failed auth.log"
+            },
+            {
+              "name": "kill",
+              "what": "Попросить процесс завершиться",
+              "example": "kill 2044"
+            },
+            {
+              "name": "systemctl status",
+              "what": "Состояние службы",
+              "example": "systemctl status ssh"
+            }
+          ]
+        }
+      },
+      {
+        "id": "05-users",
+        "title": "Пользователи и права",
+        "skill": "Пользователи и права",
+        "minutes": 35,
+        "linux": {
+          "skill": "Права доступа",
+          "commands": [
+            {
+              "name": "id",
+              "what": "Кто я и в каких группах",
+              "example": "id"
+            },
+            {
+              "name": "ls -l",
+              "what": "Права и владелец файла",
+              "example": "ls -l /etc/shadow"
+            },
+            {
+              "name": "sudo",
+              "what": "Выполнить одну команду от root",
+              "example": "sudo cat /etc/shadow"
+            },
+            {
+              "name": "chmod",
+              "what": "Изменить права",
+              "example": "chmod 600 keys.txt"
+            }
+          ]
+        }
+      },
+      {
+        "id": "06-soc",
+        "title": "Что такое SOC и чем занят L1",
+        "skill": "Работа SOC",
+        "minutes": 45,
+        "linux": {
+          "skill": "Поиск в журнале",
+          "commands": [
+            {
+              "name": "wc -l",
+              "what": "Посчитать строки",
+              "example": "wc -l auth.log"
+            },
+            {
+              "name": "grep -c",
+              "what": "Посчитать строки со словом",
+              "example": "grep -c Failed auth.log"
+            },
+            {
+              "name": "cut",
+              "what": "Взять нужное поле",
+              "example": "cut -d \" \" -f 9 auth.log"
+            },
+            {
+              "name": "sort",
+              "what": "Отсортировать",
+              "example": "sort names.txt"
+            },
+            {
+              "name": "uniq -c",
+              "what": "Посчитать повторы",
+              "example": "sort names.txt | uniq -c"
+            }
+          ]
+        }
+      }
     ]
   },
-  { "id": "01-net", "title": "Сети", "about": "IP, маска, MAC, ARP, OSI, TCP и UDP, порты, DNS, DHCP, HTTP, NAT, фаервол", "lessons": [] },
-  { "id": "02-theory", "title": "Теория ИБ", "about": "Конфиденциальность, целостность, доступность, риск, аутентификация и авторизация, хеш и шифрование", "lessons": [] },
-  { "id": "03-attacks", "title": "Атаки", "about": "Фишинг, перебор паролей, DDoS, MITM, SQL-инъекция, XSS, вредоносы, MITRE ATT&CK, Kill Chain", "lessons": [] },
-  { "id": "04-soc", "title": "Работа SOC", "about": "Событие, алерт, инцидент, SIEM, IRP, плейбук, эскалация, agent harness, prompt injection", "lessons": [] },
-  { "id": "05-linux", "title": "Linux", "about": "Командная строка, права, процессы, сеть, логи в /var/log", "lessons": [] },
-  { "id": "06-windows", "title": "Windows", "about": "События 4624, 4625, 4688, 4720, 4740, Sysmon, Active Directory", "lessons": [] },
-  { "id": "07-investigations", "title": "Расследования", "about": "Связка логов, Wireshark, отчёт об инциденте", "lessons": [] },
-  { "id": "08-git", "title": "Git и портфолио", "about": "clone, commit, push, оформление разборов", "lessons": [] },
-  { "id": "09-interview", "title": "Собеседование", "about": "Вопросы по всем модулям, рассказ о себе", "lessons": [] },
-  { "id": "10-next", "title": "Дальше", "about": "Python, CTF", "lessons": [] }
+  {
+    "id": "01-net",
+    "title": "Сети",
+    "about": "IP, маска, MAC, ARP, OSI, TCP и UDP, порты, DNS, DHCP, HTTP, NAT, фаервол — вместе с командами Linux",
+    "lessons": [
+      {
+        "id": "01-ip",
+        "title": "IP-адрес и маска",
+        "skill": "IP-адреса и подсети",
+        "minutes": 45,
+        "linux": {
+          "skill": "Адреса машины",
+          "commands": [
+            {
+              "name": "ip a",
+              "what": "Адреса и сетевые карты",
+              "example": "ip a"
+            },
+            {
+              "name": "ip -br a",
+              "what": "То же коротко",
+              "example": "ip -br a"
+            },
+            {
+              "name": "hostname -I",
+              "what": "Только IP-адреса",
+              "example": "hostname -I"
+            },
+            {
+              "name": "grep -v",
+              "what": "Строки, где слова нет",
+              "example": "grep -v 192.168 hosts.txt"
+            },
+            {
+              "name": "sort -u",
+              "what": "Убрать повторы",
+              "example": "sort -u hosts.txt"
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-mac",
+        "title": "MAC-адрес, ARP и шлюз",
+        "skill": "MAC, ARP и шлюз",
+        "minutes": 40,
+        "linux": {
+          "skill": "Соседи и маршруты",
+          "commands": [
+            {
+              "name": "ip route",
+              "what": "Куда уходят пакеты",
+              "example": "ip route"
+            },
+            {
+              "name": "ip neigh",
+              "what": "Соседи: IP и MAC",
+              "example": "ip neigh"
+            },
+            {
+              "name": "ping -c",
+              "what": "Отвечает ли устройство",
+              "example": "ping -c 4 192.168.10.1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-layers",
+        "title": "Уровни сети и путь пакета",
+        "skill": "Модель OSI",
+        "minutes": 40,
+        "linux": {
+          "skill": "Поиск неисправности",
+          "commands": [
+            {
+              "name": "ip -br link",
+              "what": "Включены ли сетевые карты",
+              "example": "ip -br link"
+            },
+            {
+              "name": "tracepath -n",
+              "what": "Путь до адреса",
+              "example": "tracepath -n 198.51.100.20"
+            },
+            {
+              "name": "resolv.conf",
+              "what": "Какой DNS-сервер настроен",
+              "example": "cat /etc/resolv.conf"
+            }
+          ]
+        }
+      },
+      {
+        "id": "04-ports",
+        "title": "TCP, UDP и порты",
+        "skill": "TCP, UDP и порты",
+        "minutes": 45,
+        "linux": {
+          "skill": "Открытые порты",
+          "commands": [
+            {
+              "name": "ss -tln",
+              "what": "Какие TCP-порты ждут подключений",
+              "example": "ss -tln"
+            },
+            {
+              "name": "ss -tulpn",
+              "what": "Порты и программы, нужен sudo",
+              "example": "sudo ss -tulpn"
+            },
+            {
+              "name": "ss -tn",
+              "what": "Текущие TCP-соединения",
+              "example": "ss -tn"
+            },
+            {
+              "name": "grep -w",
+              "what": "Искать целое слово",
+              "example": "grep -w 22 /etc/services"
+            }
+          ]
+        }
+      },
+      {
+        "id": "05-dns-dhcp",
+        "title": "DNS и DHCP",
+        "skill": "DNS и DHCP",
+        "minutes": 45,
+        "linux": {
+          "skill": "Имена и журнал DNS",
+          "commands": [
+            {
+              "name": "dig",
+              "what": "Спросить DNS-сервер",
+              "example": "dig portal.example"
+            },
+            {
+              "name": "dig +short",
+              "what": "Только ответ",
+              "example": "dig +short portal.example"
+            },
+            {
+              "name": "sort -rn",
+              "what": "Большие числа сверху",
+              "example": "sort -rn counts.txt"
+            },
+            {
+              "name": "head",
+              "what": "Первые строки итога",
+              "example": "sort -rn counts.txt | head -n 3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "06-http",
+        "title": "HTTP и HTTPS",
+        "skill": "HTTP и HTTPS",
+        "minutes": 45,
+        "linux": {
+          "skill": "Журнал веб-сервера",
+          "commands": [
+            {
+              "name": "curl -I",
+              "what": "Только заголовки ответа",
+              "example": "curl -I https://portal.example"
+            },
+            {
+              "name": "cut -f 1,7",
+              "what": "Несколько полей сразу",
+              "example": "cut -d \" \" -f 1,7 access.log"
+            },
+            {
+              "name": "grep ' 404 '",
+              "what": "Точный поиск в кавычках",
+              "example": "grep ' 404 ' access.log"
+            }
+          ]
+        }
+      },
+      {
+        "id": "07-nat-firewall",
+        "title": "NAT и фаервол",
+        "skill": "NAT и фаервол",
+        "minutes": 50,
+        "linux": {
+          "skill": "Журнал фаервола",
+          "commands": [
+            {
+              "name": "nft list ruleset",
+              "what": "Правила фаервола",
+              "example": "sudo nft list ruleset"
+            },
+            {
+              "name": "sort -n",
+              "what": "Сортировать как числа",
+              "example": "sort -n ports.txt"
+            },
+            {
+              "name": ">>",
+              "what": "Дописать в конец файла",
+              "example": "grep deny fw.log >> report.txt"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "02-theory",
+    "title": "Теория ИБ",
+    "about": "Конфиденциальность, целостность, доступность, риск, аутентификация и авторизация, хеш и шифрование",
+    "lessons": []
+  },
+  {
+    "id": "03-attacks",
+    "title": "Атаки",
+    "about": "Фишинг, перебор паролей, DDoS, MITM, SQL-инъекция, XSS, вредоносы, MITRE ATT&CK, Kill Chain",
+    "lessons": []
+  },
+  {
+    "id": "04-soc",
+    "title": "Работа SOC",
+    "about": "Событие, алерт, инцидент, SIEM, IRP, плейбук, эскалация, agent harness, prompt injection",
+    "lessons": []
+  },
+  {
+    "id": "05-linux",
+    "title": "Linux: углубление",
+    "about": "Службы, пакеты, журналы systemd, простые скрипты и разбор взломанного сервера",
+    "lessons": []
+  },
+  {
+    "id": "06-windows",
+    "title": "Windows",
+    "about": "События 4624, 4625, 4688, 4720, 4740, Sysmon, Active Directory",
+    "lessons": []
+  },
+  {
+    "id": "07-investigations",
+    "title": "Расследования",
+    "about": "Связка логов, Wireshark, отчёт об инциденте",
+    "lessons": []
+  },
+  {
+    "id": "08-git",
+    "title": "Git и портфолио",
+    "about": "clone, commit, push, оформление разборов",
+    "lessons": []
+  },
+  {
+    "id": "09-interview",
+    "title": "Собеседование",
+    "about": "Вопросы по всем модулям, рассказ о себе",
+    "lessons": []
+  },
+  {
+    "id": "10-next",
+    "title": "Дальше",
+    "about": "Python, CTF",
+    "lessons": []
+  }
 ]

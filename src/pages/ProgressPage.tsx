@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
-import { allLessons, modules } from '../engine/content'
+import { allLessons, linuxSkill, modules } from '../engine/content'
 import { emptyProgress, skillScore, testPassed } from '../engine/progress'
 import { chatReport, exportFile, parseProgress } from '../storage/transfer'
 import { update, useProgress } from '../storage/store'
 import { Score } from '../ui/bits'
+import { StreakPanel } from '../ui/StreakPanel'
+import { SyncCard } from '../ui/SyncCard'
 
 export function ProgressPage() {
   const p = useProgress()
@@ -46,9 +48,11 @@ export function ProgressPage() {
         Пройдено уроков: {done} из {allLessons.length}.
       </p>
 
+      <StreakPanel progress={p} />
+
       <div className="halves">
       <section>
-      <h2>Навыки</h2>
+      <h2>Навыки SOC</h2>
       <ul className="skills">
         {allLessons.map((l) => (
           <li key={l.key}>
@@ -75,8 +79,19 @@ export function ProgressPage() {
           })}
       </ul>
 
+      <h2>Навыки Linux</h2>
+      <ul className="skills">
+        {allLessons.map((l) => (
+          <li key={l.key}>
+            <span>{l.linux.skill}</span>
+            <Score value={skillScore(p, linuxSkill(l.key))} />
+          </li>
+        ))}
+      </ul>
       </section>
       <section>
+      <SyncCard />
+
       <h2>Проверка с Claude</h2>
       <p>Кнопка копирует оценки и слабые темы. Вставьте текст в чат, и Claude проверит вас устно.</p>
       <div className="buttons">
@@ -84,11 +99,8 @@ export function ProgressPage() {
       </div>
       {manual && <textarea readOnly rows={10} value={report} onFocus={(e) => e.target.select()} aria-label="Прогресс" />}
 
-      <h2>Перенос на другое устройство</h2>
-      <p>
-        Прогресс хранится только в этом браузере. Чтобы продолжить на телефоне или компьютере, сохраните файл здесь и
-        загрузите его там.
-      </p>
+      <h2>Копия в файле</h2>
+      <p>Запасной способ перенести прогресс без GitHub: сохраните файл здесь и загрузите его на другом устройстве.</p>
       <div className="buttons">
         <button className="second" onClick={() => exportFile(p)}>
           Сохранить в файл
@@ -109,11 +121,11 @@ export function ProgressPage() {
       </p>
 
       <h2>Начать с нуля</h2>
-      <p>Удалит все ответы и оценки в этом браузере. Отменить нельзя.</p>
+      <p>Удалит все ответы, оценки и серию. Если подключён GitHub, удалит и там. Отменить нельзя.</p>
       <button
         className="danger"
         onClick={() => {
-          if (confirm('Удалить весь прогресс в этом браузере? Отменить это нельзя.')) {
+          if (confirm('Удалить весь прогресс, в том числе на GitHub, если он подключён? Отменить это нельзя.')) {
             update(emptyProgress)
             setMessage('Прогресс удалён.')
           }

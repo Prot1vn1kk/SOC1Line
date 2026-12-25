@@ -1,0 +1,330 @@
+{
+  "quiz": [
+    {
+      "id": "mac-arp",
+      "question": "Зачем нужен ARP?",
+      "options": [
+        {
+          "text": "Узнать MAC соседа по его IP",
+          "why": "Компьютер спрашивает всю сеть, отвечает владелец адреса"
+        },
+        {
+          "text": "Выдать новому компьютеру свободный IP-адрес",
+          "why": "Адреса выдаёт DHCP, о нём урок 1.5"
+        },
+        {
+          "text": "Найти IP-адрес сайта по имени",
+          "why": "Имена превращает в адреса DNS, о нём тоже урок 1.5"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mac-gateway",
+      "question": "Компьютер 192.168.10.25/24 открывает сайт 198.51.100.20. Кому он передаст данные сначала?",
+      "options": [
+        {
+          "text": "Шлюзу своей сети",
+          "why": "Адрес сайта не из этой сети, дорогу наружу знает шлюз"
+        },
+        {
+          "text": "Сразу серверу сайта по его MAC-адресу",
+          "why": "MAC виден только внутри своей сети, сервер далеко за её пределами"
+        },
+        {
+          "text": "Всем соседям: кто-нибудь передаст",
+          "why": "Всем уходит только вопрос ARP, а не данные"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mac-change",
+      "question": "Ноутбук перенесли из офиса домой. Что почти наверняка изменится?",
+      "options": [
+        {
+          "text": "IP-адрес",
+          "why": "IP зависит от сети, а дома сеть другая"
+        },
+        {
+          "text": "MAC-адрес карты",
+          "why": "Он обычно остаётся: это номер самой карты"
+        },
+        {
+          "text": "Оба адреса останутся прежними",
+          "why": "Домашняя сеть выдаст свой IP-адрес"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mac-poison",
+      "question": "Что сильнее всего похоже на отравление ARP-таблицы?",
+      "options": [
+        {
+          "text": "У шлюза сменился MAC",
+          "why": "Кто-то мог объявить себя шлюзом, чтобы пропускать данные через себя"
+        },
+        {
+          "text": "Соседний компьютер не отвечает на ping",
+          "why": "Он может быть выключен или не отвечать на ping из-за фаервола"
+        },
+        {
+          "text": "В таблице ARP появилась новая запись",
+          "why": "Она появляется при каждом разговоре с новым соседом"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "mac-terms",
+      "title": "Кто за что отвечает",
+      "intro": "Соедините слово с описанием.",
+      "pairs": [
+        {
+          "left": "MAC-адрес",
+          "right": "Номер сетевой карты",
+          "hint": "Шесть пар символов.",
+          "why": "по нему данные доставляют внутри сети"
+        },
+        {
+          "left": "ARP",
+          "right": "Находит номер карты по IP",
+          "hint": "Он спрашивает «у кого этот адрес?».",
+          "why": "вопрос уходит всем, отвечает владелец"
+        },
+        {
+          "left": "Шлюз",
+          "right": "Передаёт данные за пределы сети",
+          "hint": "Дверь наружу.",
+          "why": "через него идёт всё, что адресовано не соседям"
+        },
+        {
+          "left": "Таблица ARP",
+          "right": "Запомненные ответы соседей",
+          "hint": "Нужна, чтобы не спрашивать дважды.",
+          "why": "её показывает ip neigh"
+        },
+        {
+          "left": "Отравление ARP",
+          "right": "Чужой компьютер выдаёт себя за другой",
+          "hint": "Это атака.",
+          "why": "так данные заставляют идти через злоумышленника"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "mac-cases",
+      "title": "Разбор ситуаций",
+      "intro": "Выберите лучший вывод.",
+      "questions": [
+        {
+          "id": "mac-case-same",
+          "situation": "В таблице ARP у шлюза 192.168.10.1 и у компьютера 192.168.10.77 один и тот же MAC-адрес. Вчера у шлюза был другой.",
+          "question": "Что сделать?",
+          "options": [
+            {
+              "text": "Сверить с эталоном и передать на L2",
+              "why": "Один MAC у шлюза и рабочей станции похож на отравление ARP, но нужна проверка"
+            },
+            {
+              "text": "Закрыть: у разных IP часто одинаковый MAC",
+              "why": "Так бывает, если карте дали два адреса, но шлюз и рабочая станция — разные устройства"
+            },
+            {
+              "text": "Заблокировать шлюз, чтобы остановить утечку данных",
+              "why": "Без шлюза вся сеть останется без связи. Такое решение L1 не принимает"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "mac-case-ext",
+          "situation": "В записи трафика компьютер общается с тремя внешними серверами. MAC-адрес получателя везде одинаковый.",
+          "question": "Почему у всех трёх серверов одинаковый MAC?",
+          "options": [
+            {
+              "text": "Это MAC шлюза",
+              "why": "Внешние данные идут через шлюз, поэтому в своей сети виден только его MAC"
+            },
+            {
+              "text": "Все три сервера взломаны одним человеком",
+              "why": "MAC внешних серверов в вашу сеть не попадает, о них он ничего не говорит"
+            },
+            {
+              "text": "Журнал повреждён, верить ему нельзя",
+              "why": "Так и должно быть при соединениях наружу"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "Три команды отвечают на три вопроса о связи.\n\n| Вопрос | Команда |\n| --- | --- |\n| Куда уходят мои данные? | `ip route` |\n| Кого я вижу рядом? | `ip neigh` |\n| Отвечает ли устройство? | `ping -c 4 адрес` |\n\n## Как читать маршрут\n\n```flow\ndefault via 192.168.10.1 | Всё, что не для соседей, — шлюзу\ndev eth0 | Через эту сетевую карту\n192.168.10.0/24 | Соседи: им отправляем напрямую\n```\n\n## Как читать соседей\n\nВ строке `ip neigh` стоят IP, карта, слово `lladdr` и MAC. В конце состояние: `REACHABLE` — сосед недавно отвечал, `STALE` — запись старая, но рабочая, `FAILED` — не ответил.\n\n> У `ping` всегда указывайте `-c` и число. Без него команда в Linux работает, пока вы не нажмёте Ctrl+C.\n\nСегодня вы проверяете жалобу: «в офисе медленный интернет, а браузер ругается на сертификаты».",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/arp-yesterday.txt": "192.168.10.1 dev eth0 lladdr 00:00:5e:00:53:01 REACHABLE\n192.168.10.31 dev eth0 lladdr 00:00:5e:00:53:31 STALE\n192.168.10.77 dev eth0 lladdr 00:00:5e:00:53:77 STALE"
+      },
+      "commands": {
+        "ip a": "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000\n    link/ether 00:00:5e:00:53:25 brd ff:ff:ff:ff:ff:ff\n    inet 192.168.10.25/24 brd 192.168.10.255 scope global dynamic noprefixroute eth0\n       valid_lft 80214sec preferred_lft 80214sec",
+        "ip addr": "@ip a",
+        "ip address": "@ip a",
+        "ip addr show": "@ip a",
+        "ip -br a": "lo               UNKNOWN        127.0.0.1/8\neth0             UP             192.168.10.25/24",
+        "ip -br addr": "@ip -br a",
+        "ip route": "default via 192.168.10.1 dev eth0 proto dhcp src 192.168.10.25 metric 100\n192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.25 metric 100",
+        "ip r": "@ip route",
+        "hostname -I": "192.168.10.25",
+        "ip neigh": "192.168.10.1 dev eth0 lladdr 00:00:5e:00:53:77 REACHABLE\n192.168.10.31 dev eth0 lladdr 00:00:5e:00:53:31 STALE\n192.168.10.77 dev eth0 lladdr 00:00:5e:00:53:77 REACHABLE\n192.168.10.90 dev eth0 FAILED",
+        "ip n": "@ip neigh",
+        "ip neighbour": "@ip neigh",
+        "ip neigh show": "@ip neigh",
+        "ping -c 1 192.168.10.1": "PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.\n64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.41 ms\n\n--- 192.168.10.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+        "ping -c 2 192.168.10.1": "PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.\n64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.41 ms\n64 bytes from 192.168.10.1: icmp_seq=2 ttl=64 time=0.44 ms\n\n--- 192.168.10.1 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms",
+        "ping -c 3 192.168.10.1": "PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.\n64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.41 ms\n64 bytes from 192.168.10.1: icmp_seq=2 ttl=64 time=0.44 ms\n64 bytes from 192.168.10.1: icmp_seq=3 ttl=64 time=0.47 ms\n\n--- 192.168.10.1 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms",
+        "ping -c 4 192.168.10.1": "PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.\n64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.41 ms\n64 bytes from 192.168.10.1: icmp_seq=2 ttl=64 time=0.44 ms\n64 bytes from 192.168.10.1: icmp_seq=3 ttl=64 time=0.47 ms\n64 bytes from 192.168.10.1: icmp_seq=4 ttl=64 time=0.50 ms\n\n--- 192.168.10.1 ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 3006ms"
+      }
+    },
+    "missions": [
+      {
+        "id": "n2-route",
+        "task": "Узнайте адрес шлюза.",
+        "hint": "ip и слово «маршрут» по-английски.",
+        "solution": "ip route",
+        "check": {
+          "command": "^ip (r|route)( show)?$"
+        },
+        "why": "Шлюз — 192.168.10.1: он стоит после слов default via.",
+        "repeat": true
+      },
+      {
+        "id": "n2-ping",
+        "task": "Проверьте, отвечает ли шлюз. Отправьте 4 запроса.",
+        "hint": "ping -c 4 и адрес шлюза.",
+        "solution": "ping -c 4 192.168.10.1",
+        "check": {
+          "command": "^ping .*-c ?4",
+          "out": "0% packet loss"
+        },
+        "why": "0% packet loss: все четыре ответа пришли. Связь со шлюзом есть."
+      },
+      {
+        "id": "n2-neigh",
+        "task": "Покажите таблицу соседей.",
+        "hint": "ip и начало слова neighbour — «сосед».",
+        "solution": "ip neigh",
+        "check": {
+          "command": "^ip (n|neigh|neighbour)( show)?$"
+        },
+        "why": "Присмотритесь к MAC-адресам у .1 и у .77.",
+        "repeat": true
+      },
+      {
+        "id": "n2-same",
+        "task": "Оставьте только строки с MAC-адресом, который заканчивается на 53:77.",
+        "hint": "ip neigh, черта и grep.",
+        "solution": "ip neigh | grep 53:77",
+        "check": {
+          "command": "\\|\\s*grep",
+          "match": "^192\\.168\\.10\\.1 [^\\n]*\\n192\\.168\\.10\\.77 [^\\n]*$"
+        },
+        "why": "Один MAC у двух адресов: у шлюза и у чьего-то компьютера. Нужно сравнить с прошлым."
+      },
+      {
+        "id": "n2-yesterday",
+        "task": "Вчерашняя таблица сохранена в arp-yesterday.txt. Каким был MAC у шлюза?",
+        "hint": "Пробел после адреса отсечёт похожие. Возьмите шаблон в кавычки: '192.168.10.1 '.",
+        "solution": "grep '192.168.10.1 ' arp-yesterday.txt",
+        "check": {
+          "match": "^192\\.168\\.10\\.1 [^\\n]*53:01[^\\n]*$"
+        },
+        "why": "Вчера был 53:01, сегодня 53:77. Кавычки нужны, чтобы пробел стал частью шаблона.",
+        "repeat": true
+      },
+      {
+        "id": "n2-save",
+        "task": "Сохраните сегодняшнюю таблицу в arp-today.txt: она уйдёт на L2 вместе со вчерашней.",
+        "hint": "Вывод в файл отправляет знак >.",
+        "solution": "ip neigh > arp-today.txt",
+        "check": {
+          "file": {
+            "path": "/home/kali/arp-today.txt",
+            "has": "53:77"
+          }
+        },
+        "why": "Доказательство сохранено. Таблица ARP живёт минуты, поэтому её снимают сразу."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните другу, как данные с вашего ноутбука попадают на сайт и при чём тут ARP.",
+    "reference": "Ноутбук сверяет адрес сайта со своей маской и видит, что сайт не в его сети. Значит, данные нужно отдать шлюзу. Адрес шлюза записан в маршруте, но сетевой карте нужен MAC. Ноутбук спрашивает по ARP: «У кого этот IP?», и шлюз отвечает своим MAC. Данные уходят шлюзу, а он передаёт их дальше. Если на вопрос ответит злоумышленник, данные пойдут через него.",
+    "checklist": [
+      "Сайт не в моей сети, поэтому данные идут шлюзу",
+      "ARP находит MAC по IP",
+      "Отвечает владелец адреса",
+      "ARP не проверяет ответ, его можно подделать"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "ip route",
+        "look": "Найдите default via: это ваш шлюз. В VMware в режиме NAT он обычно заканчивается на .2."
+      },
+      {
+        "command": "ping -c 4 $(ip route | grep default | cut -d \" \" -f 3)",
+        "look": "Проверит связь со шлюзом. Часть в $( ) сама достаёт его адрес из маршрута: цепочка вам уже знакома."
+      },
+      {
+        "command": "ip neigh",
+        "look": "Найдите строку шлюза и его MAC. Состояние должно быть REACHABLE или STALE."
+      }
+    ],
+    "ubuntu": "Команды те же."
+  },
+  "sources": [
+    {
+      "title": "RFC 826: протокол ARP",
+      "url": "https://www.rfc-editor.org/rfc/rfc826"
+    },
+    {
+      "title": "RFC 1122: требования к узлам",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122"
+    },
+    {
+      "title": "RFC 7042: номера MAC и адреса для примеров",
+      "url": "https://www.rfc-editor.org/rfc/rfc7042"
+    },
+    {
+      "title": "MITRE ATT&CK T1557.002: отравление ARP-таблицы",
+      "url": "https://attack.mitre.org/techniques/T1557/002/"
+    },
+    {
+      "title": "Linux man: ip-route",
+      "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+    },
+    {
+      "title": "Linux man: ip-neighbour",
+      "url": "https://man7.org/linux/man-pages/man8/ip-neighbour.8.html"
+    },
+    {
+      "title": "Linux man: ping",
+      "url": "https://man7.org/linux/man-pages/man8/ping.8.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

@@ -15,6 +15,7 @@ export interface LessonRef {
   title: string
   skill: string
   minutes: number
+  linux: ModuleInfo['lessons'][number]['linux']
   number: string
 }
 
@@ -45,6 +46,18 @@ export async function loadLesson(key: string) {
 }
 
 export const loadTest = (moduleId: string) => load(tests, `/content/${moduleId}/test.json`)
+
+/** Ключ оценки за команды Linux этого урока. */
+export const linuxSkill = (lessonKey: string) => `${lessonKey}:linux`
+
+const LAB = 'lab-'
+/** Всё, что урок ставит на повторение: вопросы и отмеченные задания терминала. */
+export const reviewIds = (data: LessonTasks): string[] => [
+  ...reviewQuestions(data).map((q) => q.id),
+  ...data.lab.missions.filter((m) => m.repeat).map((m) => LAB + m.id),
+]
+export const findMission = (data: LessonTasks, id: string) =>
+  id.startsWith(LAB) ? data.lab.missions.findIndex((m) => LAB + m.id === id) : -1
 
 /** Вопросы урока, которые потом приходят на повторение. */
 export const reviewQuestions = (data: LessonTasks): Question[] => [

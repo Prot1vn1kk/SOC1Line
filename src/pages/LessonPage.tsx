@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { allLessons, findLesson, loadLesson, modules, reviewQuestions, type LessonRef } from '../engine/content'
+import {
+  allLessons,
+  findLesson,
+  linuxSkill,
+  loadLesson,
+  modules,
+  reviewIds,
+  reviewQuestions,
+  type LessonRef,
+} from '../engine/content'
 import {
   addAttempts,
   localDay,
@@ -12,14 +21,16 @@ import {
 } from '../engine/progress'
 import type { LessonTasks, Question } from '../engine/schema'
 import { update, useProgress } from '../storage/store'
+import { LabTrainer } from '../trainers/LabTrainer'
 import { MatchTrainer } from '../trainers/MatchTrainer'
 import { QuestionCard } from '../trainers/QuestionCard'
+import { SubnetTrainer } from '../trainers/SubnetTrainer'
 import { LoadError, Loading, plural, Score, sentence } from '../ui/bits'
 import { CopyButton } from '../ui/CopyButton'
 import { LessonText, TextContents } from '../ui/LessonText'
 import { useLoaded } from '../ui/useLoaded'
 
-const STEPS = ['Теория', 'Вопросы', 'Практика', 'Своими словами', 'Итог']
+const STEPS = ['Теория', 'Вопросы', 'Практика', 'Linux', 'Своими словами', 'Итог']
 const LAST = STEPS.length - 1
 
 export function LessonPage() {
@@ -100,13 +111,22 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
     })
   }
 
+  function solveMission(id: string, clean: boolean) {
+    update((p) => {
+      const l = p.lessons[info.key] ?? newLesson()
+      if (id in l.labs) return p
+      const next = { ...p, lessons: { ...p.lessons, [info.key]: { ...l, labs: { ...l.labs, [id]: clean } } } }
+      return addAttempts(next, linuxSkill(info.key), [clean])
+    })
+  }
+
   function finish() {
     change((l) => ({ ...l, step: LAST, done: true }))
     update((p) =>
       scheduleLesson(
         p,
         info.key,
-        reviewQuestions(tasks).map((q) => q.id),
+        reviewIds(tasks),
         localDay(),
       ),
     )
@@ -130,9 +150,12 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
       sum +
       (t.type === 'match'
         ? t.pairs.filter((_, i) => !(`${t.id}:${i}` in own.matches)).length
-        : t.questions.filter((q) => !(q.id in own.answers)).length),
+        : t.type === 'subnet'
+          ? Array.from({ length: t.count }, (_, i) => i).filter((i) => !(`${t.id}:${i}` in own.matches)).length
+          : t.questions.filter((q) => !(q.id in own.answers)).length),
     0,
   )
+  const labLeft = tasks.lab.missions.filter((m) => !(m.id in own.labs)).length
 
   return (
     <article>
@@ -184,6 +207,14 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
                 solved={own.matches}
                 onSolve={(pair, first) => solve(`${t.id}:${pair}`, first)}
               />
+            ) : t.type === 'subnet' ? (
+              <SubnetTrainer
+                key={`${t.id}:${own.pass}`}
+                task={t}
+                seed={seed}
+                solved={own.matches}
+                onSolve={(n, first) => solve(`${t.id}:${n}`, first)}
+              />
             ) : (
               <div key={t.id}>
                 <h3 className="group">{t.title}</h3>
@@ -192,12 +223,22 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
               </div>
             ),
           )}
-          {tasks.vm && <VmTask vm={tasks.vm} />}
-          <Buttons onBack={() => go(1)} next="Дальше" onNext={() => go(3)} left={practiceLeft} />
+          <Buttons onBack={() => go(1)} next="К командам Linux" onNext={() => go(3)} left={practiceLeft} />
         </>
       )}
 
-      {step === 3 && <Explain tasks={tasks} own={own} change={change} onBack={() => go(2)} onFinish={finish} />}
+      {step === 3 && (
+        <>
+          <div className="reading">
+            <LessonText>{tasks.lab.intro}</LessonText>
+          </div>
+          <LabTrainer key={own.pass} lab={tasks.lab} solved={own.labs} onSolve={solveMission} />
+          {tasks.vm && <VmTask vm={tasks.vm} />}
+          <Buttons onBack={() => go(2)} next="Дальше" onNext={() => go(4)} left={labLeft} />
+        </>
+      )}
+
+      {step === 4 && <Explain tasks={tasks} own={own} change={change} onBack={() => go(3)} onFinish={finish} />}
 
       {step === LAST && <Summary info={info} tasks={tasks} own={own} change={change} />}
     </article>
@@ -243,8 +284,11 @@ function VmTask({ vm }: { vm: NonNullable<LessonTasks['vm']> }) {
   return (
     <section className="card vm">
       <p className="label">Задание в {vm.system}</p>
-      <h3>Настоящие команды</h3>
-      <p>Их не нужно вводить на сайте. Откройте терминал в своей системе и выполните команды по порядку.</p>
+      <h3>Повторите на настоящей системе</h3>
+      <p>
+        Терминал выше — имитация. Откройте настоящий терминал и выполните эти команды по порядку. Урок можно завершить и
+        без этого, если Kali сейчас нет под рукой.
+      </p>
       <ol>
         {vm.steps.map((s) => (
           <li key={s.command}>
@@ -279,7 +323,7 @@ function Explain({ tasks, own, change, onBack, onFinish }: PartProps & { onBack:
       <section className="card">
         <h3>{tasks.explain.prompt}</h3>
         <label htmlFor="note" className="muted small">
-          Пишите так, будто объясняете другу. Ответ хранится только в этом браузере.
+          Пишите так, будто объясняете другу. Ответ хранится в вашем прогрессе, на сайт он не отправляется.
         </label>
         <textarea
           id="note"
@@ -356,21 +400,34 @@ function Summary({ info, tasks, own, change }: { info: LessonRef } & PartProps) 
           </div>
           {pairs.length > 0 && (
             <div>
-              <dt>Пар с первой попытки</dt>
+              <dt>Практика с первой попытки</dt>
               <dd>
                 {pairs.filter(Boolean).length} из {pairs.length}
               </dd>
             </div>
           )}
           <div>
+            <dt>Команд без подсказки</dt>
+            <dd>
+              {Object.values(own.labs).filter(Boolean).length} из {tasks.lab.missions.length}
+            </dd>
+          </div>
+          <div>
             <dt>{info.skill}</dt>
             <dd>
               <Score value={skillScore(p, info.key)} />
             </dd>
           </div>
+          <div>
+            <dt>Linux: {info.linux.skill}</dt>
+            <dd>
+              <Score value={skillScore(p, linuxSkill(info.key))} />
+            </dd>
+          </div>
         </dl>
         <p className="muted small">
-          Оценка считается по последним 10 ответам. Вопросы урока вернутся на повторение завтра, затем через 3 и 7 дней.
+          Оценка считается по последним 10 ответам. Вопросы и часть команд вернутся на повторение завтра, затем
+          через 3 и 7 дней.
         </p>
       </section>
       {wrong.length > 0 && (

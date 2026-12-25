@@ -1,0 +1,387 @@
+{
+  "quiz": [
+    {
+      "id": "port-order",
+      "question": "В каком порядке идёт тройное рукопожатие TCP?",
+      "options": [
+        {
+          "text": "SYN, SYN-ACK, ACK",
+          "why": "Просьба, согласие, подтверждение"
+        },
+        {
+          "text": "ACK, SYN, SYN-ACK",
+          "why": "ACK — это подтверждение, подтверждать пока нечего"
+        },
+        {
+          "text": "SYN, ACK, SYN-ACK, а затем ещё один ACK",
+          "why": "Шагов три, а сервер отвечает одним сообщением SYN-ACK"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "port-udp",
+      "question": "Почему DNS обычно использует UDP?",
+      "options": [
+        {
+          "text": "Запрос короткий, важна скорость",
+          "why": "Рукопожатие заняло бы больше времени, чем сам вопрос"
+        },
+        {
+          "text": "UDP надёжнее доставляет данные и сам повторяет потерянное",
+          "why": "Наоборот: доставку проверяет TCP, а UDP — нет"
+        },
+        {
+          "text": "UDP шифрует запросы, а TCP нет",
+          "why": "Ни TCP, ни UDP сами ничего не шифруют"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "port-3389",
+      "question": "Много подключений из интернета на порт 3389. Что атакуют?",
+      "options": [
+        {
+          "text": "Удалённый рабочий стол",
+          "why": "3389 — порт RDP в Windows"
+        },
+        {
+          "text": "Почтовый сервер компании",
+          "why": "Почту между серверами передают по порту 25"
+        },
+        {
+          "text": "Общие папки Windows",
+          "why": "Общие папки SMB работают на порту 445"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "port-local",
+      "question": "Программа ждёт подключений на 127.0.0.1:5432. Кто может к ней подключиться?",
+      "options": [
+        {
+          "text": "Только этот же компьютер",
+          "why": "127.0.0.1 не доступен из сети: так базу данных прячут от чужих"
+        },
+        {
+          "text": "Любой компьютер в интернете",
+          "why": "Для этого она слушала бы 0.0.0.0, то есть все адреса"
+        },
+        {
+          "text": "Любой сосед по локальной сети",
+          "why": "Соседи обращаются по адресу вида 192.168.10.25, а его программа не слушает"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "port-pairs",
+      "title": "Порт и служба",
+      "intro": "Соедините порт с тем, что на нём обычно работает.",
+      "pairs": [
+        {
+          "left": "22",
+          "right": "Удалённая командная строка",
+          "hint": "Служба SSH.",
+          "why": "частая цель подбора паролей"
+        },
+        {
+          "left": "53",
+          "right": "Превращение имён в адреса",
+          "hint": "Служба DNS.",
+          "why": "работает и по UDP, и по TCP"
+        },
+        {
+          "left": "443",
+          "right": "Сайты с шифрованием",
+          "hint": "HTTPS.",
+          "why": "самый частый порт в исходящем трафике"
+        },
+        {
+          "left": "445",
+          "right": "Общие папки Windows",
+          "hint": "SMB.",
+          "why": "в интернет его открывать нельзя"
+        },
+        {
+          "left": "3389",
+          "right": "Удалённый рабочий стол",
+          "hint": "RDP.",
+          "why": "его тоже часто подбирают из интернета"
+        },
+        {
+          "left": "25",
+          "right": "Отправка почты",
+          "hint": "SMTP.",
+          "why": "рабочая станция сама так писать не должна"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "port-cases",
+      "title": "Разбор ситуаций",
+      "intro": "Что это, скорее всего?",
+      "questions": [
+        {
+          "id": "port-case-scan",
+          "situation": "Адрес 10.4.7.31 за 8 секунд обратился к серверу 10.4.2.10 на порты 21, 22, 23, 25, 80, 110, 135, 139, 443, 445. Ответил только 443.",
+          "question": "Что вы видите?",
+          "options": [
+            {
+              "text": "Сканирование портов",
+              "why": "Один источник за секунды перебирает много портов одного сервера"
+            },
+            {
+              "text": "Обычную работу пользователя с сайтом",
+              "why": "Сайту хватает портов 80 и 443, остальные ему не нужны"
+            },
+            {
+              "text": "Подбор пароля к одной службе",
+              "why": "При подборе порт один и тот же, а попыток много"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "port-case-smtp",
+          "situation": "Ноутбук бухгалтера за час открыл 900 соединений на порт 25 разных внешних адресов.",
+          "question": "Почему это подозрительно?",
+          "options": [
+            {
+              "text": "Рабочая станция шлёт почту сама",
+              "why": "Обычно письма уходят через почтовый сервер компании. Так ведёт себя заражённый компьютер, который рассылает спам"
+            },
+            {
+              "text": "Порт 25 вообще не должен использоваться",
+              "why": "Почтовые серверы общаются именно по нему"
+            },
+            {
+              "text": "Соединений наружу с рабочих станций быть не должно",
+              "why": "Они обычны: сайты открывают по 443"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "`ss` показывает сетевые соединения и порты (socket statistics). Ключи можно собрать из букв:\n\n| Буква | Что значит |\n| --- | --- |\n| `-t` / `-u` | TCP / UDP |\n| `-l` | только те, кто ждёт подключений (listening) |\n| `-n` | числа вместо имён служб |\n| `-p` | какая программа; для чужих нужен `sudo` |\n\n## На каком адресе слушает\n\n```flow\n0.0.0.0:22 | На всех адресах: доступен из сети\n127.0.0.1:5432 | Только для этого компьютера\n```\n\n## Что за порт?\n\nИмена известных портов лежат в файле `/etc/services`. Ключ `-w` у `grep` ищет слово целиком: с ним поиск `22` не найдёт `2200`.\n\nВы проверяете сервер. По документам на нём должны быть открыты только **22** и **443**.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/etc/services": "ssh             22/tcp\nsmtp            25/tcp          mail\ndomain          53/tcp\ndomain          53/udp\nhttp            80/tcp          www\nntp             123/udp\nldap            389/tcp\nhttps           443/tcp\nmicrosoft-ds    445/tcp\npostgresql      5432/tcp        postgres\nms-wbt-server   3389/tcp",
+        "/tmp/updater": "(учебная заглушка)"
+      },
+      "processes": [
+        {
+          "pid": 1,
+          "ppid": 0,
+          "user": "root",
+          "command": "/sbin/init",
+          "cpu": "0.0"
+        },
+        {
+          "pid": 688,
+          "ppid": 1,
+          "user": "root",
+          "command": "/usr/sbin/NetworkManager --no-daemon",
+          "cpu": "0.0"
+        },
+        {
+          "pid": 702,
+          "ppid": 1,
+          "user": "root",
+          "command": "sshd: /usr/sbin/sshd -D",
+          "cpu": "0.0"
+        },
+        {
+          "pid": 815,
+          "ppid": 1,
+          "user": "root",
+          "command": "nginx: master process",
+          "cpu": "0.0"
+        },
+        {
+          "pid": 840,
+          "ppid": 1,
+          "user": "postgres",
+          "command": "/usr/lib/postgresql/18/bin/postgres",
+          "cpu": "0.0"
+        },
+        {
+          "pid": 2311,
+          "ppid": 1,
+          "user": "www-data",
+          "command": "/tmp/updater",
+          "cpu": "0.0"
+        }
+      ],
+      "commands": {
+        "ip a": "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000\n    link/ether 00:00:5e:00:53:25 brd ff:ff:ff:ff:ff:ff\n    inet 192.168.10.25/24 brd 192.168.10.255 scope global dynamic noprefixroute eth0\n       valid_lft 80214sec preferred_lft 80214sec",
+        "ip addr": "@ip a",
+        "ip address": "@ip a",
+        "ip addr show": "@ip a",
+        "ip -br a": "lo               UNKNOWN        127.0.0.1/8\neth0             UP             192.168.10.25/24",
+        "ip -br addr": "@ip -br a",
+        "ip route": "default via 192.168.10.1 dev eth0 proto dhcp src 192.168.10.25 metric 100\n192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.25 metric 100",
+        "ip r": "@ip route",
+        "hostname -I": "192.168.10.25",
+        "ss -tln": "State   Recv-Q  Send-Q   Local Address:Port    Peer Address:Port\nLISTEN  0       128            0.0.0.0:22           0.0.0.0:*\nLISTEN  0       511            0.0.0.0:443          0.0.0.0:*\nLISTEN  0       244          127.0.0.1:5432         0.0.0.0:*\nLISTEN  0       5              0.0.0.0:4444         0.0.0.0:*",
+        "sudo ss -tln": "State   Recv-Q  Send-Q   Local Address:Port    Peer Address:Port\nLISTEN  0       128            0.0.0.0:22           0.0.0.0:*\nLISTEN  0       511            0.0.0.0:443          0.0.0.0:*\nLISTEN  0       244          127.0.0.1:5432         0.0.0.0:*\nLISTEN  0       5              0.0.0.0:4444         0.0.0.0:*",
+        "ss -tuln": "Netid State  Local Address:Port Peer:Port\nudp   UNCONN         0.0.0.0:68 0.0.0.0:*\ntcp   LISTEN         0.0.0.0:22 0.0.0.0:*\ntcp   LISTEN        0.0.0.0:443 0.0.0.0:*\ntcp   LISTEN     127.0.0.1:5432 0.0.0.0:*\ntcp   LISTEN       0.0.0.0:4444 0.0.0.0:*",
+        "ss -tulpn": "Netid State  Local Address:Port Peer:Port\nudp   UNCONN         0.0.0.0:68 0.0.0.0:*\ntcp   LISTEN         0.0.0.0:22 0.0.0.0:*\ntcp   LISTEN        0.0.0.0:443 0.0.0.0:*\ntcp   LISTEN     127.0.0.1:5432 0.0.0.0:*\ntcp   LISTEN       0.0.0.0:4444 0.0.0.0:*",
+        "sudo ss -tuln": "Netid State  Local Address:Port Peer:Port\nudp   UNCONN         0.0.0.0:68 0.0.0.0:*\ntcp   LISTEN         0.0.0.0:22 0.0.0.0:*\ntcp   LISTEN        0.0.0.0:443 0.0.0.0:*\ntcp   LISTEN     127.0.0.1:5432 0.0.0.0:*\ntcp   LISTEN       0.0.0.0:4444 0.0.0.0:*",
+        "sudo ss -tulpn": "Netid State  Local Address:Port Peer:Port Process\nudp   UNCONN         0.0.0.0:68 0.0.0.0:* users:((\"NetworkManager\",pid=688,fd=27))\ntcp   LISTEN         0.0.0.0:22 0.0.0.0:* users:((\"sshd\",pid=702,fd=3))\ntcp   LISTEN        0.0.0.0:443 0.0.0.0:* users:((\"nginx\",pid=815,fd=6))\ntcp   LISTEN     127.0.0.1:5432 0.0.0.0:* users:((\"postgres\",pid=840,fd=5))\ntcp   LISTEN       0.0.0.0:4444 0.0.0.0:* users:((\"updater\",pid=2311,fd=3))",
+        "sudo ss -tlpn": "Netid State  Local Address:Port Peer:Port Process\ntcp   LISTEN         0.0.0.0:22 0.0.0.0:* users:((\"sshd\",pid=702,fd=3))\ntcp   LISTEN        0.0.0.0:443 0.0.0.0:* users:((\"nginx\",pid=815,fd=6))\ntcp   LISTEN     127.0.0.1:5432 0.0.0.0:* users:((\"postgres\",pid=840,fd=5))\ntcp   LISTEN       0.0.0.0:4444 0.0.0.0:* users:((\"updater\",pid=2311,fd=3))",
+        "ss -tn": "State   Recv-Q  Send-Q      Local Address:Port      Peer Address:Port\nESTAB   0       0           192.168.10.25:22       192.168.10.31:50310\nESTAB   0       0           192.168.10.25:443     198.51.100.77:61022\nESTAB   0       0           192.168.10.25:4444     203.0.113.80:40112",
+        "sudo ss -tn": "@ss -tn"
+      }
+    },
+    "missions": [
+      {
+        "id": "n4-listen",
+        "task": "Покажите TCP-порты, на которых сервер ждёт подключений. Порты — числами.",
+        "hint": "ss и буквы t, l, n.",
+        "solution": "ss -tln",
+        "check": {
+          "command": "^(sudo )?ss -[tln]{3}$"
+        },
+        "why": "Ждут 22, 443, 5432 и 4444. Порт 5432 слушает только 127.0.0.1, из сети его не видно. А 4444 открыт всем, и в документах его нет.",
+        "repeat": true
+      },
+      {
+        "id": "n4-services",
+        "task": "Проверьте, есть ли порт 5432 в списке известных служб.",
+        "hint": "grep -w число /etc/services.",
+        "solution": "grep -w 5432 /etc/services",
+        "check": {
+          "match": "^postgresql[^\\n]*$"
+        },
+        "why": "Это база данных PostgreSQL. То, что она доступна только самому серверу, — правильно."
+      },
+      {
+        "id": "n4-process",
+        "task": "Узнайте, какие программы стоят за портами. Понадобятся права root.",
+        "hint": "К прошлым буквам добавьте u и p, впереди sudo.",
+        "solution": "sudo ss -tulpn",
+        "check": {
+          "command": "^sudo ss",
+          "out": "users:((\"updater\",pid=2311"
+        },
+        "why": "Порт 4444 держит программа updater, её PID 2311. Без sudo столбец Process был бы пустым.",
+        "repeat": true
+      },
+      {
+        "id": "n4-path",
+        "task": "Где лежит эта программа и от чьего имени работает? Найдите PID 2311 в списке процессов.",
+        "hint": "ps -ef | grep число: приём из урока 0.4.",
+        "solution": "ps -ef | grep 2311",
+        "check": {
+          "command": "grep .*2311",
+          "match": "www-data[^\\n]*/tmp/updater$"
+        },
+        "why": "Файл в /tmp, пользователь www-data: от его имени обычно работает сайт. Похоже, взломали через сайт."
+      },
+      {
+        "id": "n4-estab",
+        "task": "Подключён ли кто-то к порту 4444 прямо сейчас? Покажите соединения, а не ожидающие порты.",
+        "hint": "Те же буквы, но без l. Потом grep.",
+        "solution": "ss -tn | grep 4444",
+        "check": {
+          "command": "ss .*\\|\\s*grep",
+          "match": "^ESTAB[^\\n]*:4444[^\\n]*203\\.0\\.113\\.80[^\\n]*$"
+        },
+        "why": "Есть живое соединение с внешним адресом 203.0.113.80. Это срочная эскалация на L2.",
+        "repeat": true
+      },
+      {
+        "id": "n4-save",
+        "task": "Сохраните список портов с программами в ports.txt.",
+        "hint": "sudo ss -tulpn и знак >.",
+        "solution": "sudo ss -tulpn > ports.txt",
+        "check": {
+          "file": {
+            "path": "/home/kali/ports.txt",
+            "has": "updater"
+          }
+        },
+        "why": "Сам процесс не трогаем: останавливать или изучать его решит L2."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните другу разницу между TCP и UDP и зачем нужны порты.",
+    "reference": "IP-адрес приводит данные к компьютеру, а порт — к нужной программе на нём. Например, 443 — это сайт с шифрованием, а 22 — удалённая командная строка. TCP сначала договаривается в три шага: SYN, SYN-ACK, ACK. Потом он следит, чтобы всё дошло целиком и по порядку. UDP просто отправляет данные без проверки, зато быстрее, поэтому его используют DNS и звонки.",
+    "checklist": [
+      "Порт указывает программу",
+      "TCP: SYN, SYN-ACK, ACK",
+      "TCP проверяет доставку, UDP нет",
+      "Пример службы для UDP"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "ss -tln",
+        "look": "В чистой Kali список короткий или пустой: сетевые службы по умолчанию выключены."
+      },
+      {
+        "command": "sudo ss -tulpn",
+        "look": "Появится столбец Process. Для каждой строки ответьте себе: что это за программа?"
+      },
+      {
+        "command": "grep -w 3389 /etc/services",
+        "look": "Покажет имя службы удалённого рабочего стола: ms-wbt-server."
+      }
+    ],
+    "ubuntu": "Команды те же. В списке будет порт 53 на 127.0.0.53: это местный посредник DNS."
+  },
+  "sources": [
+    {
+      "title": "RFC 9293: протокол TCP",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293"
+    },
+    {
+      "title": "RFC 768: протокол UDP",
+      "url": "https://www.rfc-editor.org/rfc/rfc768"
+    },
+    {
+      "title": "RFC 6335: диапазоны портов",
+      "url": "https://www.rfc-editor.org/rfc/rfc6335"
+    },
+    {
+      "title": "IANA: список служб и портов",
+      "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
+    },
+    {
+      "title": "Microsoft Learn: порты служб Windows",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements"
+    },
+    {
+      "title": "MITRE ATT&CK T1046: поиск сетевых служб",
+      "url": "https://attack.mitre.org/techniques/T1046/"
+    },
+    {
+      "title": "Linux man: ss",
+      "url": "https://man7.org/linux/man-pages/man8/ss.8.html"
+    },
+    {
+      "title": "Linux man: services",
+      "url": "https://man7.org/linux/man-pages/man5/services.5.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

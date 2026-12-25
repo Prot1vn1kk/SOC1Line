@@ -1,0 +1,729 @@
+/**
+ * Имитация терминала Linux для уроков. Ничего не запускает: файлы живут в памяти страницы,
+ * а вывод системных и сетевых команд задан в файле урока.
+ */
+export interface Scenario {
+  user: string
+  host: string
+  cwd: string
+  /** Путь с «/» на конце — папка, без него — файл с текстом. Родительские папки создаются сами. */
+  files: Record<string, string>
+  /** Права и владелец, если отличаются от обычных: «640 root shadow». */
+  access?: Record<string, string>
+  processes?: { pid: number; ppid: number; user: string; command: string; cpu?: string }[]
+  /** Готовый вывод команд. Значение «@другая команда» — тот же вывод. */
+  commands?: Record<string, string>
+}
+
+interface Node {
+  dir: boolean
+  text: string
+  mode: string
+  owner: string
+  group: string
+}
+
+export interface Shell {
+  scenario: Scenario
+  cwd: string
+  nodes: Record<string, Node>
+  processes: NonNullable<Scenario['processes']>
+}
+
+export interface Result {
+  shell: Shell
+  out: string
+  /** Сообщение системы об ошибке, на английском, как в настоящем Linux. */
+  err: string
+  /** Пояснение по-русски. */
+  hint: string
+  clear?: boolean
+}
+
+class ShellError extends Error {
+  constructor(
+    message: string,
+    readonly hint = '',
+  ) {
+    super(message)
+  }
+}
+
+const BUILTIN = [
+  'cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'echo', 'grep', 'head', 'help', 'kill', 'ls', 'man', 'mkdir', 'mv',
+  'ps', 'pwd', 'rm', 'rmdir', 'sort', 'sudo', 'tail', 'touch', 'uniq', 'wc', 'whoami',
+]
+
+const HELP: Record<string, string> = {
+  cat: 'cat ФАЙЛ — показать файл целиком',
+  cd: 'cd ПАПКА — перейти в папку; cd .. — на уровень выше; cd — в личную папку',
+  chmod: 'chmod ПРАВА ФАЙЛ — изменить права, например chmod 600 key.txt',
+  cp: 'cp ОТКУДА КУДА — скопировать файл; -r — вместе с папкой',
+  cut: "cut -d ' ' -f 1 — взять из каждой строки первое поле, разделитель — пробел",
+  echo: 'echo ТЕКСТ — напечатать текст; echo ТЕКСТ > ФАЙЛ — записать в файл',
+  grep: 'grep СЛОВО ФАЙЛ — строки со словом; -i без учёта регистра, -v строки без слова, -c посчитать, -n номера строк',
+  head: 'head -n 5 ФАЙЛ — первые 5 строк',
+  kill: 'kill PID — попросить процесс завершиться',
+  ls: 'ls ПАПКА — список файлов; -l подробно, -a вместе со скрытыми',
+  man: 'man КОМАНДА — справка по команде',
+  mkdir: 'mkdir ПАПКА — создать папку; -p — вместе с недостающими родительскими',
+  mv: 'mv ОТКУДА КУДА — переместить или переименовать',
+  ps: 'ps -ef — все процессы с номером родителя',
+  pwd: 'pwd — показать, в какой вы папке',
+  rm: 'rm ФАЙЛ — удалить файл без корзины; -r — папку с содержимым',
+  rmdir: 'rmdir ПАПКА — удалить пустую папку',
+  sort: 'sort — отсортировать строки; -n как числа, -r в обратном порядке',
+  sudo: 'sudo КОМАНДА — выполнить одну команду с правами root',
+  tail: 'tail -n 5 ФАЙЛ — последние 5 строк',
+  touch: 'touch ФАЙЛ — создать пустой файл',
+  uniq: 'uniq -c — схлопнуть одинаковые соседние строки и посчитать их; сначала нужен sort',
+  wc: 'wc -l ФАЙЛ — посчитать строки',
+  whoami: 'whoami — имя текущего пользователя',
+}
+
+const home = (s: Scenario) => (s.user === 'root' ? '/root' : `/home/${s.user}`)
+
+export function createShell(scenario: Scenario): Shell {
+  const nodes: Shell['nodes'] = {}
+  const owner = (path: string) => (path.startsWith(home(scenario)) ? scenario.user : 'root')
+  const addDir = (path: string) => {
+    if (nodes[path]) return
+    if (path !== '/') addDir(parent(path))
+    nodes[path] = { dir: true, text: '', mode: '755', owner: owner(path), group: owner(path) }
+  }
+  addDir('/')
+  for (const d of ['/etc', '/home', '/root', '/tmp', '/usr', '/var/log', home(scenario), scenario.cwd]) addDir(d)
+  nodes['/root']!.mode = '700'
+  nodes['/tmp']!.mode = '777'
+  for (const [raw, text] of Object.entries(scenario.files)) {
+    if (raw.endsWith('/')) addDir(raw.slice(0, -1) || '/')
+    else {
+      addDir(parent(raw))
+      nodes[raw] = { dir: false, text, mode: '644', owner: owner(raw), group: owner(raw) }
+    }
+  }
+  for (const [path, value] of Object.entries(scenario.access ?? {})) {
+    const [mode = '644', o = 'root', g = o] = value.split(' ')
+    const node = nodes[path]
+    if (!node) throw new Error(`access: нет пути ${path}`)
+    nodes[path] = { ...node, mode, owner: o, group: g }
+  }
+  return { scenario, cwd: scenario.cwd, nodes, processes: scenario.processes ?? [] }
+}
+
+const parent = (path: string) => path.slice(0, path.lastIndexOf('/')) || '/'
+const base = (path: string) => path.slice(path.lastIndexOf('/') + 1)
+
+export function resolvePath(shell: Pick<Shell, 'cwd' | 'scenario'>, raw: string): string {
+  let path = raw
+  if (path === '~' || path.startsWith('~/')) path = home(shell.scenario) + path.slice(1)
+  if (!path.startsWith('/')) path = `${shell.cwd}/${path}`
+  const parts: string[] = []
+  for (const p of path.split('/')) {
+    if (p === '..') parts.pop()
+    else if (p && p !== '.') parts.push(p)
+  }
+  return `/${parts.join('/')}`
+}
+
+export function prompt(shell: Shell): string {
+  const h = home(shell.scenario)
+  const dir = shell.cwd === h ? '~' : shell.cwd.startsWith(`${h}/`) ? `~${shell.cwd.slice(h.length)}` : shell.cwd
+  return `${shell.scenario.user}@${shell.scenario.host}:${dir}$`
+}
+
+/** Телефон любит подменять кавычки и тире «красивыми», терминал их не понимает. */
+export const cleanInput = (line: string) =>
+  line.replace(/[“”«»„]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '--').replace(/–/g, '-').replace(/\u00a0/g, ' ').trim()
+
+type Token = { text: string; quoted: boolean } | { op: '|' | '>' | '>>' | '&&' | ';' }
+
+function tokenize(line: string): Token[] {
+  const tokens: Token[] = []
+  let i = 0
+  while (i < line.length) {
+    const c = line[i]!
+    if (/\s/.test(c)) i++
+    else if (line.startsWith('&&', i)) (tokens.push({ op: '&&' }), (i += 2))
+    else if (line.startsWith('>>', i)) (tokens.push({ op: '>>' }), (i += 2))
+    else if (c === '|' || c === '>' || c === ';') (tokens.push({ op: c }), i++)
+    else {
+      let text = ''
+      let quoted = false
+      while (i < line.length && !/[\s|>;]/.test(line[i]!) && !line.startsWith('&&', i)) {
+        const q = line[i]!
+        if (q === '"' || q === "'") {
+          const end = line.indexOf(q, i + 1)
+          if (end === -1) throw new ShellError('unexpected EOF while looking for matching quote', 'Кавычка открыта, но не закрыта.')
+          text += line.slice(i + 1, end)
+          quoted = true
+          i = end + 1
+        } else (text += q), i++
+      }
+      tokens.push({ text, quoted })
+    }
+  }
+  return tokens
+}
+
+/** Приводит запись к одному виду: лишние пробелы и порядок букв в коротких ключах не важны. */
+export const normalize = (words: string[]) =>
+  words.map((w) => (/^-[a-zA-Z]{2,}$/.test(w) ? `-${[...w.slice(1)].sort().join('')}` : w)).join(' ')
+
+const LAYOUT = Object.fromEntries(
+  [...'йцукенгшщзхъфывапролджэячсмитьбю'].map((c, i) => [c, "qwertyuiop[]asdfghjkl;'zxcvbnm,."[i]!]),
+)
+
+interface Context {
+  shell: Shell
+  root: boolean
+}
+
+export function run(shell: Shell, input: string): Result {
+  const line = cleanInput(input)
+  let current = shell
+  const out: string[] = []
+  try {
+    const tokens = tokenize(line)
+    if (!tokens.length) return { shell, out: '', err: '', hint: '' }
+    // Цепочка разделена на части знаками && и ;
+    let part: Token[] = []
+    const parts: Token[][] = []
+    for (const t of tokens) {
+      if ('op' in t && (t.op === '&&' || t.op === ';')) (parts.push(part), (part = []))
+      else part.push(t)
+    }
+    parts.push(part)
+    for (const p of parts.filter((x) => x.length)) {
+      if (p.length === 1 && 'text' in p[0]! && p[0].text === 'clear') return { shell: current, out: '', err: '', hint: '', clear: true }
+      const r = runPipe(current, p)
+      current = r.shell
+      if (r.out) out.push(r.out)
+    }
+    return { shell: current, out: out.join('\n'), err: '', hint: '' }
+  } catch (e) {
+    if (!(e instanceof ShellError)) throw e
+    return { shell: current, out: out.join('\n'), err: e.message, hint: e.hint }
+  }
+}
+
+function runPipe(shell: Shell, tokens: Token[]): { shell: Shell; out: string } {
+  let target: { path: string; append: boolean } | null = null
+  const commands: { text: string; quoted: boolean }[][] = [[]]
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i]!
+    if ('text' in t) commands.at(-1)!.push(t)
+    else if (t.op === '|') commands.push([])
+    else {
+      const file = tokens[++i]
+      if (!file || !('text' in file)) throw new ShellError('syntax error near unexpected token', 'После > нужно имя файла.')
+      target = { path: file.text, append: t.op === '>>' }
+    }
+  }
+  if (commands.some((c) => !c.length)) throw new ShellError("syntax error near unexpected token `|'", 'С обеих сторон от | должна стоять команда.')
+  let current = shell
+  let data: string | null = null
+  for (const words of commands) {
+    const r = execute(current, words, data)
+    current = r.shell
+    data = r.out
+  }
+  if (target) {
+    const path = resolvePath(current, target.path)
+    const ctx = { shell: current, root: false }
+    const old = current.nodes[path]
+    if (old?.dir) throw new ShellError(`${target.path}: Is a directory`, 'Это папка, записать текст в неё нельзя.')
+    checkWrite(ctx, old ? path : parent(path), target.path)
+    const text = target.append && old?.text ? `${old.text}\n${data ?? ''}` : (data ?? '')
+    return { shell: put(current, path, { text }), out: '' }
+  }
+  return { shell: current, out: data ?? '' }
+}
+
+const put = (shell: Shell, path: string, change: Partial<Node>): Shell => ({
+  ...shell,
+  nodes: {
+    ...shell.nodes,
+    [path]: {
+      ...(shell.nodes[path] ?? { dir: false, text: '', mode: '644', owner: shell.scenario.user, group: shell.scenario.user }),
+      ...change,
+    },
+  },
+})
+
+function allowed({ shell, root }: Context, path: string, bit: 4 | 2): boolean {
+  if (root || shell.scenario.user === 'root') return true
+  const n = shell.nodes[path]
+  if (!n) return true
+  const digit = Number(n.owner === shell.scenario.user ? n.mode[0] : n.group === shell.scenario.user ? n.mode[1] : n.mode[2])
+  return (digit & bit) !== 0
+}
+
+const DENIED = 'Не хватает прав. Если действие действительно нужно, добавьте в начало sudo.'
+
+function checkWrite(ctx: Context, path: string, shown: string) {
+  if (!ctx.shell.nodes[path]) throw new ShellError(`${shown}: No such file or directory`, 'Папки, в которую вы пишете, нет.')
+  if (!allowed(ctx, path, 2)) throw new ShellError(`${shown}: Permission denied`, DENIED)
+}
+
+/** Права числом в привычные буквы: 640 → rw-r----- */
+export const modeLetters = (mode: string) =>
+  [...mode].map((d) => `${Number(d) & 4 ? 'r' : '-'}${Number(d) & 2 ? 'w' : '-'}${Number(d) & 1 ? 'x' : '-'}`).join('')
+
+function expand(shell: Shell, words: { text: string; quoted: boolean }[]): string[] {
+  return words.flatMap(({ text, quoted }) => {
+    if (quoted) return [text]
+    const plain = text.replace(/\$HOME\b/g, home(shell.scenario)).replace(/\$USER\b/g, shell.scenario.user)
+    if (!plain.includes('*')) return [plain]
+    const slash = plain.lastIndexOf('/')
+    const dir = resolvePath(shell, slash === -1 ? '.' : plain.slice(0, slash) || '/')
+    const mask = new RegExp(`^${plain.slice(slash + 1).replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)
+    const found = children(shell, dir).filter((n) => mask.test(n) && !n.startsWith('.'))
+    return found.length ? found.map((n) => plain.slice(0, slash + 1) + n) : [plain]
+  })
+}
+
+const children = (shell: Shell, dir: string) =>
+  Object.keys(shell.nodes)
+    .filter((p) => p !== '/' && parent(p) === dir)
+    .map(base)
+    .sort((a, b) => a.replace(/^\./, '').localeCompare(b.replace(/^\./, ''), 'en') || (a < b ? -1 : 1))
+
+function canned(shell: Shell, words: string[]): string | undefined {
+  const table = shell.scenario.commands ?? {}
+  const wanted = normalize(words)
+  const key = Object.keys(table).find((k) => normalize(k.split(' ')) === wanted)
+  if (key === undefined) return undefined
+  const value = table[key]!
+  return value.startsWith('@') ? canned(shell, value.slice(1).split(' ')) : value
+}
+
+function execute(shell: Shell, tokens: { text: string; quoted: boolean }[], stdin: string | null): { shell: Shell; out: string } {
+  const words = expand(shell, tokens)
+  let root = false
+  if (words[0] === 'sudo') {
+    const ready = canned(shell, words)
+    if (ready !== undefined) return { shell, out: ready }
+    words.shift()
+    root = true
+    if (!words.length) throw new ShellError('usage: sudo command', 'После sudo нужна команда, которую выполнить с правами root.')
+  }
+  const ready = canned(shell, words)
+  if (ready !== undefined) return { shell, out: ready }
+  const [name = '', ...args] = words
+  const command = COMMANDS[name]
+  if (!command) throw unknown(shell, name)
+  return command({ shell, root }, args, stdin)
+}
+
+export function available(shell: Shell): string[] {
+  const own = Object.keys(shell.scenario.commands ?? {}).map((c) => c.replace(/^sudo /, '').split(' ')[0]!)
+  return [...new Set([...BUILTIN, ...own])].sort()
+}
+
+function unknown(shell: Shell, name: string): ShellError {
+  const message = `Command '${name}' not found`
+  const latin = [...name.toLowerCase()].map((c) => LAYOUT[c] ?? c).join('')
+  if (/[а-яё]/i.test(name)) {
+    return new ShellError(message, available(shell).includes(latin) ? `Включена русская раскладка. Вы хотели набрать ${latin}.` : 'Команды пишут латинскими буквами: проверьте раскладку.')
+  }
+  if (name !== name.toLowerCase() && available(shell).includes(name.toLowerCase())) {
+    return new ShellError(message, `Регистр важен: команда пишется ${name.toLowerCase()}.`)
+  }
+  const known = Object.keys(shell.scenario.commands ?? {}).filter((c) => c.replace(/^sudo /, '').split(' ')[0] === name)
+  if (known.length) return new ShellError(`${name}: этого варианта нет в имитации`, `Попробуйте: ${known.slice(0, 3).join(', ')}.`)
+  return new ShellError(message, 'Проверьте написание. Список команд этой имитации покажет help.')
+}
+
+/** Отделяет ключи от остального. withValue — ключи, у которых есть значение. */
+function parse(args: string[], withValue = '') {
+  const flags = new Set<string>()
+  const values: Record<string, string> = {}
+  const rest: string[] = []
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!
+    if (/^-\d+$/.test(a) && withValue.includes('n')) values.n = a.slice(1)
+    else if (/^-[a-zA-Z]/.test(a)) {
+      for (let j = 1; j < a.length; j++) {
+        const f = a[j]!
+        if (withValue.includes(f)) {
+          values[f] = a.slice(j + 1) || (args[++i] ?? '')
+          break
+        }
+        flags.add(f)
+      }
+    } else rest.push(a)
+  }
+  return { flags, values, rest }
+}
+
+function only(name: string, flags: Set<string>, known: string) {
+  for (const f of flags) {
+    if (!known.includes(f)) throw new ShellError(`${name}: invalid option -- '${f}'`, `В имитации у ${name} есть ключи: ${[...known].map((k) => `-${k}`).join(', ') || 'нет ключей'}.`)
+  }
+}
+
+function readFile(ctx: Context, name: string, raw: string): string {
+  const path = resolvePath(ctx.shell, raw)
+  const node = ctx.shell.nodes[path]
+  if (!node) throw new ShellError(`${name}: ${raw}: No such file or directory`, 'Такого файла нет. Посмотрите имена через ls: регистр букв важен.')
+  if (node.dir) throw new ShellError(`${name}: ${raw}: Is a directory`, 'Это папка. Её содержимое показывает ls.')
+  if (!allowed(ctx, path, 4) || !allowed(ctx, parent(path), 4)) throw new ShellError(`${name}: ${raw}: Permission denied`, DENIED)
+  return node.text
+}
+
+/** Текст из файлов или из предыдущей команды в цепочке. */
+function source(ctx: Context, name: string, files: string[], stdin: string | null): string {
+  if (files.length) return files.map((f) => readFile(ctx, name, f)).join('\n')
+  if (stdin === null) throw new ShellError(`${name}: missing file operand`, `Укажите файл или передайте ${name} вывод другой команды через |.`)
+  return stdin
+}
+
+const lines = (text: string) => (text === '' ? [] : text.split('\n'))
+
+function need(name: string, args: string[], n: number, hint: string) {
+  if (args.length < n) throw new ShellError(`${name}: missing operand`, hint)
+}
+
+type Command = (ctx: Context, args: string[], stdin: string | null) => { shell: Shell; out: string }
+
+function transfer(name: 'cp' | 'mv'): Command {
+  return (ctx, args) => {
+    const { flags, rest } = parse(args)
+    only(name, flags, 'r')
+    need(name, rest, 2, HELP[name]!)
+    const { shell } = ctx
+    const [from = '', to = ''] = rest
+    const a = resolvePath(shell, from)
+    let b = resolvePath(shell, to)
+    const node = shell.nodes[a]
+    if (!node) throw new ShellError(`${name}: cannot stat '${from}': No such file or directory`, 'Файла, который вы берёте, нет. Проверьте имя через ls.')
+    if (!allowed(ctx, a, 4)) throw new ShellError(`${name}: cannot open '${from}': Permission denied`, DENIED)
+    if (node.dir && name === 'cp' && !flags.has('r')) throw new ShellError(`cp: -r not specified; omitting directory '${from}'`, 'Чтобы скопировать папку, добавьте ключ -r.')
+    if (shell.nodes[b]?.dir) b = `${b === '/' ? '' : b}/${base(a)}`
+    checkWrite(ctx, parent(b), to)
+    if (name === 'mv') checkWrite(ctx, parent(a), from)
+    if (a === b) throw new ShellError(`${name}: '${from}' and '${to}' are the same file`, 'Откуда и куда — один и тот же файл.')
+    const nodes = { ...shell.nodes }
+    for (const p of Object.keys(shell.nodes)) {
+      if (p !== a && !p.startsWith(`${a}/`)) continue
+      nodes[b + p.slice(a.length)] = shell.nodes[p]!
+      if (name === 'mv') delete nodes[p]
+    }
+    return { shell: { ...shell, nodes }, out: '' }
+  }
+}
+
+function edge(name: 'head' | 'tail'): Command {
+  return (ctx, args, stdin) => {
+    const { flags, values, rest } = parse(args, 'n')
+    only(name, flags, '')
+    const n = Number(values.n ?? 10)
+    if (!Number.isInteger(n) || n < 0) throw new ShellError(`${name}: invalid number of lines: '${values.n}'`, `Пример: ${name} -n 5 файл`)
+    const all = lines(source(ctx, name, rest, stdin))
+    return { shell: ctx.shell, out: (name === 'head' ? all.slice(0, n) : n ? all.slice(-n) : []).join('\n') }
+  }
+}
+
+const COMMANDS: Record<string, Command> = {
+  pwd: ({ shell }) => ({ shell, out: shell.cwd }),
+  whoami: ({ shell, root }) => ({ shell, out: root ? 'root' : shell.scenario.user }),
+  echo: ({ shell }, args) => ({ shell, out: args.join(' ') }),
+  help: ({ shell }) => ({
+    shell,
+    out: `Команды этой имитации:\n${available(shell).join('  ')}\n\nСправка по одной команде: man ls`,
+  }),
+  man: ({ shell }, args) => {
+    need('man', args, 1, 'Укажите команду, например man ls')
+    const text = HELP[args[0]!]
+    if (!text) throw new ShellError(`No manual entry for ${args[0]}`, 'В имитации краткая справка есть не для всех команд. В настоящей Kali man работает почти везде.')
+    return { shell, out: text }
+  },
+  cd: ({ shell }, args) => {
+    const raw = args[0] ?? '~'
+    const path = resolvePath(shell, raw)
+    const node = shell.nodes[path]
+    if (!node) throw new ShellError(`cd: no such file or directory: ${raw}`, 'Такой папки нет. Посмотрите имена через ls.')
+    if (!node.dir) throw new ShellError(`cd: not a directory: ${raw}`, 'Это файл. Перейти можно только в папку.')
+    if (!allowed({ shell, root: false }, path, 4)) throw new ShellError(`cd: permission denied: ${raw}`, 'У вашего пользователя нет доступа в эту папку.')
+    return { shell: { ...shell, cwd: path }, out: '' }
+  },
+  ls: (ctx, args) => {
+    const { shell } = ctx
+    const { flags, rest } = parse(args)
+    only('ls', flags, 'lah1')
+    const show = (path: string, names: string[]) => {
+      if (!flags.has('l')) return names.join(flags.has('1') ? '\n' : '  ')
+      return names
+        .map((n) => {
+          const p = n === '.' ? path : n === '..' ? parent(path) : n.startsWith('/') ? n : `${path === '/' ? '' : path}/${n}`
+          const node = shell.nodes[p]!
+          const size = node.dir ? 4096 : new TextEncoder().encode(node.text).length + (node.text ? 1 : 0)
+          return `${node.dir ? 'd' : '-'}${modeLetters(node.mode)} ${node.owner.padEnd(5)} ${node.group.padEnd(6)} ${String(size).padStart(5)} ${n}`
+        })
+        .join('\n')
+    }
+    const targets = rest.length ? rest : ['.']
+    const out = targets.map((raw) => {
+      const path = resolvePath(shell, raw)
+      const node = shell.nodes[path]
+      if (!node) throw new ShellError(`ls: cannot access '${raw}': No such file or directory`, 'Такого файла или папки нет. Проверьте путь: начинается ли он с / и верны ли буквы.')
+      if (!node.dir) {
+        if (!flags.has('l')) return raw
+        return show(parent(path), [base(path)]).replace(/\S+$/, raw)
+      }
+      if (!allowed(ctx, path, 4)) throw new ShellError(`ls: cannot open directory '${raw}': Permission denied`, DENIED)
+      const names = children(shell, path).filter((n) => flags.has('a') || !n.startsWith('.'))
+      const body = show(path, flags.has('a') ? ['.', '..', ...names] : names)
+      return targets.length > 1 ? `${raw}:\n${body}` : body
+    })
+    return { shell, out: out.join('\n') }
+  },
+  cat: (ctx, args, stdin) => ({ shell: ctx.shell, out: source(ctx, 'cat', parse(args).rest, stdin) }),
+  head: edge('head'),
+  tail: edge('tail'),
+  cp: transfer('cp'),
+  mv: transfer('mv'),
+  mkdir: (ctx, args) => {
+    const { flags, rest } = parse(args)
+    only('mkdir', flags, 'p')
+    need('mkdir', rest, 1, HELP.mkdir!)
+    let { shell } = ctx
+    for (const raw of rest) {
+      const path = resolvePath(shell, raw)
+      if (shell.nodes[path]) {
+        if (flags.has('p')) continue
+        throw new ShellError(`mkdir: cannot create directory '${raw}': File exists`, 'Такое имя уже занято.')
+      }
+      const missing = [path]
+      while (!shell.nodes[parent(missing[0]!)]) missing.unshift(parent(missing[0]!))
+      if (missing.length > 1 && !flags.has('p')) throw new ShellError(`mkdir: cannot create directory '${raw}': No such file or directory`, 'Нет родительской папки. Ключ -p создаст и её.')
+      checkWrite({ ...ctx, shell }, parent(missing[0]!), raw)
+      for (const p of missing) shell = put(shell, p, { dir: true, mode: '755' })
+    }
+    return { shell, out: '' }
+  },
+  touch: (ctx, args) => {
+    need('touch', args, 1, HELP.touch!)
+    let { shell } = ctx
+    for (const raw of args) {
+      const path = resolvePath(shell, raw)
+      if (shell.nodes[path]) continue
+      checkWrite({ ...ctx, shell }, parent(path), raw)
+      shell = put(shell, path, {})
+    }
+    return { shell, out: '' }
+  },
+  rm: (ctx, args) => {
+    const { flags, rest } = parse(args)
+    only('rm', flags, 'rf')
+    need('rm', rest, 1, HELP.rm!)
+    const nodes = { ...ctx.shell.nodes }
+    for (const raw of rest) {
+      const path = resolvePath(ctx.shell, raw)
+      const node = nodes[path]
+      if (!node) {
+        if (flags.has('f')) continue
+        throw new ShellError(`rm: cannot remove '${raw}': No such file or directory`, 'Такого файла нет. Проверьте имя через ls.')
+      }
+      if (path === '/' || ctx.shell.cwd === path || ctx.shell.cwd.startsWith(`${path}/`)) throw new ShellError(`rm: refusing to remove '${raw}'`, 'Вы находитесь внутри этой папки.')
+      if (node.dir && !flags.has('r')) throw new ShellError(`rm: cannot remove '${raw}': Is a directory`, 'Это папка. Вместе с содержимым её удаляет rm -r.')
+      checkWrite(ctx, parent(path), raw)
+      for (const p of Object.keys(nodes)) if (p === path || p.startsWith(`${path}/`)) delete nodes[p]
+    }
+    return { shell: { ...ctx.shell, nodes }, out: '' }
+  },
+  rmdir: (ctx, args) => {
+    need('rmdir', args, 1, HELP.rmdir!)
+    const path = resolvePath(ctx.shell, args[0]!)
+    if (!ctx.shell.nodes[path]?.dir) throw new ShellError(`rmdir: failed to remove '${args[0]}': No such file or directory`, 'Такой папки нет.')
+    if (children(ctx.shell, path).length) throw new ShellError(`rmdir: failed to remove '${args[0]}': Directory not empty`, 'Папка не пустая.')
+    checkWrite(ctx, parent(path), args[0]!)
+    const nodes = { ...ctx.shell.nodes }
+    delete nodes[path]
+    return { shell: { ...ctx.shell, nodes }, out: '' }
+  },
+  chmod: (ctx, args) => {
+    need('chmod', args, 2, HELP.chmod!)
+    const [mode = '', ...files] = args
+    let { shell } = ctx
+    for (const raw of files) {
+      const path = resolvePath(shell, raw)
+      const node = shell.nodes[path]
+      if (!node) throw new ShellError(`chmod: cannot access '${raw}': No such file or directory`, 'Такого файла нет.')
+      if (!ctx.root && node.owner !== shell.scenario.user) throw new ShellError(`chmod: changing permissions of '${raw}': Operation not permitted`, 'Права меняет владелец файла или root.')
+      let next = node.mode
+      if (/^[0-7]{3}$/.test(mode)) next = mode
+      else {
+        const m = /^([ugoa]*)([+-])([rwx]+)$/.exec(mode)
+        if (!m) throw new ShellError(`chmod: invalid mode: '${mode}'`, 'Права задают тремя цифрами, например 600, или буквами, например u+x.')
+        const who = !m[1] || m[1].includes('a') ? 'ugo' : m[1]
+        const bits = [...m[3]!].reduce((s, c) => s | { r: 4, w: 2, x: 1 }[c]!, 0)
+        next = [...node.mode].map((d, i) => (who.includes('ugo'[i]!) ? (m[2] === '+' ? Number(d) | bits : Number(d) & ~bits) : d)).join('')
+      }
+      shell = put(shell, path, { mode: next })
+    }
+    return { shell, out: '' }
+  },
+  grep: (ctx, args, stdin) => {
+    const { flags, values, rest } = parse(args, 'e')
+    only('grep', flags, 'ivcnEw')
+    const pattern = values.e ?? rest.shift()
+    if (pattern === undefined) throw new ShellError('Usage: grep [OPTION]... PATTERNS [FILE]...', HELP.grep)
+    const wide = flags.has('E') ? pattern : pattern.replace(/[+?(){}|]/g, '\\$&')
+    let re: RegExp
+    try {
+      re = new RegExp(flags.has('w') ? `\\b(?:${wide})\\b` : wide, flags.has('i') ? 'i' : '')
+    } catch {
+      throw new ShellError('grep: Invalid regular expression', 'Возьмите шаблон в кавычки и проверьте скобки.')
+    }
+    if (!rest.length && stdin === null) throw new ShellError('grep: missing file operand', `Укажите, где искать, например: grep ${pattern} файл`)
+    const texts = rest.length ? rest.map((f) => [f, readFile(ctx, 'grep', f)] as const) : [['', stdin!] as const]
+    const out = texts.flatMap(([file, text]) => {
+      const found = lines(text)
+        .map((l, i) => [l, i + 1] as const)
+        .filter(([l]) => re.test(l) !== flags.has('v'))
+      const prefix = texts.length > 1 ? `${file}:` : ''
+      if (flags.has('c')) return [prefix + found.length]
+      return found.map(([l, n]) => prefix + (flags.has('n') ? `${n}:` : '') + l)
+    })
+    return { shell: ctx.shell, out: out.join('\n') }
+  },
+  wc: (ctx, args, stdin) => {
+    const { flags, rest } = parse(args)
+    only('wc', flags, 'lwc')
+    const text = source(ctx, 'wc', rest, stdin)
+    const all = [lines(text).length, text.split(/\s+/).filter(Boolean).length, new TextEncoder().encode(text).length + (text ? 1 : 0)]
+    const picked = flags.size ? all.filter((_, i) => flags.has('lwc'[i]!)) : all
+    return { shell: ctx.shell, out: [...picked, ...rest].join(' ') }
+  },
+  sort: (ctx, args, stdin) => {
+    const { flags, rest } = parse(args)
+    only('sort', flags, 'nru')
+    let all = lines(source(ctx, 'sort', rest, stdin))
+    const number = (s: string) => Number.parseFloat(s.trim()) || 0
+    const plain = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+    all = [...all].sort((a, b) => (flags.has('n') ? number(a) - number(b) || plain(a, b) : plain(a, b)))
+    if (flags.has('u')) all = all.filter((l, i) => l !== all[i - 1])
+    if (flags.has('r')) all.reverse()
+    return { shell: ctx.shell, out: all.join('\n') }
+  },
+  uniq: (ctx, args, stdin) => {
+    const { flags, rest } = parse(args)
+    only('uniq', flags, 'c')
+    const groups: [string, number][] = []
+    for (const l of lines(source(ctx, 'uniq', rest, stdin))) {
+      const last = groups.at(-1)
+      if (last?.[0] === l) last[1]++
+      else groups.push([l, 1])
+    }
+    return { shell: ctx.shell, out: groups.map(([l, n]) => (flags.has('c') ? `${String(n).padStart(7)} ${l}` : l)).join('\n') }
+  },
+  cut: (ctx, args, stdin) => {
+    const { flags, values, rest } = parse(args, 'df')
+    only('cut', flags, '')
+    if (!values.f) throw new ShellError('cut: you must specify a list of fields', HELP.cut)
+    const d = values.d || '\t'
+    if (d.length !== 1) throw new ShellError('cut: the delimiter must be a single character', "Разделитель — один символ. Пробел берут в кавычки: -d ' '")
+    const wanted = values.f.split(',').flatMap((x) => {
+      const [a = 1, b = a] = x.split('-').map(Number)
+      return Array.from({ length: b - a + 1 }, (_, i) => a + i)
+    })
+    const out = lines(source(ctx, 'cut', rest, stdin)).map((l) => {
+      const parts = l.split(d)
+      return parts.length === 1 ? l : wanted.map((n) => parts[n - 1]).filter((x) => x !== undefined).join(d)
+    })
+    return { shell: ctx.shell, out: out.join('\n') }
+  },
+  ps: ({ shell }, args) => {
+    const kind = args.join(' ')
+    if (!['', '-ef', '-e', 'aux'].includes(kind)) throw new ShellError(`ps: этого варианта нет в имитации`, 'Попробуйте ps -ef: он покажет все процессы с номером родителя.')
+    const list = kind ? shell.processes : shell.processes.filter((p) => p.user === shell.scenario.user && /zsh/.test(p.command))
+    if (kind === 'aux') return { shell, out: ['USER       PID %CPU COMMAND', ...list.map((p) => `${p.user.padEnd(8)} ${String(p.pid).padStart(5)} ${(p.cpu ?? '0.0').padStart(4)} ${p.command}`)].join('\n') }
+    if (kind === '-ef') return { shell, out: ['UID        PID  PPID CMD', ...list.map((p) => `${p.user.padEnd(8)} ${String(p.pid).padStart(5)} ${String(p.ppid).padStart(5)} ${p.command}`)].join('\n') }
+    return { shell, out: ['  PID CMD', ...list.map((p) => `${String(p.pid).padStart(5)} ${p.command}`)].join('\n') }
+  },
+  kill: ({ shell, root }, args) => {
+    const pid = Number(args.at(-1))
+    if (!args.length || !Number.isInteger(pid)) throw new ShellError('kill: usage: kill [-s sigspec] pid', 'Нужен номер процесса. Его показывает ps -ef.')
+    const process = shell.processes.find((p) => p.pid === pid)
+    if (!process) throw new ShellError(`kill: (${pid}) - No such process`, 'Процесса с таким номером нет.')
+    if (!root && process.user !== shell.scenario.user) throw new ShellError(`kill: (${pid}) - Operation not permitted`, 'Это чужой процесс. Завершить его может владелец или root.')
+    return { shell: { ...shell, processes: shell.processes.filter((p) => p.pid !== pid) }, out: '' }
+  },
+}
+
+/** Дополнение по Tab: возвращает новую строку или null, если вариантов нет или их несколько. */
+export function complete(shell: Shell, line: string): string | null {
+  const at = Math.max(line.lastIndexOf(' '), line.lastIndexOf('|')) + 1
+  const word = line.slice(at)
+  const isCommand = /(^|\||&&|;|\bsudo)\s*$/.test(line.slice(0, at))
+  const slash = word.lastIndexOf('/')
+  const options = isCommand
+    ? available(shell).map((c) => `${c} `)
+    : children(shell, resolvePath(shell, slash === -1 ? '.' : word.slice(0, slash) || '/')).map((n) => {
+        const full = word.slice(0, slash + 1) + n
+        return shell.nodes[resolvePath(shell, full)]?.dir ? `${full}/` : `${full} `
+      })
+  const fit = options.filter((o) => o.startsWith(word) && (word.slice(slash + 1).startsWith('.') || !o.slice(slash + 1).startsWith('.')))
+  if (!fit.length || !word) return null
+  let common = fit[0]!
+  for (const o of fit) while (!o.startsWith(common)) common = common.slice(0, -1)
+  return common.length > word.length ? line.slice(0, at) + common : null
+}
+
+/* ---------- Задания ---------- */
+
+export interface Check {
+  /** Регулярное выражение для введённой команды. */
+  command?: string
+  /** Вывод должен содержать этот текст. */
+  out?: string
+  /** Вывод должен подходить под это регулярное выражение. */
+  match?: string
+  cwd?: string
+  exists?: string
+  missing?: string
+  file?: { path: string; has: string }
+  mode?: { path: string; is: string }
+  /** Процесс с этим номером завершён. */
+  gone?: number
+  /** Команда должна закончиться этой ошибкой: задание на отказ в доступе. */
+  err?: string
+}
+
+export interface Mission {
+  id: string
+  task: string
+  hint: string
+  solution: string
+  check: Check
+  why: string
+  /** Приходит на повторение через 1, 3 и 7 дней. */
+  repeat?: boolean
+}
+
+export interface Lab {
+  scenario: Scenario
+  missions: Mission[]
+}
+
+export function passed(check: Check, line: string, r: Result): boolean {
+  const { shell } = r
+  if (check.err !== undefined ? !r.err.includes(check.err) : r.err) return false
+  if (check.command !== undefined && !new RegExp(check.command).test(cleanInput(line).replace(/\s+/g, ' '))) return false
+  if (check.out !== undefined && !r.out.includes(check.out)) return false
+  if (check.match !== undefined && !new RegExp(check.match).test(r.out)) return false
+  if (check.cwd !== undefined && shell.cwd !== check.cwd) return false
+  if (check.exists !== undefined && !shell.nodes[check.exists]) return false
+  if (check.missing !== undefined && shell.nodes[check.missing]) return false
+  if (check.file && !shell.nodes[check.file.path]?.text.includes(check.file.has)) return false
+  if (check.mode && shell.nodes[check.mode.path]?.mode !== check.mode.is) return false
+  if (check.gone !== undefined && shell.processes.some((p) => p.pid === check.gone)) return false
+  return true
+}
+
+/** Состояние после первых count заданий: нужно после перезагрузки страницы и на повторении. */
+export function shellAfter(lab: Lab, count: number): Shell {
+  return lab.missions.slice(0, count).reduce((s, m) => run(s, m.solution).shell, createShell(lab.scenario))
+}

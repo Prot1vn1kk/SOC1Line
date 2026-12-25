@@ -1,7 +1,8 @@
 import { Link, NavLink } from 'react-router'
 import { allLessons, modules } from '../engine/content'
-import { dueReviews, localDay, moduleOpen, skillScore, testPassed } from '../engine/progress'
+import { DAILY_GOAL, dueReviews, localDay, moduleOpen, skillScore, streak, testPassed } from '../engine/progress'
 import { useProgress } from '../storage/store'
+import { plural } from './bits'
 
 const ids = modules.map((m) => m.id)
 
@@ -9,11 +10,17 @@ const ids = modules.map((m) => m.id)
 export function Sidebar() {
   const p = useProgress()
   const due = dueReviews(p, localDay()).length
+  const days = streak(p, localDay())
   return (
     <aside className="side">
       <Link to="/" className="brand">
         SOC<b>1</b>Line
       </Link>
+      <p className="side-streak">
+        Серия: <b>{plural(days.current, 'день', 'дня', 'дней')}</b>
+        <br />
+        Сегодня: {Math.min(days.today, DAILY_GOAL)} из {DAILY_GOAL}
+      </p>
       <nav aria-label="Разделы курса">
         <ul className="side-main">
           <li>
@@ -25,6 +32,9 @@ export function Sidebar() {
             <NavLink to="/review">
               Повторение {due > 0 && <span className="count">{due}</span>}
             </NavLink>
+          </li>
+          <li>
+            <NavLink to="/commands">Команды Linux</NavLink>
           </li>
           <li>
             <NavLink to="/progress">Прогресс</NavLink>

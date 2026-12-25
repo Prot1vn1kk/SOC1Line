@@ -36,13 +36,20 @@ test('урок на компьютере: меню, клавиши, две ко�
   const description = (await page.locator('.board .option').first().boundingBox())!
   expect(description.x).toBeGreaterThan(term.x + term.width)
 
+  // Шаг «Linux» открываем напрямую: практику целиком проходит другой тест.
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem('soc1line.progress')!)
+    p.lessons['00-start/04-processes'].step = 3
+    localStorage.setItem('soc1line.progress', JSON.stringify(p))
+  })
+  await page.reload()
   await page.getByRole('button', { name: 'Скопировать команду ps -p 1' }).click()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('ps -p 1 -o pid,ppid,user,comm')
 
   // Цифры в поле ответа — обычный текст, а не выбор варианта.
   await page.evaluate(() => {
     const p = JSON.parse(localStorage.getItem('soc1line.progress')!)
-    p.lessons['00-start/04-processes'].step = 3
+    p.lessons['00-start/04-processes'].step = 4
     localStorage.setItem('soc1line.progress', JSON.stringify(p))
   })
   await page.reload()
@@ -53,7 +60,7 @@ test('урок на компьютере: меню, клавиши, две ко�
 for (const width of [768, 1080, 1440, 1920]) {
   test(`ширина ${width}: ничего не вылезает вбок`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    for (const path of ['/', '/#/lesson/00-start/03-files', '/#/test/00-start', '/#/review', '/#/progress']) {
+    for (const path of ['/', '/#/lesson/00-start/03-files', '/#/test/00-start', '/#/review', '/#/commands', '/#/progress']) {
       await page.goto(path)
       await expect(page.locator('h1')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)

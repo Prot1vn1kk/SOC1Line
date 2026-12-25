@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { dueReviews, localDay } from './engine/progress'
+import { CommandsPage } from './pages/CommandsPage'
 import { HomePage } from './pages/HomePage'
 import { LessonPage } from './pages/LessonPage'
 import { ProgressPage } from './pages/ProgressPage'
 import { ReviewPage } from './pages/ReviewPage'
 import { TestPage } from './pages/TestPage'
 import { useProgress, useStorageProblem } from './storage/store'
+import { startSync, useSync } from './storage/sync'
 import { Sidebar } from './ui/Sidebar'
 import { useHotkeys } from './ui/useHotkeys'
 
@@ -17,6 +19,16 @@ function ScrollToTop() {
     window.scrollTo(0, 0)
   }, [pathname])
   return null
+}
+
+function SyncWarning() {
+  const sync = useSync()
+  if (sync.status !== 'error' || !sync.fatal) return null
+  return (
+    <p className="banner" role="alert">
+      Прогресс не сохраняется на GitHub. {sync.message} <Link to="/progress">Открыть настройки</Link>
+    </p>
+  )
 }
 
 function StorageWarning() {
@@ -33,6 +45,7 @@ function StorageWarning() {
 
 export function App() {
   useHotkeys()
+  useEffect(startSync, [])
   const due = dueReviews(useProgress(), localDay()).length
   return (
     <HashRouter>
@@ -54,16 +67,19 @@ export function App() {
               </span>
             )}
           </NavLink>
+          <NavLink to="/commands">Команды</NavLink>
           <NavLink to="/progress">Прогресс</NavLink>
         </nav>
       </header>
       <main>
         <StorageWarning />
+        <SyncWarning />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/lesson/:module/:lesson" element={<LessonPage />} />
           <Route path="/test/:module" element={<TestPage />} />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/commands" element={<CommandsPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route
             path="*"

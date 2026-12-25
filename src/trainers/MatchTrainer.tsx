@@ -22,7 +22,7 @@ export function MatchTrainer({ task, seed, solved, onSolve }: Props) {
 
   function tryPair(target: number) {
     if (active === null) {
-      setMessage({ ok: false, text: 'Сначала выберите слово сверху, потом его описание.' })
+      setMessage({ ok: false, text: 'Сначала выберите слово, потом его описание.' })
       return
     }
     const chosen = task.pairs[active]!

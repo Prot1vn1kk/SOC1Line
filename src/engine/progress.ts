@@ -4,25 +4,39 @@ export const PASS_SHARE = 0.8
 /** Через сколько дней вопрос возвращается на повторение. */
 export const REVIEW_DAYS = [1, 3, 7] as const
 const ATTEMPTS_KEPT = 10
+/** Столько ответов за день нужно, чтобы день попал в серию. */
+export const DAILY_GOAL = 5
 
 const day = z.iso.date()
 const picks = z.record(z.string(), z.number().int().min(0))
+
+/** В первой версии курса не было шага «Linux» (номер 3): сдвигаем сохранённый шаг. */
+function addLinuxStep(raw: unknown) {
+  if (typeof raw !== 'object' || raw === null || 'labs' in raw) return raw
+  const old = raw as { step?: unknown }
+  return { ...old, step: typeof old.step === 'number' && old.step >= 3 ? old.step + 1 : old.step, labs: {} }
+}
 
 export const progressSchema = z.object({
   version: z.literal(1),
   lessons: z.record(
     z.string(),
-    z.object({
-      step: z.number().int().min(0),
-      /** Номер прохождения: от него зависит порядок вариантов. */
-      pass: z.number().int().min(1),
-      answers: picks,
-      /** Собранные пары: ключ «задание:номер пары», значение — собрана ли с первой попытки. */
-      matches: z.record(z.string(), z.boolean()),
-      note: z.string(),
-      selfRating: z.number().int().min(0).max(5).nullable(),
-      done: z.boolean(),
-    }),
+    z.preprocess(
+      addLinuxStep,
+      z.object({
+        step: z.number().int().min(0),
+        /** Номер прохождения: от него зависит порядок вариантов. */
+        pass: z.number().int().min(1),
+        answers: picks,
+        /** Собранные пары: ключ «задание:номер пары», значение — собрана ли с первой попытки. */
+        matches: z.record(z.string(), z.boolean()),
+        /** Задания терминала: true — выполнено без подсказки. */
+        labs: z.record(z.string(), z.boolean()),
+        note: z.string(),
+        selfRating: z.number().int().min(0).max(5).nullable(),
+        done: z.boolean(),
+      }),
+    ),
   ),
   /** Последние ответы по навыку: 1 — верно с первой попытки, 0 — ошибка. */
   skills: z.record(z.string(), z.array(z.union([z.literal(0), z.literal(1)])).max(ATTEMPTS_KEPT)),
@@ -38,6 +52,8 @@ export const progressSchema = z.object({
   ),
   /** Повторение: ключ «урок#вопрос». */
   review: z.record(z.string(), z.object({ stage: z.number().int().min(0).max(2), due: day })),
+  /** Сколько ответов дано за день: «ГГГГ-ММ-ДД» → число. По ним считается серия. */
+  days: z.record(day, z.number().int().min(0)).default({}),
 })
 
 export type Progress = z.infer<typeof progressSchema>
@@ -50,6 +66,7 @@ export const emptyProgress = (): Progress => ({
   skills: {},
   tests: {},
   review: {},
+  days: {},
 })
 
 export const newLesson = (pass = 1): LessonProgress => ({
@@ -57,6 +74,7 @@ export const newLesson = (pass = 1): LessonProgress => ({
   pass,
   answers: {},
   matches: {},
+  labs: {},
   note: '',
   selfRating: null,
   done: false,
@@ -81,10 +99,14 @@ export function addDays(from: string, days: number): string {
   return localDay(new Date(y, m - 1, d + days))
 }
 
-export function addAttempts(p: Progress, skill: string, results: boolean[]): Progress {
+export function addAttempts(p: Progress, skill: string, results: boolean[], today = localDay()): Progress {
   const old = p.skills[skill] ?? []
   const next = [...old, ...results.map((ok) => (ok ? 1 : 0) as 0 | 1)].slice(-ATTEMPTS_KEPT)
-  return { ...p, skills: { ...p.skills, [skill]: next } }
+  return {
+    ...p,
+    skills: { ...p.skills, [skill]: next },
+    days: { ...p.days, [today]: (p.days[today] ?? 0) + results.length },
+  }
 }
 
 /** Оценка 0–5: доля верных среди последних 10 ответов. null — ответов ещё нет. */
@@ -129,4 +151,73 @@ export function moduleOpen(p: Progress, moduleIds: string[], id: string): boolea
   if (i <= 0) return true
   const previous = p.tests[moduleIds[i - 1]!]
   return testPassed(previous) || Boolean(previous?.skipped)
+}
+
+export interface Streak {
+  current: number
+  best: number
+  today: number
+}
+
+/** Серия — дни подряд, в которые выполнена цель. Сегодняшний незакрытый день серию не обрывает. */
+export function streak(p: Progress, today: string): Streak {
+  const met = (d: string) => (p.days[d] ?? 0) >= DAILY_GOAL
+  let current = 0
+  for (let d = met(today) ? today : addDays(today, -1); met(d); d = addDays(d, -1)) current++
+  let best = 0
+  let run = 0
+  let previous = ''
+  for (const d of Object.keys(p.days).filter(met).sort()) {
+    run = previous && addDays(previous, 1) === d ? run + 1 : 1
+    best = Math.max(best, run)
+    previous = d
+  }
+  return { current, best, today: p.days[today] ?? 0 }
+}
+
+/** Неделя с понедельника по воскресенье, в которую входит today. */
+export function weekOf(today: string): string[] {
+  const [y = 0, m = 1, d = 1] = today.split('-').map(Number)
+  const monday = -((new Date(y, m - 1, d).getDay() + 6) % 7)
+  return Array.from({ length: 7 }, (_, i) => addDays(today, monday + i))
+}
+
+const size = (o: object) => Object.keys(o).length
+
+function further<T>(a: T, b: T, rank: (x: T) => number[]): T {
+  const ra = rank(a)
+  const rb = rank(b)
+  const i = ra.findIndex((v, n) => v !== rb[n])
+  return i === -1 || ra[i]! > rb[i]! ? a : b
+}
+
+function join<T>(a: Record<string, T>, b: Record<string, T>, pick: (x: T, y: T) => T): Record<string, T> {
+  const out = { ...a }
+  for (const [k, v] of Object.entries(b)) out[k] = k in a ? pick(a[k]!, v) : v
+  return out
+}
+
+/** Объединяет прогресс двух устройств, если занимались на обоих без связи. Пройденное не теряется. */
+export function mergeProgress(a: Progress, b: Progress): Progress {
+  const review = join(a.review, b.review, (x, y) => further(x, y, (r) => [Date.parse(r.due), r.stage]))
+  for (const k of Object.keys(review)) {
+    const lesson = k.split('#')[0]!
+    // Урок пройден на обоих, а вопроса на одном уже нет: там его закрепили.
+    if (a.lessons[lesson]?.done && b.lessons[lesson]?.done && !(k in a.review && k in b.review)) delete review[k]
+  }
+  return {
+    version: 1,
+    lessons: join(a.lessons, b.lessons, (x, y) => {
+      const best = further(x, y, (l) => [l.pass, Number(l.done), l.step, size(l.answers) + size(l.matches) + size(l.labs)])
+      return { ...best, note: best.note || x.note || y.note }
+    }),
+    skills: join(a.skills, b.skills, (x, y) => (y.length > x.length ? y : x)),
+    tests: join(a.tests, b.tests, (x, y) => ({
+      ...further(x, y, (t) => [t.pass, Number(t.finished), size(t.draft)]),
+      best: x.best === null && y.best === null ? null : Math.max(x.best ?? 0, y.best ?? 0),
+      skipped: x.skipped || y.skipped,
+    })),
+    review,
+    days: join(a.days, b.days, Math.max),
+  }
 }

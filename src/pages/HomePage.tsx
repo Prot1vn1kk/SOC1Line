@@ -3,6 +3,7 @@ import { allLessons, modules } from '../engine/content'
 import { dueReviews, localDay, moduleOpen, newTest, skillScore, testPassed } from '../engine/progress'
 import { update, useProgress } from '../storage/store'
 import { plural, Score } from '../ui/bits'
+import { StreakPanel } from '../ui/StreakPanel'
 
 const ids = modules.map((m) => m.id)
 
@@ -20,8 +21,8 @@ export function HomePage() {
       <section className="hero">
         <h1>SOC L1 с нуля</h1>
         <p>
-          Курс для тех, кто раньше не занимался безопасностью. Урок занимает 20–30 минут: теория, вопросы, практика и
-          разбор каждого ответа.
+          Курс для тех, кто раньше не занимался безопасностью. В каждом уроке одна тема и команды Linux к ней: сначала
+          теория и вопросы, потом работа в терминале.
         </p>
         {due > 0 && (
           <Link className="button" to="/review">
@@ -41,13 +42,15 @@ export function HomePage() {
         )}
       </section>
 
+      <StreakPanel progress={p} />
+
       <h2>Программа</h2>
       <ol className="modules">
         {modules.map((m, i) => {
           const open = moduleOpen(p, ids, m.id)
           const test = p.tests[m.id]
           const previous = modules[i - 1]
-          const canSkip = !open && previous && previous.lessons.length > 0
+          const canSkip = !open && m.lessons.length > 0 && previous && previous.lessons.length > 0
           return (
             <li key={m.id} className={m.lessons.length && open ? '' : 'closed'}>
               <span className="module-number">{Number(m.id.slice(0, 2))}</span>

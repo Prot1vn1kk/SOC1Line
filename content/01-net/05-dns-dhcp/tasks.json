@@ -1,0 +1,336 @@
+{
+  "quiz": [
+    {
+      "id": "dns-first",
+      "question": "Что происходит раньше всего, когда вы открываете portal.example?",
+      "options": [
+        {
+          "text": "Компьютер узнаёт IP по имени",
+          "why": "Без адреса подключаться некуда, поэтому сначала запрос DNS"
+        },
+        {
+          "text": "Рукопожатие TCP с сервером сайта",
+          "why": "Для него уже нужен IP-адрес сервера"
+        },
+        {
+          "text": "Сервер присылает страницу входа",
+          "why": "Страница приходит в самом конце"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "dns-mx",
+      "question": "Какая запись говорит, куда доставлять почту домена?",
+      "options": [
+        {
+          "text": "MX",
+          "why": "Mail exchange — почтовый сервер домена"
+        },
+        {
+          "text": "AAAA",
+          "why": "Это IPv6-адрес имени"
+        },
+        {
+          "text": "CNAME",
+          "why": "Это указание на другое имя"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "dhcp-when",
+      "question": "Алерт вчерашний, в нём адрес 192.168.10.44. Как найти компьютер?",
+      "options": [
+        {
+          "text": "По журналу DHCP на время алерта",
+          "why": "Адреса выдают на срок, сегодня он может быть у другого"
+        },
+        {
+          "text": "Посмотреть, у кого этот адрес сейчас",
+          "why": "Так можно обвинить не тот компьютер: адрес могли выдать заново"
+        },
+        {
+          "text": "Проверить репутацию адреса в интернете",
+          "why": "Адрес частный, репутации у него нет"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "dhcp-order",
+      "question": "Что DHCP выдаёт вместе с IP-адресом?",
+      "options": [
+        {
+          "text": "Маску, шлюз и DNS-сервер",
+          "why": "Без них компьютер не выйдет за пределы своей сети"
+        },
+        {
+          "text": "Новый MAC-адрес для сетевой карты",
+          "why": "MAC принадлежит карте, DHCP его только записывает"
+        },
+        {
+          "text": "Имя пользователя и пароль для входа в систему",
+          "why": "Учётными записями DHCP не занимается"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "dns-terms",
+      "title": "Слова про имена и адреса",
+      "intro": "Соедините термин с описанием.",
+      "pairs": [
+        {
+          "left": "DNS",
+          "right": "Переводит имена в адреса",
+          "hint": "Порт 53.",
+          "why": "с него начинается почти каждое соединение"
+        },
+        {
+          "left": "DHCP",
+          "right": "Выдаёт адреса на срок",
+          "hint": "Порты 67 и 68.",
+          "why": "по его журналу находят владельца адреса"
+        },
+        {
+          "left": "Кеш",
+          "right": "Запомненный ответ",
+          "hint": "Чтобы не спрашивать дважды.",
+          "why": "живёт столько, сколько указано в записи"
+        },
+        {
+          "left": "Запись A",
+          "right": "IPv4-адрес имени",
+          "hint": "Самая частая.",
+          "why": "для IPv6 есть отдельная запись AAAA"
+        },
+        {
+          "left": "DNS-туннель",
+          "right": "Данные, спрятанные в запросах",
+          "hint": "Приём злоумышленников.",
+          "why": "выдаёт себя длинными именами"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "dns-cases",
+      "title": "Разбор ситуаций",
+      "intro": "Оцените журнал DNS.",
+      "questions": [
+        {
+          "id": "dns-case-tunnel",
+          "situation": "Компьютер за 10 минут спросил 400 имён вида 8f3ac1…e07.cdn-status.example. Начало каждый раз новое, длиной 40 символов.",
+          "question": "Что это напоминает?",
+          "options": [
+            {
+              "text": "DNS-туннель",
+              "why": "Длинные случайные имена с общим концом и сотни запросов"
+            },
+            {
+              "text": "Обычную работу браузера",
+              "why": "Браузер спрашивает разные короткие имена, а не сотни случайных в одном домене"
+            },
+            {
+              "text": "Поломку DNS-сервера: он путает имена",
+              "why": "Имена придумывает тот, кто спрашивает, а не сервер"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "dns-case-typo",
+          "situation": "Трое сотрудников обращались к p0rtal.example. Настоящий портал компании — portal.example.",
+          "question": "Ваш вывод?",
+          "options": [
+            {
+              "text": "Похоже на поддельный домен",
+              "why": "Буква o заменена нулём. Нужно выяснить, кто его открывал и вводил ли пароль"
+            },
+            {
+              "text": "Это другой почтовый сервер той же компании",
+              "why": "Своему серверу компания не даёт имя с подменённой буквой"
+            },
+            {
+              "text": "Ошибка записи журнала, можно закрыть",
+              "why": "Журнал пишет имя в точности так, как его спросили"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Спросить DNS самому\n\n`dig имя` задаёт вопрос DNS-серверу и печатает подробный ответ. `dig +short имя` — только результат. Тип записи ставят после имени: `dig +short example MX`.\n\n## Кто спрашивает чаще всех\n\nВ файле `dns.log` четыре столбца через пробел: время, компьютер, тип записи, имя.\n\n`09:00:05 192.168.10.25 A portal.example`\n\nЦепочку подсчёта вы знаете. Добавим последний шаг:\n\n```flow\ncut -d ' ' -f 2 dns.log | Второй столбец: компьютер\nsort, затем uniq -c | Посчитать повторы\nsort -rn | По числу, большие сверху\n```\n\n`-n` сравнивает как числа: без него `9` окажется больше `14`. `-r` переворачивает порядок.\n\nАлерт: «Необычно много запросов DNS в сети офиса».",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/dns.log": "09:00:05 192.168.10.25 A portal.example\n09:00:31 192.168.10.31 A mail.example\n09:01:10 192.168.10.44 A portal.example\n09:02:02 192.168.10.25 A news.example\n09:02:15 192.168.10.31 MX partner.example\n09:03:00 192.168.10.44 TXT 0ad52e338662c923b15fd45a73c6e97336efccf2.sync-cdn.example\n09:03:10 192.168.10.44 TXT 8b53639f152c8fc6ef30802fde462ba0be9cf085.sync-cdn.example\n09:03:20 192.168.10.44 TXT e788103ee15318fcd2af9b73b4ebbb33a903b020.sync-cdn.example\n09:03:30 192.168.10.44 TXT f451a61749c611ba0fa0e16c61831db44f38c611.sync-cdn.example\n09:03:40 192.168.10.44 TXT af327a6478537246e0d9f0c589986d5f067d2e23.sync-cdn.example\n09:03:50 192.168.10.44 TXT 25f682044b5badaff8b296bf6fd676214968b238.sync-cdn.example\n09:04:00 192.168.10.44 TXT 79b98f273c175489f40b682a0e43f0b22aa3cc9c.sync-cdn.example\n09:04:10 192.168.10.44 TXT 82396aa34d3d216d4a545cf6f34c62f84985d669.sync-cdn.example\n09:04:20 192.168.10.44 TXT 56f8921507e0f67c48d43947aedb1470fd561233.sync-cdn.example\n09:04:30 192.168.10.44 TXT f0b8e894c1e3d99ab31459d3e0398a19918cca6d.sync-cdn.example\n09:04:40 192.168.10.44 TXT ce66af0c0480b94c19a808b6b44d6617ff856b0e.sync-cdn.example\n09:04:50 192.168.10.44 TXT cc89a056daf108c4f9f15b2ab8e1b6c7d348fe35.sync-cdn.example\n09:05:00 192.168.10.44 TXT 6aa0030b7b602c9a7a3f5c2ee46db8b00f1c456b.sync-cdn.example\n09:05:10 192.168.10.44 TXT 7f175c41383cb7048318505d92e8e9da2b6eba97.sync-cdn.example\n09:06:01 192.168.10.31 A portal.example\n09:06:40 192.168.10.25 A mail.example\n09:07:12 192.168.10.25 AAAA portal.example",
+        "/etc/resolv.conf": "nameserver 192.168.10.53"
+      },
+      "commands": {
+        "dig +short portal.example": "198.51.100.20",
+        "dig portal.example +short": "@dig +short portal.example",
+        "dig +short portal.example A": "@dig +short portal.example",
+        "dig portal.example": ";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 4821\n;; QUESTION SECTION:\n;portal.example.                IN      A\n\n;; ANSWER SECTION:\nportal.example.         3600    IN      A       198.51.100.20\n\n;; SERVER: 192.168.10.53#53(192.168.10.53) (UDP)",
+        "dig +short partner.example MX": "10 mx1.partner.example.",
+        "dig partner.example MX +short": "@dig +short partner.example MX",
+        "dig +short MX partner.example": "@dig +short partner.example MX",
+        "dig MX partner.example +short": "@dig +short partner.example MX"
+      }
+    },
+    "missions": [
+      {
+        "id": "n5-dig",
+        "task": "Узнайте адрес portal.example. Нужен только ответ, без подробностей.",
+        "hint": "dig, ключ +short, имя.",
+        "solution": "dig +short portal.example",
+        "check": {
+          "command": "^dig .*short",
+          "match": "^198\\.51\\.100\\.20$"
+        },
+        "why": "Ключи dig начинаются с плюса, а не с дефиса: такая у него особенность.",
+        "repeat": true
+      },
+      {
+        "id": "n5-mx",
+        "task": "Какой сервер принимает почту для partner.example?",
+        "hint": "Добавьте в конец тип записи: MX.",
+        "solution": "dig +short partner.example MX",
+        "check": {
+          "out": "mx1.partner.example"
+        },
+        "why": "Число 10 — приоритет: если серверов несколько, начинают с меньшего."
+      },
+      {
+        "id": "n5-head",
+        "task": "Посмотрите первые 5 строк dns.log.",
+        "hint": "head с ключом -n.",
+        "solution": "head -n 5 dns.log",
+        "check": {
+          "match": "^09:00:05([^\\n]*\\n){4}[^\\n]*$"
+        },
+        "why": "Обычное утро: портал, почта, новости."
+      },
+      {
+        "id": "n5-top",
+        "task": "Какой компьютер спрашивал чаще всех? Самый активный должен быть сверху.",
+        "hint": "cut по второму столбцу, sort, uniq -c, sort -rn.",
+        "solution": "cut -d ' ' -f 2 dns.log | sort | uniq -c | sort -rn",
+        "check": {
+          "match": "^\\s*15 192\\.168\\.10\\.44\\n"
+        },
+        "why": "192.168.10.44: 15 запросов, у соседей по 3–4. Смотрим, что он спрашивал.",
+        "repeat": true
+      },
+      {
+        "id": "n5-names",
+        "task": "Покажите только имена, которые спрашивал 192.168.10.44.",
+        "hint": "Сначала grep по адресу, потом cut по четвёртому столбцу.",
+        "solution": "grep 192.168.10.44 dns.log | cut -d ' ' -f 4",
+        "check": {
+          "match": "^portal\\.example\\n([0-9a-f]{40}\\.sync-cdn\\.example\\n?){14}$"
+        },
+        "why": "Одно обычное имя и четырнадцать случайных с общим концом sync-cdn.example. Похоже на DNS-туннель.",
+        "repeat": true
+      },
+      {
+        "id": "n5-others",
+        "task": "Обращался ли к sync-cdn.example кто-то ещё? Покажите компьютеры без повторов.",
+        "hint": "grep по домену, cut по второму столбцу, sort -u.",
+        "solution": "grep sync-cdn dns.log | cut -d ' ' -f 2 | sort -u",
+        "check": {
+          "command": "sync-cdn",
+          "match": "^192\\.168\\.10\\.44$"
+        },
+        "why": "Только один компьютер. Для L2 это важно: масштаб пока небольшой."
+      },
+      {
+        "id": "n5-save",
+        "task": "Сохраните подозрительные запросы в файл tunnel.txt.",
+        "hint": "grep по домену и >.",
+        "solution": "grep sync-cdn dns.log > tunnel.txt",
+        "check": {
+          "file": {
+            "path": "/home/kali/tunnel.txt",
+            "has": "sync-cdn"
+          }
+        },
+        "why": "Время, компьютер, домен — всё, что нужно для эскалации."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните другу, чем занимаются DNS и DHCP и как их журналы помогают расследованию.",
+    "reference": "DNS переводит имя сайта в IP-адрес. DHCP выдаёт компьютеру адрес на срок, а вместе с ним маску, шлюз и DNS-сервер. По журналу DNS видно, какой компьютер обращался к вредоносному домену и нет ли длинных случайных имён, как у туннеля. По журналу DHCP я узнаю, какое устройство держало адрес именно в момент алерта, потому что сегодня он может быть у другого.",
+    "checklist": [
+      "DNS: имя в адрес",
+      "DHCP: адрес на срок, маска, шлюз, DNS",
+      "Журнал DNS показывает, к чему обращались",
+      "Журнал DHCP показывает, чей был адрес в нужное время"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "dig +short kali.org",
+        "look": "Покажет один или несколько адресов сайта."
+      },
+      {
+        "command": "dig kali.org MX +short",
+        "look": "Покажет почтовые серверы домена."
+      },
+      {
+        "command": "dig kali.org | grep SERVER",
+        "look": "Покажет, какой DNS-сервер вам ответил."
+      }
+    ],
+    "ubuntu": "Если dig не найден, установите пакет bind9-dnsutils."
+  },
+  "sources": [
+    {
+      "title": "RFC 1035: протокол DNS",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035"
+    },
+    {
+      "title": "RFC 2131: протокол DHCP",
+      "url": "https://www.rfc-editor.org/rfc/rfc2131"
+    },
+    {
+      "title": "RFC 2606: имена для примеров",
+      "url": "https://www.rfc-editor.org/rfc/rfc2606"
+    },
+    {
+      "title": "MITRE ATT&CK T1071.004: связь через DNS",
+      "url": "https://attack.mitre.org/techniques/T1071/004/"
+    },
+    {
+      "title": "Microsoft Learn: DHCP",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+    },
+    {
+      "title": "BIND 9: руководство dig",
+      "url": "https://bind9.readthedocs.io/en/stable/manpages.html"
+    },
+    {
+      "title": "Linux man: sort",
+      "url": "https://man7.org/linux/man-pages/man1/sort.1.html"
+    },
+    {
+      "title": "Linux man: uniq",
+      "url": "https://man7.org/linux/man-pages/man1/uniq.1.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

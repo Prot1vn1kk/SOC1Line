@@ -1,0 +1,342 @@
+{
+  "quiz": [
+    {
+      "id": "osi-ip",
+      "question": "На каком уровне OSI работает IP-адрес?",
+      "options": [
+        {
+          "text": "На третьем, сетевом",
+          "why": "Сетевой уровень отвечает за путь между сетями"
+        },
+        {
+          "text": "На втором, канальном",
+          "why": "Там MAC-адреса: доставка соседу внутри одной сети"
+        },
+        {
+          "text": "На четвёртом, транспортном",
+          "why": "Там порты, TCP и UDP"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "osi-order",
+      "question": "Ping по адресу сервера проходит, а сайт по имени не открывается. Где искать в первую очередь?",
+      "options": [
+        {
+          "text": "В DNS",
+          "why": "Путь до сервера есть, не работает превращение имени в адрес"
+        },
+        {
+          "text": "В сетевом кабеле",
+          "why": "Кабель исправен: иначе не прошёл бы и ping"
+        },
+        {
+          "text": "В настройках шлюза этой сети",
+          "why": "Шлюз передал ping наружу и ответ обратно, значит, он работает"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "osi-ttl",
+      "question": "Зачем пакету TTL?",
+      "options": [
+        {
+          "text": "Чтобы не блуждать вечно",
+          "why": "Каждый маршрутизатор уменьшает число, на нуле пакет выбрасывают"
+        },
+        {
+          "text": "Чтобы зашифровать содержимое в пути",
+          "why": "Шифрованием занимается TLS, а не IP"
+        },
+        {
+          "text": "Чтобы знать, какой программе отдать данные",
+          "why": "Программу определяет порт на транспортном уровне"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "osi-capsule",
+      "question": "Что фаервол, который смотрит только на уровни 3 и 4, НЕ увидит?",
+      "options": [
+        {
+          "text": "Адрес страницы /login",
+          "why": "Это данные уровня 7: они внутри конвертов IP и TCP"
+        },
+        {
+          "text": "IP-адрес получателя",
+          "why": "Это уровень 3, его такой фаервол видит"
+        },
+        {
+          "text": "Порт получателя, например 443",
+          "why": "Это уровень 4, его такой фаервол тоже видит"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "osi-levels",
+      "title": "Что на каком уровне",
+      "intro": "Соедините уровень с тем, что на нём живёт.",
+      "pairs": [
+        {
+          "left": "Уровень 1",
+          "right": "Кабель и радиосигнал",
+          "hint": "Самый нижний, физический.",
+          "why": "без сигнала остальные уровни не работают"
+        },
+        {
+          "left": "Уровень 2",
+          "right": "MAC-адреса",
+          "hint": "Доставка соседу.",
+          "why": "этим занимается Ethernet"
+        },
+        {
+          "left": "Уровень 3",
+          "right": "IP-адреса и маршруты",
+          "hint": "Путь между сетями.",
+          "why": "здесь работают маршрутизаторы"
+        },
+        {
+          "left": "Уровень 4",
+          "right": "Порты, TCP и UDP",
+          "hint": "Транспортный.",
+          "why": "порт указывает нужную программу"
+        },
+        {
+          "left": "Уровень 7",
+          "right": "HTTP и DNS",
+          "hint": "Самый верхний, прикладной.",
+          "why": "с ним напрямую работают программы"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "osi-cases",
+      "title": "Разбор ситуаций",
+      "intro": "Найдите нужный уровень.",
+      "questions": [
+        {
+          "id": "osi-case-cable",
+          "situation": "У одного сотрудника не открывается ни один сайт и не работает почта. У соседей всё в порядке.",
+          "question": "С чего начать проверку?",
+          "options": [
+            {
+              "text": "Посмотреть, включена ли карта",
+              "why": "Проверяют снизу вверх: сначала сигнал и карта, потом адреса, потом сайты"
+            },
+            {
+              "text": "Проверить, не взломан ли сервер почты",
+              "why": "Не открывается ничего, значит, дело не в одном сервере"
+            },
+            {
+              "text": "Перенастроить DNS-сервер компании",
+              "why": "Если бы виноват был общий DNS, жаловались бы многие"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "osi-case-log",
+          "situation": "Нужно узнать, какие страницы открывал подозрительный внешний адрес на вашем сайте.",
+          "question": "Где искать ответ?",
+          "options": [
+            {
+              "text": "В журнале веб-сервера",
+              "why": "Адрес страницы — это уровень 7, его записывает веб-сервер"
+            },
+            {
+              "text": "В таблице ARP маршрутизатора",
+              "why": "Там только пары IP и MAC: уровень 2"
+            },
+            {
+              "text": "В журнале фаервола, который видит уровни 3 и 4",
+              "why": "Он покажет адреса и порты, но не страницы"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "Заявка: «Не открывается portal.example». Атака это или поломка? Проверим снизу вверх, как в теории.\n\n| Шаг | Команда | Уровень |\n| --- | --- | --- |\n| Карта включена? | `ip -br link` | 1–2 |\n| Шлюз отвечает? | `ping -c 2 192.168.10.1` | 3 |\n| Интернет есть? | `ping -c 2 198.51.100.20` | 3 |\n| Имя работает? | `ping -c 2 portal.example` | 7 |\n\n## Кто превращает имена в адреса\n\nАдрес DNS-сервера записан в файле `/etc/resolv.conf`, в строке `nameserver`.\n\n## Какой дорогой идёт пакет\n\n`tracepath -n адрес` показывает маршрутизаторы по пути. Ключ `-n` просит не искать их имена: так быстрее, и DNS не нужен.\n\n> Молчание в ответ на `ping` ещё не значит, что устройство выключено: фаервол может не пропускать такие запросы.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/etc/resolv.conf": "# Generated by NetworkManager\nnameserver 192.168.10.53"
+      },
+      "commands": {
+        "ip a": "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000\n    link/ether 00:00:5e:00:53:25 brd ff:ff:ff:ff:ff:ff\n    inet 192.168.10.25/24 brd 192.168.10.255 scope global dynamic noprefixroute eth0\n       valid_lft 80214sec preferred_lft 80214sec",
+        "ip addr": "@ip a",
+        "ip address": "@ip a",
+        "ip addr show": "@ip a",
+        "ip -br a": "lo               UNKNOWN        127.0.0.1/8\neth0             UP             192.168.10.25/24",
+        "ip -br addr": "@ip -br a",
+        "ip route": "default via 192.168.10.1 dev eth0 proto dhcp src 192.168.10.25 metric 100\n192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.25 metric 100",
+        "ip r": "@ip route",
+        "hostname -I": "192.168.10.25",
+        "ip -br link": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>\neth0             UP             00:00:5e:00:53:25 <BROADCAST,MULTICAST,UP,LOWER_UP>",
+        "ip -br l": "@ip -br link",
+        "ping -c 2 192.168.10.1": "PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.\n64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.44 ms\n64 bytes from 192.168.10.1: icmp_seq=2 ttl=64 time=0.47 ms\n\n--- 192.168.10.1 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms",
+        "ping -c 2 198.51.100.20": "PING 198.51.100.20 (198.51.100.20) 56(84) bytes of data.\n64 bytes from 198.51.100.20: icmp_seq=1 ttl=55 time=18.20 ms\n64 bytes from 198.51.100.20: icmp_seq=2 ttl=55 time=18.23 ms\n\n--- 198.51.100.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms",
+        "ping -c 2 portal.example": "ping: portal.example: Temporary failure in name resolution",
+        "ping -c 2 192.168.10.53": "PING 192.168.10.53 (192.168.10.53) 56(84) bytes of data.\nFrom 192.168.10.25 icmp_seq=1 Destination Host Unreachable\nFrom 192.168.10.25 icmp_seq=2 Destination Host Unreachable\n\n--- 192.168.10.53 ping statistics ---\n2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1024ms",
+        "tracepath -n 198.51.100.20": " 1?: [LOCALHOST]                      pmtu 1500\n 1:  192.168.10.1                                          0.512ms\n 2:  203.0.113.1                                           3.874ms\n 3:  203.0.113.129                                        11.206ms\n 4:  198.51.100.20                                        18.341ms reached\n     Resume: pmtu 1500 hops 4 back 4"
+      }
+    },
+    "missions": [
+      {
+        "id": "n3-link",
+        "task": "Уровни 1–2. Проверьте, включена ли сетевая карта.",
+        "hint": "ip -br и слово link.",
+        "solution": "ip -br link",
+        "check": {
+          "command": "^ip -br l"
+        },
+        "why": "eth0 в состоянии UP: карта включена, сигнал есть. Поднимаемся выше."
+      },
+      {
+        "id": "n3-gw",
+        "task": "Уровень 3. Отвечает ли шлюз 192.168.10.1? Отправьте 2 запроса.",
+        "hint": "ping -c 2 и адрес.",
+        "solution": "ping -c 2 192.168.10.1",
+        "check": {
+          "command": "ping .*192\\.168\\.10\\.1$",
+          "out": "0% packet loss"
+        },
+        "why": "Шлюз отвечает. Локальная сеть исправна."
+      },
+      {
+        "id": "n3-out",
+        "task": "Есть ли связь с внешним миром? Проверьте адрес сервера портала: 198.51.100.20.",
+        "hint": "То же самое с другим адресом.",
+        "solution": "ping -c 2 198.51.100.20",
+        "check": {
+          "command": "198\\.51\\.100\\.20$",
+          "out": "0% packet loss"
+        },
+        "why": "Сервер портала жив и доступен. Значит, не работает что-то выше."
+      },
+      {
+        "id": "n3-name",
+        "task": "Теперь то же самое, но по имени portal.example.",
+        "hint": "Вместо адреса поставьте имя.",
+        "solution": "ping -c 2 portal.example",
+        "check": {
+          "command": "portal.example",
+          "out": "name resolution"
+        },
+        "why": "name resolution — превращение имени в адрес. Именно оно и не работает.",
+        "repeat": true
+      },
+      {
+        "id": "n3-resolv",
+        "task": "Узнайте, какой DNS-сервер настроен на этой машине.",
+        "hint": "Файл /etc/resolv.conf читают через cat.",
+        "solution": "cat /etc/resolv.conf",
+        "check": {
+          "out": "nameserver 192.168.10.53"
+        },
+        "why": "DNS-сервер — 192.168.10.53, он внутри вашей сети.",
+        "repeat": true
+      },
+      {
+        "id": "n3-dns",
+        "task": "Проверьте, отвечает ли этот DNS-сервер.",
+        "hint": "ping -c 2 и найденный адрес.",
+        "solution": "ping -c 2 192.168.10.53",
+        "check": {
+          "out": "100% packet loss"
+        },
+        "why": "Host Unreachable от соседа по сети: он не ответил даже на ARP. Похоже, сервер выключен. Это поломка, заявку передают администраторам."
+      },
+      {
+        "id": "n3-path",
+        "task": "Для отчёта покажите путь до 198.51.100.20, без поиска имён.",
+        "hint": "tracepath с ключом -n.",
+        "solution": "tracepath -n 198.51.100.20",
+        "check": {
+          "command": "tracepath .*-n",
+          "out": "reached"
+        },
+        "why": "Четыре шага, первый — ваш шлюз. Дорога до сервера исправна.",
+        "repeat": true
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Вас спросили на собеседовании: «Зачем аналитику модель OSI?» Ответьте.",
+    "reference": "Модель OSI делит работу сети на семь уровней: от сигнала в кабеле до программ. Аналитику она нужна, чтобы понять, где искать. MAC-адреса живут на втором уровне, IP — на третьем, порты — на четвёртом, HTTP и DNS — на седьмом. Поэтому адреса и порты я найду в журнале фаервола, а страницу — в журнале веб-сервера. При неисправности проверяю снизу вверх: карта, шлюз, внешний адрес, имя.",
+    "checklist": [
+      "Уровней семь, каждый со своей задачей",
+      "IP — третий, порты — четвёртый, HTTP и DNS — седьмой",
+      "Уровень подсказывает, в каком журнале искать",
+      "Проверяют снизу вверх"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "ip -br link",
+        "look": "Ваша карта должна быть в состоянии UP."
+      },
+      {
+        "command": "cat /etc/resolv.conf",
+        "look": "Найдите nameserver: этот сервер отвечает за имена."
+      },
+      {
+        "command": "ping -c 2 kali.org",
+        "look": "В первой строке в скобках появится IP-адрес: значит, имя превратилось в адрес."
+      },
+      {
+        "command": "tracepath -n kali.org",
+        "look": "Покажет шаги пути. Строки no reply — нормально: многие маршрутизаторы не отвечают. Остановить можно через Ctrl+C."
+      }
+    ],
+    "ubuntu": "Команды те же. В resolv.conf обычно стоит 127.0.0.53: это местный посредник."
+  },
+  "sources": [
+    {
+      "title": "Microsoft Learn: модель OSI",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/windows-network-architecture-and-the-osi-model"
+    },
+    {
+      "title": "RFC 1122: четыре уровня TCP/IP",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122"
+    },
+    {
+      "title": "RFC 791: протокол IP и TTL",
+      "url": "https://www.rfc-editor.org/rfc/rfc791"
+    },
+    {
+      "title": "RFC 792: протокол ICMP, на нём работает ping",
+      "url": "https://www.rfc-editor.org/rfc/rfc792"
+    },
+    {
+      "title": "Linux man: ip-link",
+      "url": "https://man7.org/linux/man-pages/man8/ip-link.8.html"
+    },
+    {
+      "title": "Linux man: tracepath",
+      "url": "https://man7.org/linux/man-pages/man8/tracepath.8.html"
+    },
+    {
+      "title": "Linux man: resolv.conf",
+      "url": "https://man7.org/linux/man-pages/man5/resolv.conf.5.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

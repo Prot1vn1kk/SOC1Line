@@ -1,5 +1,5 @@
-import { allLessons, modules } from '../engine/content'
-import { localDay, progressSchema, skillScore, type Progress } from '../engine/progress'
+import { allLessons, linuxSkill, modules } from '../engine/content'
+import { localDay, progressSchema, skillScore, streak, type Progress } from '../engine/progress'
 
 export function exportFile(p: Progress) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }))
@@ -20,19 +20,21 @@ export function parseProgress(raw: string): Progress {
 
 /** Текст, который ученик вставляет в чат с Claude. */
 export function chatReport(p: Progress, today = localDay()): string {
-  const lines = [`Мой прогресс в курсе «SOC L1 с нуля» на ${today}.`, '', 'Уроки (оценка навыка от 0 до 5):']
+  const lines = [`Мой прогресс в курсе «SOC L1 с нуля» на ${today}.`, `Серия: ${streak(p, today).current} дн.`, '', 'Уроки (оценка навыка от 0 до 5):']
   const weak: string[] = []
   for (const lesson of allLessons) {
     const own = p.lessons[lesson.key]
     if (!own) continue
     const score = skillScore(p, lesson.key)
+    const linux = skillScore(p, linuxSkill(lesson.key))
     const self = own.selfRating === null ? '' : `, самооценка объяснения ${own.selfRating}`
     lines.push(
-      `- ${lesson.number} ${lesson.title}: ${own.done ? 'пройден' : 'начат'}, оценка ${score ?? 'нет'}${self}`,
+      `- ${lesson.number} ${lesson.title}: ${own.done ? 'пройден' : 'начат'}, оценка ${score ?? 'нет'}, Linux (${lesson.linux.skill}) ${linux ?? 'нет'}${self}`,
     )
     if ((score !== null && score <= 3) || (own.selfRating !== null && own.selfRating <= 3)) weak.push(lesson.skill)
+    if (linux !== null && linux <= 3) weak.push(`Linux: ${lesson.linux.skill}`)
   }
-  if (lines.length === 3) lines.push('- пока ничего не начато')
+  if (lines.length === 4) lines.push('- пока ничего не начато')
   const tests = modules.filter((m) => p.tests[m.id])
   if (tests.length) {
     lines.push('', 'Тесты модулей:')

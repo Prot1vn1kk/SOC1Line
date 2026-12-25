@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { findLesson, loadLesson, reviewQuestions } from '../engine/content'
+import { findLesson, findMission, linuxSkill, loadLesson, reviewQuestions } from '../engine/content'
 import { addAttempts, answerReview, dueReviews, localDay } from '../engine/progress'
 import { update, useProgress } from '../storage/store'
+import { LabTrainer } from '../trainers/LabTrainer'
 import { QuestionCard } from '../trainers/QuestionCard'
 import { LoadError, Loading, plural } from '../ui/bits'
 import { useLoaded } from '../ui/useLoaded'
@@ -63,12 +64,41 @@ export function ReviewPage() {
 function Card({ cardKey, onAnswer, onNext }: { cardKey: string; onAnswer: (ok: boolean) => void; onNext: () => void }) {
   const [lessonKey = '', questionId = ''] = cardKey.split('#')
   const [picked, setPicked] = useState<number>()
+  const [solved, setSolved] = useState<Record<string, boolean>>({})
   const loaded = useLoaded(lessonKey, () => loadLesson(lessonKey))
   if (loaded.status === 'loading') return <Loading />
   const lesson = findLesson(lessonKey)
   const question =
     loaded.status === 'ready' ? reviewQuestions(loaded.data.tasks).find((q) => q.id === questionId) : undefined
   if (loaded.status === 'error' && lesson) return <LoadError />
+  const mission = loaded.status === 'ready' ? findMission(loaded.data.tasks, questionId) : -1
+  if (loaded.status === 'ready' && mission >= 0) {
+    const { lab } = loaded.data.tasks
+    return (
+      <>
+        {lesson && (
+          <p className="label">
+            Урок {lesson.number}: {lesson.linux.skill}
+          </p>
+        )}
+        <LabTrainer
+          lab={lab}
+          only={mission}
+          solved={solved}
+          onSolve={(id, clean) => {
+            setSolved({ [id]: clean })
+            onAnswer(clean)
+            update((p) => addAttempts(answerReview(p, cardKey, clean, localDay()), linuxSkill(lessonKey), [clean]))
+          }}
+        />
+        <div className="buttons">
+          <button disabled={!Object.keys(solved).length} onClick={onNext} data-next>
+            Следующий
+          </button>
+        </div>
+      </>
+    )
+  }
   if (!question) {
     // Вопрос убрали из курса: снимаем его с повторения.
     return (
