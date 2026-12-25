@@ -77,6 +77,14 @@ async function passLesson(page: Page, id: string, wrongFirst = false, module = '
   await expect(page.getByText('Урок пройден')).toBeVisible()
   await noSideScroll(page)
 }
+/** Открывает модуль: проверка всех предыдущих отмечена как пропущенная. */
+async function skipBefore(page: Page, id: string) {
+  const before = allModules.slice(0, allModules.findIndex((m) => m.id === id))
+  const tests = Object.fromEntries(before.map((m) => [m.id, { pass: 1, draft: {}, finished: false, best: null, skipped: true }]))
+  await page.goto('/')
+  await page.evaluate((t) => localStorage.setItem('soc1line.progress', JSON.stringify({ version: 1, lessons: {}, skills: {}, tests: t, review: {}, days: {} })), tests)
+  await page.reload()
+}
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 test('урок проходится на экране 360 px, прогресс переживает перезагрузку', async ({ page }) => {
@@ -128,12 +136,20 @@ test('весь модуль 0: шесть уроков, тест, повторе
 
 test('весь модуль 1: сети вместе с Linux', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Пропустить проверку' }).click()
+  await page.getByRole('button', { name: 'Пропустить проверку' }).first().click()
   for (const { id } of allModules[1]!.lessons) await passLesson(page, id, false, '01-net')
   await page.goto('/#/commands')
   await noSideScroll(page)
   await expect(page.getByText('ip neigh', { exact: true }).first()).toBeVisible()
 })
+
+for (const m of allModules.slice(2).filter((m) => m.lessons.length)) {
+  test(`весь модуль ${m.id}: уроки проходятся на экране 360 px`, async ({ page }) => {
+    test.setTimeout(120_000)
+    await skipBefore(page, m.id)
+    for (const { id } of m.lessons) await passLesson(page, id, false, m.id)
+  })
+}
 
 test('терминал: подсказка снижает оценку, состояние переживает перезагрузку', async ({ page }) => {
   await page.goto('/')

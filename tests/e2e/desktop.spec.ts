@@ -60,7 +60,7 @@ test('урок на компьютере: меню, клавиши, две ко�
 for (const width of [768, 1080, 1440, 1920]) {
   test(`ширина ${width}: ничего не вылезает вбок`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    for (const path of ['/', '/#/lesson/00-start/03-files', '/#/test/00-start', '/#/review', '/#/commands', '/#/progress']) {
+    for (const path of ['/', '/#/lesson/00-start/03-files', '/#/test/00-start', '/#/review', '/#/commands', '/#/progress', '/#/interview', '/#/shift']) {
       await page.goto(path)
       await expect(page.locator('h1')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)

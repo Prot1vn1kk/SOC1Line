@@ -158,7 +158,7 @@ progress::-moz-progress-bar { background: var(--signal); }
 .status:empty { display: none; }
 
 /* Поля ввода */
-input:not([type='file']) {
+input:not([type='file'], [type='checkbox']) {
   width: 100%; min-width: 0; min-height: 48px; padding: .5rem .75rem; background: var(--bg); color: var(--text);
   border: 1px solid var(--line); border-radius: 8px; font: 400 1rem var(--mono);
 }
@@ -309,3 +309,64 @@ kbd {
   .contents .link { display: block; min-height: 0; padding: .35rem 0; text-align: left; text-decoration: none; color: var(--muted); font-size: .92rem; }
   .contents .link:hover { color: var(--text); text-decoration: underline; }
 }
+
+/* Смена аналитика */
+.shift { max-width: 60rem; }
+.scene { display: block; width: 100%; image-rendering: pixelated; background: #0c0f16; border: 2px solid #0c0f16; outline: 2px solid var(--line); border-radius: 2px; margin: 2px 0 1.25rem; }
+.face { width: 64px; height: 64px; flex: none; image-rendering: pixelated; outline: 2px solid var(--line); }
+.talk { display: flex; gap: .9rem; align-items: flex-start; margin: 0 0 1.25rem; }
+.talk blockquote { margin: 0; flex: 1; min-width: 0; background: var(--panel-2); border-radius: 8px; padding: .65rem .9rem; }
+.talk b { color: var(--signal); font-weight: 600; font-size: .92rem; }
+.talk p { margin: 0; }
+.rank b { color: var(--signal); }
+.closed-shift { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 52px; margin: 0; color: var(--muted); border-top: 1px solid var(--panel-2); }
+.queue { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.queue li { margin: 0; }
+.alert-row { display: grid; grid-template-columns: 1fr auto; gap: .2rem .9rem; width: 100%; justify-content: stretch; text-align: left; font-weight: 400; background: var(--panel); color: var(--text); border-color: var(--line); padding: .8rem .9rem; }
+.alert-row .level { grid-column: 1 / -1; }
+.alert-title small, .block { display: block; }
+.level { font-size: .88rem; }
+.level::before { content: ''; display: inline-block; width: .6rem; height: .6rem; margin-right: .45rem; background: currentColor; }
+.level.high { color: var(--bad); }
+.level.medium { color: var(--signal); }
+.level.low { color: var(--link); }
+.alert-facts { margin: 0 0 1.25rem; }
+.alert-facts div { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; padding: .4rem 0; border-top: 1px solid var(--line); }
+.alert-facts dt { font-weight: 400; color: var(--muted); }
+.shift-terminal { margin-bottom: 1.25rem; }
+.shift-hint { padding: .5rem .2rem 0; }
+.shift-hint p { margin: 0 0 .35rem; }
+.shift-hint code { overflow-wrap: anywhere; }
+.decide h2 { font-size: 1.2rem; }
+.big-score { font-size: 1.1rem; }
+.big-score b { font: 600 2.2rem/1 var(--mono); color: var(--signal); }
+.review { list-style: none; padding: 0; }
+.review li { margin-bottom: 1rem; }
+.review h3 { margin-bottom: .4rem; font-size: 1rem; }
+.review .verdict p { margin: .4rem 0 0; }
+.review .verdict { background: var(--panel); }
+.results { list-style: none; padding: 0; }
+.results li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--line); margin: 0; }
+.results li > span:last-child { white-space: nowrap; font-family: var(--mono); font-size: .92rem; }
+.results .link { text-align: left; justify-content: flex-start; }
+
+@media (min-width: 700px) {
+  .alert-row { grid-template-columns: 7rem 1fr auto; align-items: center; }
+  .alert-row .level { grid-column: auto; }
+}
+@media (min-width: 1080px) {
+  .shift:has(.shift-grid) { max-width: none; }
+  .shift-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 2rem; align-items: start; }
+  .shift-info { grid-column: 1; grid-row: 1; }
+  .shift-terminal { grid-column: 2; grid-row: 1; }
+  .shift-grid .decide { grid-column: 1 / -1; max-width: none; }
+}
+
+/* Собеседование */
+.ask { font-size: 1.45rem; }
+.timer b { font: 600 2.6rem/1 var(--mono); color: var(--signal); }
+.timer p { margin-bottom: .75rem; }
+.tick { display: flex; gap: .75rem; align-items: center; min-height: 48px; border-top: 1px solid var(--line); padding: .35rem 0; cursor: pointer; }
+.tick input { width: 1.4rem; height: 1.4rem; flex: none; margin: 0; accent-color: var(--signal); }
+fieldset + .buttons { margin-top: 1rem; }
+.results { max-width: 52rem; }

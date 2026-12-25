@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { allLessons, linuxSkill, modules } from '../engine/content'
+import { allLessons, linuxSkill, modules, SHIFT_SKILL } from '../engine/content'
 import { emptyProgress, skillScore, testPassed } from '../engine/progress'
 import { chatReport, exportFile, parseProgress } from '../storage/transfer'
 import { update, useProgress } from '../storage/store'
@@ -60,6 +60,10 @@ export function ProgressPage() {
             <Score value={skillScore(p, l.key)} />
           </li>
         ))}
+        <li>
+          <span>Смена аналитика</span>
+          <Score value={skillScore(p, SHIFT_SKILL)} />
+        </li>
         {modules
           .filter((m) => m.lessons.length)
           .map((m) => {

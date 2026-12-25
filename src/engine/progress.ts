@@ -54,6 +54,21 @@ export const progressSchema = z.object({
   review: z.record(z.string(), z.object({ stage: z.number().int().min(0).max(2), due: day })),
   /** Сколько ответов дано за день: «ГГГГ-ММ-ДД» → число. По ним считается серия. */
   days: z.record(day, z.number().int().min(0)).default({}),
+  /** «Смена аналитика»: ответы по алертам в том порядке, в котором их брали. */
+  shifts: z
+    .record(
+      z.string(),
+      z.object({
+        pass: z.number().int().min(1),
+        answers: z.record(z.string(), z.array(z.number().int().min(0).max(2)).length(4)),
+        best: z.number().int().min(0).nullable(),
+      }),
+    )
+    .default({}),
+  /** Тренировка собеседования: доля названных пунктов в последнем ответе. */
+  interview: z
+    .record(z.string(), z.object({ share: z.number().min(0).max(1), tries: z.number().int().min(1), day }))
+    .default({}),
 })
 
 export type Progress = z.infer<typeof progressSchema>
@@ -67,6 +82,8 @@ export const emptyProgress = (): Progress => ({
   tests: {},
   review: {},
   days: {},
+  shifts: {},
+  interview: {},
 })
 
 export const newLesson = (pass = 1): LessonProgress => ({
@@ -219,5 +236,10 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     })),
     review,
     days: join(a.days, b.days, Math.max),
+    shifts: join(a.shifts, b.shifts, (x, y) => ({
+      ...further(x, y, (s) => [s.pass, size(s.answers)]),
+      best: x.best === null && y.best === null ? null : Math.max(x.best ?? 0, y.best ?? 0),
+    })),
+    interview: join(a.interview, b.interview, (x, y) => further(x, y, (i) => [Date.parse(i.day), i.tries])),
   }
 }

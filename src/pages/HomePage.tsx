@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { allLessons, modules } from '../engine/content'
+import { allLessons, extras, modules } from '../engine/content'
 import { dueReviews, localDay, moduleOpen, newTest, skillScore, testPassed } from '../engine/progress'
 import { update, useProgress } from '../storage/store'
 import { plural, Score } from '../ui/bits'
@@ -50,9 +50,10 @@ export function HomePage() {
           const open = moduleOpen(p, ids, m.id)
           const test = p.tests[m.id]
           const previous = modules[i - 1]
+          const extra = extras[m.id]
           const canSkip = !open && m.lessons.length > 0 && previous && previous.lessons.length > 0
           return (
-            <li key={m.id} className={m.lessons.length && open ? '' : 'closed'}>
+            <li key={m.id} className={(m.lessons.length && open) || (extra && !m.lessons.length) ? '' : 'closed'}>
               <span className="module-number">{Number(m.id.slice(0, 2))}</span>
               <div>
                 <h3>{m.title}</h3>
@@ -78,6 +79,14 @@ export function HomePage() {
                           </li>
                         )
                       })}
+                    {extra && (
+                      <li>
+                        <Link to={extra.to}>
+                          <span>{extra.title}</span>
+                          <small>{extra.about}</small>
+                        </Link>
+                      </li>
+                    )}
                     <li>
                       <Link to={`/test/${m.id}`}>
                         <span>Тест модуля</span>
@@ -92,7 +101,19 @@ export function HomePage() {
                     </li>
                   </ul>
                 )}
-                {m.lessons.length === 0 && <p className="tag">Уроки готовятся</p>}
+                {m.lessons.length === 0 &&
+                  (extra ? (
+                    <ul className="lessons">
+                      <li>
+                        <Link to={extra.to}>
+                          <span>{extra.title}</span>
+                          <small>{extra.about}</small>
+                        </Link>
+                      </li>
+                    </ul>
+                  ) : (
+                    <p className="tag">Уроки готовятся</p>
+                  ))}
                 {canSkip && (
                   <p className="lock">
                     Откроется после теста модуля «{previous.title}» на 80%.{' '}

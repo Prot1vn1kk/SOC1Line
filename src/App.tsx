@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { dueReviews, localDay } from './engine/progress'
 import { CommandsPage } from './pages/CommandsPage'
@@ -10,7 +10,12 @@ import { TestPage } from './pages/TestPage'
 import { useProgress, useStorageProblem } from './storage/store'
 import { startSync, useSync } from './storage/sync'
 import { Sidebar } from './ui/Sidebar'
+import { Loading } from './ui/bits'
 import { useHotkeys } from './ui/useHotkeys'
+
+// Игра и собеседование грузятся отдельно, чтобы уроки открывались быстрее.
+const ShiftPage = lazy(() => import('./pages/ShiftPage').then((m) => ({ default: m.ShiftPage })))
+const InterviewPage = lazy(() => import('./pages/InterviewPage').then((m) => ({ default: m.InterviewPage })))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -74,11 +79,15 @@ export function App() {
       <main>
         <StorageWarning />
         <SyncWarning />
+        <Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/lesson/:module/:lesson" element={<LessonPage />} />
           <Route path="/test/:module" element={<TestPage />} />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/shift" element={<ShiftPage />} />
+          <Route path="/shift/:id" element={<ShiftPage />} />
+          <Route path="/interview" element={<InterviewPage />} />
           <Route path="/commands" element={<CommandsPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route
@@ -93,6 +102,7 @@ export function App() {
             }
           />
         </Routes>
+        </Suspense>
       </main>
     </HashRouter>
   )

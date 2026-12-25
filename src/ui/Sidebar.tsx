@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router'
-import { allLessons, modules } from '../engine/content'
+import { allLessons, extras, modules } from '../engine/content'
 import { DAILY_GOAL, dueReviews, localDay, moduleOpen, skillScore, streak, testPassed } from '../engine/progress'
 import { useProgress } from '../storage/store'
 import { plural } from './bits'
@@ -37,6 +37,9 @@ export function Sidebar() {
             <NavLink to="/commands">Команды Linux</NavLink>
           </li>
           <li>
+            <NavLink to="/interview">Собеседование</NavLink>
+          </li>
+          <li>
             <NavLink to="/progress">Прогресс</NavLink>
           </li>
         </ul>
@@ -61,6 +64,13 @@ export function Sidebar() {
                       </li>
                     )
                   })}
+                {extras[m.id] && (
+                  <li>
+                    <NavLink to={extras[m.id]!.to}>
+                      <span>{extras[m.id]!.title}</span>
+                    </NavLink>
+                  </li>
+                )}
                 <li>
                   <NavLink to={`/test/${m.id}`}>
                     <span>Тест модуля</span>

@@ -64,3 +64,12 @@ export const reviewQuestions = (data: LessonTasks): Question[] => [
   ...data.quiz,
   ...data.practice.flatMap((p) => (p.type === 'cases' ? p.questions : [])),
 ]
+
+/** Страницы-практики внутри модулей: игра и тренировка собеседования. */
+export const extras: Record<string, { to: string; title: string; about: string }> = {
+  '04-soc': { to: '/shift', title: 'Смена аналитика', about: 'практика модуля' },
+  '09-interview': { to: '/interview', title: 'Тренировка с таймером', about: 'открыта всегда' },
+}
+
+/** Отдельный навык: ответы смены не вытесняют оценки уроков. */
+export const SHIFT_SKILL = '04-soc/shift'

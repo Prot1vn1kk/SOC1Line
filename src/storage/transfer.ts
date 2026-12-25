@@ -1,4 +1,4 @@
-import { allLessons, linuxSkill, modules } from '../engine/content'
+import { allLessons, linuxSkill, modules, SHIFT_SKILL } from '../engine/content'
 import { localDay, progressSchema, skillScore, streak, type Progress } from '../engine/progress'
 
 export function exportFile(p: Progress) {
@@ -43,6 +43,16 @@ export function chatReport(p: Progress, today = localDay()): string {
       const best = t.best === null ? 'не сдавался' : `лучший результат ${Math.round(t.best * 100)}%`
       lines.push(`- ${m.title}: ${best}${t.skipped ? ', проверка пропущена' : ''}`)
     }
+  }
+  const shift = skillScore(p, SHIFT_SKILL)
+  if (shift !== null) {
+    lines.push('', `Игра «Смена аналитика», разбор алертов: оценка ${shift} из 5.`)
+    if (shift <= 3) weak.push('Разбор алертов')
+  }
+  const answered = Object.values(p.interview)
+  if (answered.length) {
+    const share = answered.reduce((n, i) => n + i.share, 0) / answered.length
+    lines.push('', `Вопросы собеседования: отвечено на ${answered.length}, в среднем названо ${Math.round(share * 100)}% нужных пунктов.`)
   }
   lines.push('', `Слабые темы: ${weak.length ? weak.join('; ') : 'нет'}.`, '')
   lines.push(
