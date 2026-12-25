@@ -982,7 +982,123 @@
     "id": "06-windows",
     "title": "Windows",
     "about": "События 4624, 4625, 4688, 4720, 4740, Sysmon, Active Directory",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "01-winlog",
+        "title": "Windows глазами аналитика",
+        "skill": "Журнал Windows",
+        "minutes": 45,
+        "linux": {
+          "skill": "jq: чтение JSON",
+          "commands": [
+            {
+              "name": "jq '.Поле'",
+              "what": "Достать поле из JSON",
+              "example": "jq '.EventID' events.json"
+            },
+            {
+              "name": "jq 'select(…)'",
+              "what": "Отобрать записи по условию",
+              "example": "jq 'select(.EventID == 4625)' events.json"
+            },
+            {
+              "name": "jq -r",
+              "what": "Вывести без кавычек",
+              "example": "jq -r '.Computer' events.json"
+            },
+            {
+              "name": "@tsv",
+              "what": "Собрать поля в таблицу",
+              "example": "jq -r '[.EventID, .Computer] | @tsv' events.json"
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-logons",
+        "title": "Входы: 4624, 4625, 4740",
+        "skill": "События входа",
+        "minutes": 50,
+        "linux": {
+          "skill": "jq и подсчёт входов",
+          "commands": [
+            {
+              "name": "jq … and …",
+              "what": "Два условия сразу",
+              "example": "jq 'select(.EventID == 4624 and .LogonType == 10)' logons.json"
+            },
+            {
+              "name": "jq -r … | sort | uniq -c",
+              "what": "Посчитать значения поля",
+              "example": "jq -r '.IpAddress' logons.json | sort | uniq -c"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-accounts",
+        "title": "Домен и учётные записи",
+        "skill": "Active Directory",
+        "minutes": 55,
+        "linux": {
+          "skill": "jq: кто что изменил",
+          "commands": [
+            {
+              "name": "jq … or …",
+              "what": "Одно из условий",
+              "example": "jq 'select(.EventID == 4720 or .EventID == 4728)' dc.json"
+            },
+            {
+              "name": "jq 'contains'",
+              "what": "Поле содержит текст",
+              "example": "jq 'select(.EventID == 4728 and (.MemberName | contains(\"smirnova\")))' dc.json"
+            }
+          ]
+        }
+      },
+      {
+        "id": "04-processes",
+        "title": "Процессы: 4688 и PowerShell",
+        "skill": "Запуск программ",
+        "minutes": 50,
+        "linux": {
+          "skill": "Расшифровка команд",
+          "commands": [
+            {
+              "name": "base64 -d | iconv",
+              "what": "Прочитать команду PowerShell",
+              "example": "base64 -d cmd.b64 | iconv -f UTF-16LE -t UTF-8"
+            },
+            {
+              "name": "jq 'test'",
+              "what": "Поле подходит под шаблон",
+              "example": "jq 'select(.ParentProcessName | test(\"WINWORD\"))' proc.json"
+            }
+          ]
+        }
+      },
+      {
+        "id": "05-sysmon",
+        "title": "Sysmon: вся история заражения",
+        "skill": "Sysmon",
+        "minutes": 55,
+        "linux": {
+          "skill": "История процесса через jq",
+          "commands": [
+            {
+              "name": "jq -c '{…}'",
+              "what": "Короткая запись из нужных полей",
+              "example": "jq -c '{TimeCreated, EventID, Image}' sysmon.json"
+            },
+            {
+              "name": "jq 'endswith'",
+              "what": "Поле заканчивается текстом",
+              "example": "jq 'select(.Image != null and (.Image | endswith(\"teaupd.exe\")))' sysmon.json"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "07-investigations",

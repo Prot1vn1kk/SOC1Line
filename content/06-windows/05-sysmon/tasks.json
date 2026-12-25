@@ -1,0 +1,571 @@
+{
+  "quiz": [
+    {
+      "id": "sy-hash",
+      "question": "Чем событие 1 Sysmon полезнее, чем 4688?",
+      "options": [
+        {
+          "text": "В нём есть хеш файла",
+          "why": "По хешу файл находят на других компьютерах"
+        },
+        {
+          "text": "Оно само блокирует вирус",
+          "why": "Sysmon только записывает"
+        },
+        {
+          "text": "Оно есть в любой Windows сразу",
+          "why": "Sysmon нужно установить отдельно"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy-run",
+      "question": "teleapp.exe из C:\\Program Files записал себя в ключ Run. Что думать?",
+      "options": [
+        {
+          "text": "Возможно, обычный мессенджер: проверить подпись и пользователя",
+          "why": "Автозапуском пользуются и честные программы"
+        },
+        {
+          "text": "Точно вредоносная программа",
+          "why": "Сам ключ Run ничего не доказывает"
+        },
+        {
+          "text": "Ничего: событие 13 не важно",
+          "why": "Автозапуск всегда стоит объяснить"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy-10",
+      "question": "upd.exe из папки Public открыл память lsass.exe. Чем это грозит?",
+      "options": [
+        {
+          "text": "Кражей паролей",
+          "why": "lsass держит в памяти данные входа"
+        },
+        {
+          "text": "Потерей документов",
+          "why": "lsass документы не хранит"
+        },
+        {
+          "text": "Ничем: так делают все программы",
+          "why": "Так делают единицы, например антивирус"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy-22",
+      "question": "Каким событием Sysmon показывает DNS-запрос?",
+      "options": [
+        {
+          "text": "22",
+          "why": "Там имя, ответ и программа, которая спросила"
+        },
+        {
+          "text": "53",
+          "why": "Это номер порта DNS, а не события"
+        },
+        {
+          "text": "3",
+          "why": "Это сетевое соединение"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "sy-ids",
+      "title": "События Sysmon",
+      "intro": "Соедините номер и смысл.",
+      "pairs": [
+        {
+          "left": "1",
+          "right": "Запуск программы",
+          "hint": "Первое, что делает вирус.",
+          "why": "здесь лежит хеш"
+        },
+        {
+          "left": "3",
+          "right": "Сетевое соединение",
+          "hint": "Адрес и порт.",
+          "why": "видно, какая программа вышла в сеть"
+        },
+        {
+          "left": "11",
+          "right": "Создан файл",
+          "hint": "Что-то скачали.",
+          "why": "смотрите папку"
+        },
+        {
+          "left": "13",
+          "right": "Запись в реестр",
+          "hint": "Автозапуск.",
+          "why": "ключ Run — закрепление"
+        },
+        {
+          "left": "22",
+          "right": "DNS-запрос",
+          "hint": "Спросили имя.",
+          "why": "имя часто живёт дольше адреса"
+        }
+      ]
+    },
+    {
+      "type": "events",
+      "id": "sy-events",
+      "title": "WS-05 под микроскопом",
+      "intro": "Журнал Sysmon с двух компьютеров. Найдите поиском teaupd и проследите путь файла. Время в UTC.",
+      "rows": [
+        {
+          "time": "06:12:58",
+          "event": 1,
+          "host": "WS-05",
+          "title": "Запуск: WINWORD.EXE → powershell.exe",
+          "fields": {
+            "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+            "User": "TEA\\orlova",
+            "CommandLine": "powershell.exe -WindowStyle Hidden -EncodedCommand …",
+            "ProcessGuid": "{A1}"
+          }
+        },
+        {
+          "time": "06:13:02",
+          "event": 22,
+          "host": "WS-05",
+          "title": "DNS-запрос cdn-tea.example",
+          "fields": {
+            "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "QueryName": "cdn-tea.example",
+            "QueryResults": "203.0.113.80"
+          }
+        },
+        {
+          "time": "06:13:03",
+          "event": 3,
+          "host": "WS-05",
+          "title": "powershell.exe соединился с 203.0.113.80",
+          "fields": {
+            "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "DestinationIp": "203.0.113.80",
+            "DestinationPort": "443"
+          }
+        },
+        {
+          "time": "06:13:09",
+          "event": 11,
+          "host": "WS-05",
+          "title": "Создан файл teaupd.exe",
+          "fields": {
+            "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "TargetFilename": "C:\\Users\\Public\\teaupd.exe"
+          }
+        },
+        {
+          "time": "06:13:15",
+          "event": 1,
+          "host": "WS-05",
+          "title": "Запуск: powershell.exe → teaupd.exe",
+          "fields": {
+            "Image": "C:\\Users\\Public\\teaupd.exe",
+            "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "User": "TEA\\orlova",
+            "CommandLine": "C:\\Users\\Public\\teaupd.exe",
+            "Hashes": "SHA256=e5432a39768af2c9a445188feb6b4e69c3c822658a40bee69143a8c8ef44cda2"
+          }
+        },
+        {
+          "time": "06:13:18",
+          "event": 13,
+          "host": "WS-05",
+          "title": "Запись в реестр: TeaUpdate",
+          "fields": {
+            "Image": "C:\\Users\\Public\\teaupd.exe",
+            "TargetObject": "HKU\\S-1-5-21-1111\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\TeaUpdate",
+            "Details": "C:\\Users\\Public\\teaupd.exe"
+          }
+        },
+        {
+          "time": "06:14:00",
+          "event": 3,
+          "host": "WS-05",
+          "title": "teaupd.exe соединился с 203.0.113.80",
+          "fields": {
+            "Image": "C:\\Users\\Public\\teaupd.exe",
+            "DestinationIp": "203.0.113.80",
+            "DestinationPort": "443"
+          }
+        },
+        {
+          "time": "06:19:00",
+          "event": 3,
+          "host": "WS-05",
+          "title": "teaupd.exe соединился с 203.0.113.80",
+          "fields": {
+            "Image": "C:\\Users\\Public\\teaupd.exe",
+            "DestinationIp": "203.0.113.80",
+            "DestinationPort": "443"
+          }
+        },
+        {
+          "time": "06:24:00",
+          "event": 3,
+          "host": "WS-05",
+          "title": "teaupd.exe соединился с 203.0.113.80",
+          "fields": {
+            "Image": "C:\\Users\\Public\\teaupd.exe",
+            "DestinationIp": "203.0.113.80",
+            "DestinationPort": "443"
+          }
+        },
+        {
+          "time": "06:29:00",
+          "event": 3,
+          "host": "WS-05",
+          "title": "teaupd.exe соединился с 203.0.113.80",
+          "fields": {
+            "Image": "C:\\Users\\Public\\teaupd.exe",
+            "DestinationIp": "203.0.113.80",
+            "DestinationPort": "443"
+          }
+        },
+        {
+          "time": "06:34:00",
+          "event": 3,
+          "host": "WS-05",
+          "title": "teaupd.exe соединился с 203.0.113.80",
+          "fields": {
+            "Image": "C:\\Users\\Public\\teaupd.exe",
+            "DestinationIp": "203.0.113.80",
+            "DestinationPort": "443"
+          }
+        },
+        {
+          "time": "06:39:00",
+          "event": 3,
+          "host": "WS-05",
+          "title": "teaupd.exe соединился с 203.0.113.80",
+          "fields": {
+            "Image": "C:\\Users\\Public\\teaupd.exe",
+            "DestinationIp": "203.0.113.80",
+            "DestinationPort": "443"
+          }
+        },
+        {
+          "time": "06:20:00",
+          "event": 1,
+          "host": "WS-07",
+          "title": "Запуск: explorer.exe → firefox.exe",
+          "fields": {
+            "Image": "C:\\Program Files\\Mozilla Firefox\\firefox.exe",
+            "ParentImage": "C:\\Windows\\explorer.exe",
+            "User": "TEA\\gromov",
+            "CommandLine": "firefox.exe",
+            "Hashes": "SHA256=b3228e05cc1b0886bb7c0b59e837a398144203d7c6c14ad8c5384ee748cf8b8a"
+          }
+        },
+        {
+          "time": "06:20:04",
+          "event": 22,
+          "host": "WS-07",
+          "title": "DNS-запрос tea.example",
+          "fields": {
+            "Image": "C:\\Program Files\\Mozilla Firefox\\firefox.exe",
+            "QueryName": "tea.example",
+            "QueryResults": "192.168.20.10"
+          }
+        },
+        {
+          "time": "06:30:11",
+          "event": 10,
+          "host": "WS-05",
+          "title": "teaupd.exe читает память lsass.exe",
+          "fields": {
+            "SourceImage": "C:\\Users\\Public\\teaupd.exe",
+            "TargetImage": "C:\\Windows\\System32\\lsass.exe",
+            "GrantedAccess": "0x1010"
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "sy-ev-beat",
+          "question": "teaupd.exe соединяется с 203.0.113.80. Что необычного во времени?",
+          "options": [
+            {
+              "text": "Ровно каждые 5 минут",
+              "why": "Ровный ритм — признак связи с сервером управления"
+            },
+            {
+              "text": "Только ночью",
+              "why": "События идут утром рабочего дня"
+            },
+            {
+              "text": "Один раз в день",
+              "why": "Соединений шесть за полчаса"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sy-ev-who",
+          "question": "Кто создал файл teaupd.exe?",
+          "options": [
+            {
+              "text": "powershell.exe",
+              "why": "Событие 11: поле Image"
+            },
+            {
+              "text": "firefox.exe",
+              "why": "Он работал на другом компьютере"
+            },
+            {
+              "text": "explorer.exe",
+              "why": "Человек этот файл руками не создавал"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sy-ev-lsass",
+          "question": "Какое событие требует срочно менять пароли?",
+          "options": [
+            {
+              "text": "10: teaupd.exe и lsass.exe",
+              "why": "Пароли с WS-05 нужно считать украденными"
+            },
+            {
+              "text": "22: запрос tea.example",
+              "why": "Это сайт своей компании"
+            },
+            {
+              "text": "11: создан файл",
+              "why": "Файл опасен, но о паролях говорит событие 10"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "id": "sy-card",
+      "title": "WS-05: карточка для L2",
+      "intro": "Заполните карточку по тому, что увидели в журнале.",
+      "fields": [
+        {
+          "id": "sy-c-start",
+          "question": "Начало",
+          "options": [
+            {
+              "text": "06:12:58 UTC, Word запустил PowerShell",
+              "why": "Первое подозрительное событие цепочки"
+            },
+            {
+              "text": "06:20:00 UTC, запуск Firefox",
+              "why": "Это другой компьютер и обычный браузер"
+            },
+            {
+              "text": "06:30:11 UTC, обращение к lsass",
+              "why": "Это одно из последних событий"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sy-c-persist",
+          "question": "Закрепление",
+          "options": [
+            {
+              "text": "Ключ Run, значение TeaUpdate",
+              "why": "Это показало событие 13 на WS-05"
+            },
+            {
+              "text": "Новая служба systemd",
+              "why": "systemd есть в Linux, а это Windows"
+            },
+            {
+              "text": "Не найдено",
+              "why": "Событие 13 показывает запись в автозапуск"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sy-c-ioc",
+          "question": "Индикаторы",
+          "options": [
+            {
+              "text": "203.0.113.80, cdn-tea.example, хеш файла",
+              "why": "Адрес, имя и хеш — их ищут по всей сети"
+            },
+            {
+              "text": "192.168.20.10 и tea.example",
+              "why": "Это свой сервер и свой сайт"
+            },
+            {
+              "text": "Имя orlova",
+              "why": "Это пострадавшая, а не индикатор"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sy-c-act",
+          "question": "Что предложить",
+          "options": [
+            {
+              "text": "Изолировать WS-05 и сменить пароли",
+              "why": "Связь с сервером управления активна, lsass прочитан"
+            },
+            {
+              "text": "Перезагрузить WS-05",
+              "why": "Память сотрётся, а автозапуск сработает снова"
+            },
+            {
+              "text": "Удалить teaupd.exe и закрыть",
+              "why": "Пароли уже могли украсть, а улика пропадёт"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Следим за одной программой\n\nЖурнал общий, а нам нужна история одного файла. Собираем короткие записи и отбираем по имени.\n\n```flow\n{TimeCreated, EventID, Image} | Только эти поля\nendswith(\"teaupd.exe\") | Путь заканчивается так\n.Image != null | В событии 10 поля Image нет, его пропускаем\n```\n\n## Ситуация\n\nФайл `sysmon.json` — выгрузка с двух компьютеров. Вера просит три вещи: хеш файла, адреса, куда он ходил, и способ закрепления. Потом проверьте, нет ли этого файла на `WS-07`.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/case",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/case/sysmon.json": "{\"TimeCreated\":\"2026-12-22T06:12:58Z\",\"EventID\":1,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\",\"ParentImage\":\"C:\\\\Program Files\\\\Microsoft Office\\\\root\\\\Office16\\\\WINWORD.EXE\",\"User\":\"TEA\\\\orlova\",\"CommandLine\":\"powershell.exe -WindowStyle Hidden -EncodedCommand …\",\"ProcessGuid\":\"{A1}\"}\n{\"TimeCreated\":\"2026-12-22T06:13:02Z\",\"EventID\":22,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\",\"QueryName\":\"cdn-tea.example\",\"QueryResults\":\"203.0.113.80\"}\n{\"TimeCreated\":\"2026-12-22T06:13:03Z\",\"EventID\":3,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\",\"DestinationIp\":\"203.0.113.80\",\"DestinationPort\":443}\n{\"TimeCreated\":\"2026-12-22T06:13:09Z\",\"EventID\":11,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\",\"TargetFilename\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\"}\n{\"TimeCreated\":\"2026-12-22T06:13:15Z\",\"EventID\":1,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"ParentImage\":\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\",\"User\":\"TEA\\\\orlova\",\"CommandLine\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"Hashes\":\"SHA256=e5432a39768af2c9a445188feb6b4e69c3c822658a40bee69143a8c8ef44cda2\"}\n{\"TimeCreated\":\"2026-12-22T06:13:18Z\",\"EventID\":13,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"TargetObject\":\"HKU\\\\S-1-5-21-1111\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\TeaUpdate\",\"Details\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\"}\n{\"TimeCreated\":\"2026-12-22T06:14:00Z\",\"EventID\":3,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"DestinationIp\":\"203.0.113.80\",\"DestinationPort\":443}\n{\"TimeCreated\":\"2026-12-22T06:19:00Z\",\"EventID\":3,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"DestinationIp\":\"203.0.113.80\",\"DestinationPort\":443}\n{\"TimeCreated\":\"2026-12-22T06:24:00Z\",\"EventID\":3,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"DestinationIp\":\"203.0.113.80\",\"DestinationPort\":443}\n{\"TimeCreated\":\"2026-12-22T06:29:00Z\",\"EventID\":3,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"DestinationIp\":\"203.0.113.80\",\"DestinationPort\":443}\n{\"TimeCreated\":\"2026-12-22T06:34:00Z\",\"EventID\":3,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"DestinationIp\":\"203.0.113.80\",\"DestinationPort\":443}\n{\"TimeCreated\":\"2026-12-22T06:39:00Z\",\"EventID\":3,\"Computer\":\"WS-05\",\"Image\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"DestinationIp\":\"203.0.113.80\",\"DestinationPort\":443}\n{\"TimeCreated\":\"2026-12-22T06:20:00Z\",\"EventID\":1,\"Computer\":\"WS-07\",\"Image\":\"C:\\\\Program Files\\\\Mozilla Firefox\\\\firefox.exe\",\"ParentImage\":\"C:\\\\Windows\\\\explorer.exe\",\"User\":\"TEA\\\\gromov\",\"CommandLine\":\"firefox.exe\",\"Hashes\":\"SHA256=b3228e05cc1b0886bb7c0b59e837a398144203d7c6c14ad8c5384ee748cf8b8a\"}\n{\"TimeCreated\":\"2026-12-22T06:20:04Z\",\"EventID\":22,\"Computer\":\"WS-07\",\"Image\":\"C:\\\\Program Files\\\\Mozilla Firefox\\\\firefox.exe\",\"QueryName\":\"tea.example\",\"QueryResults\":\"192.168.20.10\"}\n{\"TimeCreated\":\"2026-12-22T06:30:11Z\",\"EventID\":10,\"Computer\":\"WS-05\",\"SourceImage\":\"C:\\\\Users\\\\Public\\\\teaupd.exe\",\"TargetImage\":\"C:\\\\Windows\\\\System32\\\\lsass.exe\",\"GrantedAccess\":\"0x1010\"}"
+      }
+    },
+    "missions": [
+      {
+        "id": "w5-short",
+        "task": "Покажите коротко все события WS-05: время, номер, программа.",
+        "hint": "jq -c 'select(.Computer == \"WS-05\") | {TimeCreated, EventID, Image}' sysmon.json",
+        "solution": "jq -c 'select(.Computer == \"WS-05\") | {TimeCreated, EventID, Image}' sysmon.json",
+        "check": {
+          "match": "\"EventID\":1,[^\\n]*powershell[\\s\\S]*\"EventID\":13,[^\\n]*teaupd"
+        },
+        "why": "Вся история на одном экране.",
+        "repeat": true
+      },
+      {
+        "id": "w5-file",
+        "task": "Какой файл создан (событие 11)?",
+        "hint": "Поле TargetFilename.",
+        "solution": "jq -r 'select(.EventID == 11) | .TargetFilename' sysmon.json",
+        "check": {
+          "match": "^C:\\\\Users\\\\Public\\\\teaupd\\.exe$"
+        },
+        "why": "Программа в общей папке Public. Обновления туда не ставят."
+      },
+      {
+        "id": "w5-hash",
+        "task": "Найдите хеш teaupd.exe в событии 1.",
+        "hint": "select(.EventID == 1 and (.Image | endswith(\"teaupd.exe\"))) | .Hashes",
+        "solution": "jq -r 'select(.EventID == 1 and (.Image | endswith(\"teaupd.exe\"))) | .Hashes' sysmon.json",
+        "check": {
+          "match": "^SHA256=e5432a39768af2c9a445188feb6b4e69c3c822658a40bee69143a8c8ef44cda2$"
+        },
+        "why": "Этот хеш ищут на всех компьютерах компании. В публичную базу — тоже только хеш.",
+        "repeat": true
+      },
+      {
+        "id": "w5-run",
+        "task": "Как он закрепился? Покажите TargetObject события 13.",
+        "hint": "Поле TargetObject.",
+        "solution": "jq -r 'select(.EventID == 13) | .TargetObject' sysmon.json",
+        "check": {
+          "out": "CurrentVersion\\Run\\TeaUpdate"
+        },
+        "why": "Ключ Run: программа запустится при следующем входе Орловой. T1547.001."
+      },
+      {
+        "id": "w5-net",
+        "task": "Куда и сколько раз ходил teaupd.exe? Посчитайте адреса в событиях 3.",
+        "hint": "Отбор по Image, .DestinationIp, потом sort | uniq -c",
+        "solution": "jq -r 'select(.EventID == 3 and (.Image | endswith(\"teaupd.exe\"))) | .DestinationIp' sysmon.json | sort | uniq -c",
+        "check": {
+          "match": "^\\s+6 203\\.0\\.113\\.80$"
+        },
+        "why": "Шесть раз, каждые пять минут. Это маяк (beacon): связь с сервером управления.",
+        "repeat": true
+      },
+      {
+        "id": "w5-other",
+        "task": "Есть ли адрес 203.0.113.80 в событиях WS-07? Посчитайте.",
+        "hint": "grep WS-07 sysmon.json | grep -c 203.0.113.80",
+        "solution": "grep WS-07 sysmon.json | grep -c 203.0.113.80",
+        "check": {
+          "match": "^0$",
+          "command": "WS-07"
+        },
+        "why": "Ноль: второй компьютер чист, по крайней мере в этой выгрузке. Так и пишем: «в событиях за это время не найдено»."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Расскажите, как по Sysmon восстановить историю заражения.",
+    "reference": "Начинаю с события 1: кто кого запустил и какой хеш. Беру имя программы и собираю все события с ним. Событие 22 показывает, какое имя она спросила, 3 — куда соединилась, 11 — какие файлы создала, 13 — что записала в реестр. Ключ Run значит закрепление. Событие 10 с lsass говорит о возможной краже паролей. Ровный ритм соединений похож на связь с сервером управления. Хеш, адрес и имя ищу на других компьютерах.",
+    "checklist": [
+      "1, 3, 11, 13, 22 — основные события",
+      "Программу связывает поле Image",
+      "Ключ Run — закрепление",
+      "Индикаторы проверить на других компьютерах"
+    ]
+  },
+  "vm": {
+    "system": "Windows, программа PowerShell",
+    "steps": [
+      {
+        "command": "Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "look": "Что запускается при вашем входе. Каждой строке найдите объяснение: облако, мессенджер, драйвер."
+      },
+      {
+        "command": "Get-NetTCPConnection -State Established | Select-Object RemoteAddress, RemotePort, OwningProcess -First 10",
+        "look": "Соединения и номера процессов. Похоже на ss -tnp."
+      },
+      {
+        "command": "Get-FileHash C:\\Windows\\System32\\notepad.exe",
+        "look": "SHA-256 файла. То же, что sha256sum."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Microsoft: Sysmon",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"
+    },
+    {
+      "title": "Microsoft: ключи Run и RunOnce",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys"
+    },
+    {
+      "title": "MITRE ATT&CK T1547.001: Registry Run Keys",
+      "url": "https://attack.mitre.org/techniques/T1547/001/"
+    },
+    {
+      "title": "MITRE ATT&CK T1003.001: LSASS Memory",
+      "url": "https://attack.mitre.org/techniques/T1003/001/"
+    },
+    {
+      "title": "MITRE ATT&CK T1071.001: Web Protocols",
+      "url": "https://attack.mitre.org/techniques/T1071/001/"
+    }
+  ],
+  "checked": "2026-12-25"
+}

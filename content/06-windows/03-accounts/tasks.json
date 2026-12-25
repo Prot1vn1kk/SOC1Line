@@ -1,0 +1,472 @@
+{
+  "quiz": [
+    {
+      "id": "ad-subj",
+      "question": "В событии 4720 SubjectUserName = titov, TargetUserName = smirnova. Кто кого создал?",
+      "options": [
+        {
+          "text": "titov создал smirnova",
+          "why": "Subject действует, Target — над кем действуют"
+        },
+        {
+          "text": "smirnova создала titov",
+          "why": "Наоборот: Target — это результат"
+        },
+        {
+          "text": "Оба созданы кем-то третьим",
+          "why": "Кто создал, указано прямо в Subject"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ad-grp",
+      "question": "Что лежит в TargetUserName события 4728?",
+      "options": [
+        {
+          "text": "Имя группы",
+          "why": "А участник записан в MemberName"
+        },
+        {
+          "text": "Имя нового участника",
+          "why": "Его ищут в MemberName"
+        },
+        {
+          "text": "Имя компьютера",
+          "why": "Компьютер указан отдельно, в поле Computer"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ad-roast",
+      "question": "Почему Kerberoasting не видно по событиям 4625?",
+      "options": [
+        {
+          "text": "Пароль подбирают у себя, без попыток входа",
+          "why": "Билет уже унесли с собой"
+        },
+        {
+          "text": "Контроллер домена не пишет 4625",
+          "why": "Пишет, но здесь неудачных входов просто нет"
+        },
+        {
+          "text": "Kerberos не ведёт журналов",
+          "why": "Ведёт: 4768, 4769, 4771"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ad-1102",
+      "question": "Среди дня пришло событие 1102 с контроллера домена. Что сделать?",
+      "options": [
+        {
+          "text": "Срочно проверить, кто и зачем очистил журнал",
+          "why": "Так прячут следы, а копия событий осталась в SIEM"
+        },
+        {
+          "text": "Закрыть: журнал был полон",
+          "why": "Полный журнал Windows сама перезаписывает"
+        },
+        {
+          "text": "Подождать новых событий",
+          "why": "Ждать нельзя: след уже стирают"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "ad-ids",
+      "title": "Номера и смысл",
+      "intro": "Соедините событие с тем, что случилось.",
+      "pairs": [
+        {
+          "left": "4720",
+          "right": "Создана учётная запись",
+          "hint": "Новый человек.",
+          "why": "смотрите, кто создал"
+        },
+        {
+          "left": "4728",
+          "right": "Добавлен участник в группу домена",
+          "hint": "Права.",
+          "why": "опаснее всего Domain Admins"
+        },
+        {
+          "left": "4769",
+          "right": "Выдан билет к службе",
+          "hint": "Второй билет.",
+          "why": "шифр 0x17 — повод присмотреться"
+        },
+        {
+          "left": "1102",
+          "right": "Журнал очищен",
+          "hint": "След стёрт.",
+          "why": "ищите копию в SIEM"
+        },
+        {
+          "left": "4672",
+          "right": "Вход с особыми правами",
+          "hint": "Администратор вошёл.",
+          "why": "для администратора это обычно"
+        }
+      ]
+    },
+    {
+      "type": "events",
+      "id": "ad-events",
+      "title": "Контроллер домена DC-01",
+      "intro": "Рабочий день на контроллере домена. Одни изменения сделал администратор Титов, другие — нет. Время в UTC.",
+      "rows": [
+        {
+          "time": "07:10:02",
+          "event": 4768,
+          "host": "DC-01",
+          "title": "Выдан главный билет: titov",
+          "fields": {
+            "TargetUserName": "titov",
+            "IpAddress": "192.168.10.31",
+            "Status": "0x0"
+          }
+        },
+        {
+          "time": "07:10:03",
+          "event": 4769,
+          "host": "DC-01",
+          "title": "Билет к службе SRV-FILES$",
+          "fields": {
+            "TargetUserName": "titov",
+            "ServiceName": "SRV-FILES$",
+            "TicketEncryptionType": "0x12",
+            "IpAddress": "192.168.10.31"
+          }
+        },
+        {
+          "time": "08:31:14",
+          "event": 4769,
+          "host": "DC-01",
+          "title": "Билет к службе svc-backup",
+          "fields": {
+            "TargetUserName": "orlova",
+            "ServiceName": "svc-backup",
+            "TicketEncryptionType": "0x17",
+            "IpAddress": "192.168.10.50"
+          }
+        },
+        {
+          "time": "08:31:15",
+          "event": 4769,
+          "host": "DC-01",
+          "title": "Билет к службе svc-print",
+          "fields": {
+            "TargetUserName": "orlova",
+            "ServiceName": "svc-print",
+            "TicketEncryptionType": "0x17",
+            "IpAddress": "192.168.10.50"
+          }
+        },
+        {
+          "time": "08:31:16",
+          "event": 4769,
+          "host": "DC-01",
+          "title": "Билет к службе svc-sql",
+          "fields": {
+            "TargetUserName": "orlova",
+            "ServiceName": "svc-sql",
+            "TicketEncryptionType": "0x17",
+            "IpAddress": "192.168.10.50"
+          }
+        },
+        {
+          "time": "08:31:17",
+          "event": 4769,
+          "host": "DC-01",
+          "title": "Билет к службе svc-web",
+          "fields": {
+            "TargetUserName": "orlova",
+            "ServiceName": "svc-web",
+            "TicketEncryptionType": "0x17",
+            "IpAddress": "192.168.10.50"
+          }
+        },
+        {
+          "time": "09:05:40",
+          "event": 4624,
+          "host": "DC-01",
+          "title": "Вход удался: svc-backup",
+          "fields": {
+            "TargetUserName": "svc-backup",
+            "LogonType": "3",
+            "IpAddress": "192.168.10.50"
+          }
+        },
+        {
+          "time": "09:05:40",
+          "event": 4672,
+          "host": "DC-01",
+          "title": "Вход с особыми правами: svc-backup",
+          "fields": {
+            "SubjectUserName": "svc-backup",
+            "PrivilegeList": "SeBackupPrivilege SeDebugPrivilege"
+          }
+        },
+        {
+          "time": "09:07:11",
+          "event": 4720,
+          "host": "DC-01",
+          "title": "Создана запись: helpdesk2",
+          "fields": {
+            "SubjectUserName": "svc-backup",
+            "TargetUserName": "helpdesk2"
+          }
+        },
+        {
+          "time": "09:07:30",
+          "event": 4728,
+          "host": "DC-01",
+          "title": "Добавлен участник в Domain Admins",
+          "fields": {
+            "SubjectUserName": "svc-backup",
+            "MemberName": "CN=helpdesk2,CN=Users,DC=tea,DC=example",
+            "TargetUserName": "Domain Admins"
+          }
+        },
+        {
+          "time": "09:15:02",
+          "event": 1102,
+          "host": "DC-01",
+          "title": "Журнал Security очищен",
+          "fields": {
+            "SubjectUserName": "helpdesk2"
+          }
+        },
+        {
+          "time": "11:20:15",
+          "event": 4720,
+          "host": "DC-01",
+          "title": "Создана запись: smirnova",
+          "fields": {
+            "SubjectUserName": "titov",
+            "TargetUserName": "smirnova"
+          }
+        },
+        {
+          "time": "11:20:40",
+          "event": 4728,
+          "host": "DC-01",
+          "title": "Добавлен участник в Sales",
+          "fields": {
+            "SubjectUserName": "titov",
+            "MemberName": "CN=smirnova,CN=Users,DC=tea,DC=example",
+            "TargetUserName": "Sales"
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "ad-ev-norm",
+          "question": "Какое создание записи выглядит нормальным?",
+          "options": [
+            {
+              "text": "smirnova, создал titov",
+              "why": "Администратор завёл сотрудницу и добавил в Sales"
+            },
+            {
+              "text": "helpdesk2, создал svc-backup",
+              "why": "Запись для резервных копий не должна создавать людей"
+            },
+            {
+              "text": "Оба нормальные",
+              "why": "Служебная запись svc-backup людей не заводит"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ad-ev-roast",
+          "question": "От чьего имени просили билеты к четырём службам?",
+          "options": [
+            {
+              "text": "orlova",
+              "why": "Четыре 4769 за три секунды, шифр 0x17"
+            },
+            {
+              "text": "titov",
+              "why": "У него один билет, шифр 0x12"
+            },
+            {
+              "text": "svc-backup",
+              "why": "Это имя одной из служб, билет к ней и просили"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ad-ev-1102",
+          "question": "Кто очистил журнал?",
+          "options": [
+            {
+              "text": "helpdesk2",
+              "why": "Новая запись, которой только что дали Domain Admins"
+            },
+            {
+              "text": "titov",
+              "why": "Его действия в журнале обычные"
+            },
+            {
+              "text": "Система сама",
+              "why": "В событии 1102 всегда указано, кто это сделал"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Два новых приёма jq\n\n```flow\nor | Подходит любое из условий\ncontains(\"текст\") | В поле есть такой кусок\n```\n\n`contains` нужен для `MemberName`: там не короткое имя, а полный путь в каталоге, вида `CN=helpdesk2,CN=Users,DC=tea,DC=example`.\n\n## Ситуация\n\nВы получили выгрузку `dc.json` с контроллера домена. SIEM поднял тревогу на событие 1102. Восстановите, что происходило до очистки журнала, и найдите первую ниточку.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/case",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/case/dc.json": "{\"TimeCreated\":\"2026-12-22T07:10:02Z\",\"EventID\":4768,\"Computer\":\"DC-01\",\"TargetUserName\":\"titov\",\"IpAddress\":\"192.168.10.31\",\"Status\":\"0x0\"}\n{\"TimeCreated\":\"2026-12-22T07:10:03Z\",\"EventID\":4769,\"Computer\":\"DC-01\",\"TargetUserName\":\"titov\",\"ServiceName\":\"SRV-FILES$\",\"TicketEncryptionType\":\"0x12\",\"IpAddress\":\"192.168.10.31\"}\n{\"TimeCreated\":\"2026-12-22T08:31:14Z\",\"EventID\":4769,\"Computer\":\"DC-01\",\"TargetUserName\":\"orlova\",\"ServiceName\":\"svc-backup\",\"TicketEncryptionType\":\"0x17\",\"IpAddress\":\"192.168.10.50\"}\n{\"TimeCreated\":\"2026-12-22T08:31:15Z\",\"EventID\":4769,\"Computer\":\"DC-01\",\"TargetUserName\":\"orlova\",\"ServiceName\":\"svc-print\",\"TicketEncryptionType\":\"0x17\",\"IpAddress\":\"192.168.10.50\"}\n{\"TimeCreated\":\"2026-12-22T08:31:16Z\",\"EventID\":4769,\"Computer\":\"DC-01\",\"TargetUserName\":\"orlova\",\"ServiceName\":\"svc-sql\",\"TicketEncryptionType\":\"0x17\",\"IpAddress\":\"192.168.10.50\"}\n{\"TimeCreated\":\"2026-12-22T08:31:17Z\",\"EventID\":4769,\"Computer\":\"DC-01\",\"TargetUserName\":\"orlova\",\"ServiceName\":\"svc-web\",\"TicketEncryptionType\":\"0x17\",\"IpAddress\":\"192.168.10.50\"}\n{\"TimeCreated\":\"2026-12-22T09:05:40Z\",\"EventID\":4624,\"Computer\":\"DC-01\",\"TargetUserName\":\"svc-backup\",\"LogonType\":3,\"IpAddress\":\"192.168.10.50\"}\n{\"TimeCreated\":\"2026-12-22T09:05:40Z\",\"EventID\":4672,\"Computer\":\"DC-01\",\"SubjectUserName\":\"svc-backup\",\"PrivilegeList\":\"SeBackupPrivilege SeDebugPrivilege\"}\n{\"TimeCreated\":\"2026-12-22T09:07:11Z\",\"EventID\":4720,\"Computer\":\"DC-01\",\"SubjectUserName\":\"svc-backup\",\"TargetUserName\":\"helpdesk2\"}\n{\"TimeCreated\":\"2026-12-22T09:07:30Z\",\"EventID\":4728,\"Computer\":\"DC-01\",\"SubjectUserName\":\"svc-backup\",\"MemberName\":\"CN=helpdesk2,CN=Users,DC=tea,DC=example\",\"TargetUserName\":\"Domain Admins\"}\n{\"TimeCreated\":\"2026-12-22T09:15:02Z\",\"EventID\":1102,\"Computer\":\"DC-01\",\"SubjectUserName\":\"helpdesk2\"}\n{\"TimeCreated\":\"2026-12-22T11:20:15Z\",\"EventID\":4720,\"Computer\":\"DC-01\",\"SubjectUserName\":\"titov\",\"TargetUserName\":\"smirnova\"}\n{\"TimeCreated\":\"2026-12-22T11:20:40Z\",\"EventID\":4728,\"Computer\":\"DC-01\",\"SubjectUserName\":\"titov\",\"MemberName\":\"CN=smirnova,CN=Users,DC=tea,DC=example\",\"TargetUserName\":\"Sales\"}"
+      }
+    },
+    "missions": [
+      {
+        "id": "w3-1102",
+        "task": "Кто и когда очистил журнал? Найдите событие 1102.",
+        "hint": "select(.EventID == 1102)",
+        "solution": "jq 'select(.EventID == 1102)' dc.json",
+        "check": {
+          "match": "09:15:02[\\s\\S]*helpdesk2"
+        },
+        "why": "helpdesk2 в 09:15:02. Кто это вообще такой?"
+      },
+      {
+        "id": "w3-new",
+        "task": "Какие записи создали (4720) и кто? Выведите таблицу: время, кто создал, кого.",
+        "hint": "[.TimeCreated, .SubjectUserName, .TargetUserName] | @tsv",
+        "solution": "jq -r 'select(.EventID == 4720) | [.TimeCreated, .SubjectUserName, .TargetUserName] | @tsv' dc.json",
+        "check": {
+          "match": "svc-backup\\thelpdesk2\\n[^\\n]*titov\\tsmirnova"
+        },
+        "why": "helpdesk2 создала служебная запись svc-backup. Она нужна для резервных копий, а не для людей.",
+        "repeat": true
+      },
+      {
+        "id": "w3-grp",
+        "task": "В какую группу добавили helpdesk2? Отберите 4728, где MemberName содержит helpdesk2.",
+        "hint": "(.MemberName | contains(\"helpdesk2\"))",
+        "solution": "jq -r 'select(.EventID == 4728 and (.MemberName | contains(\"helpdesk2\"))) | .TargetUserName' dc.json",
+        "check": {
+          "match": "^Domain Admins$"
+        },
+        "why": "Domain Admins — власть над всем доменом. Это уже самый высокий приоритет.",
+        "repeat": true
+      },
+      {
+        "id": "w3-svc",
+        "task": "Откуда вошла svc-backup? Найдите её 4624.",
+        "hint": "Поле TargetUserName, вывести IpAddress.",
+        "solution": "jq -r 'select(.EventID == 4624 and .TargetUserName == \"svc-backup\") | .IpAddress' dc.json",
+        "check": {
+          "match": "^192\\.168\\.10\\.50$"
+        },
+        "why": "192.168.10.50 — это WS-05, компьютер бухгалтера Орловой."
+      },
+      {
+        "id": "w3-roast",
+        "task": "Кто просил билеты со старым шифром 0x17? Выведите имя и службу.",
+        "hint": "select(.TicketEncryptionType == \"0x17\")",
+        "solution": "jq -r 'select(.TicketEncryptionType == \"0x17\") | [.TargetUserName, .ServiceName] | @tsv' dc.json",
+        "check": {
+          "match": "^orlova\\tsvc-backup\\norlova\\tsvc-print"
+        },
+        "why": "С записи orlova просили четыре билета, среди них — к svc-backup. Через полчаса svc-backup вошла. Цепочка сошлась: Kerberoasting, T1558.003.",
+        "repeat": true
+      },
+      {
+        "id": "w3-line",
+        "task": "Соберите все изменения в один список: события 4720, 4728 и 1102. Выведите время, номер и кто действовал.",
+        "hint": "select(.EventID == 4720 or .EventID == 4728 or .EventID == 1102)",
+        "solution": "jq -r 'select(.EventID == 4720 or .EventID == 4728 or .EventID == 1102) | [.TimeCreated, .EventID, .SubjectUserName] | @tsv' dc.json",
+        "check": {
+          "command": " or ",
+          "match": "09:07:11Z\\t4720\\tsvc-backup\\n[^\\n]*09:07:30Z\\t4728\\tsvc-backup\\n[^\\n]*09:15:02Z\\t1102\\thelpdesk2"
+        },
+        "why": "Две последние строки — обычная работа Титова. А первые три шага уложились в восемь минут. Срочно на L2: отключить обе записи и изолировать WS-05."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "В домене появилась новая запись в группе Domain Admins. Что вы проверите?",
+    "reference": "Domain Admins управляет всем доменом, поэтому приоритет сразу высокий. Нахожу 4720 и 4728: кто создал запись и кто добавил, это SubjectUserName. Если это не администратор или нет заявки, ищу, откуда вошёл исполнитель: событие 4624 и адрес. Смотрю, нет ли рядом 1102 — очистки журнала. Проверяю 4769 с шифром 0x17: так мог быть украден пароль служебной записи. Передаю на L2 хронологию и предлагаю отключить записи.",
+    "checklist": [
+      "Кто сделал: SubjectUserName",
+      "Откуда вошёл исполнитель",
+      "Рядом 1102 или 4769 с 0x17",
+      "Высокий приоритет и передача на L2"
+    ]
+  },
+  "vm": {
+    "system": "Windows, программа PowerShell",
+    "steps": [
+      {
+        "command": "whoami /groups",
+        "look": "Ваши группы. Строка с S-1-5-32-544 — это группа администраторов."
+      },
+      {
+        "command": "net localgroup",
+        "look": "Группы на вашем компьютере. Домашний Windows обычно не в домене, поэтому Domain Admins здесь нет."
+      },
+      {
+        "command": "Get-LocalUser",
+        "look": "Местные учётные записи. Столбец Enabled: записи Guest и Administrator обычно отключены."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Microsoft: событие 4720",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4720"
+    },
+    {
+      "title": "Microsoft: событие 4732",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4732"
+    },
+    {
+      "title": "Microsoft: аудит групп (4728, 4732)",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"
+    },
+    {
+      "title": "Microsoft: событие 4769",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "title": "Microsoft: событие 1102",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1102"
+    },
+    {
+      "title": "Microsoft: Active Directory",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview"
+    },
+    {
+      "title": "MITRE ATT&CK T1558.003: Kerberoasting",
+      "url": "https://attack.mitre.org/techniques/T1558/003/"
+    },
+    {
+      "title": "MITRE ATT&CK T1685.005: Clear Windows Event Logs",
+      "url": "https://attack.mitre.org/techniques/T1685/005/"
+    }
+  ],
+  "checked": "2026-12-25"
+}

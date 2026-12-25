@@ -1,0 +1,589 @@
+{
+  "quiz": [
+    {
+      "id": "lo-10",
+      "question": "LogonType 10 с адреса 203.0.113.80. Что произошло?",
+      "options": [
+        {
+          "text": "Кто-то вошёл через удалённый рабочий стол",
+          "why": "Тип 10 — это RDP, и адрес внешний"
+        },
+        {
+          "text": "Сотрудник разблокировал экран",
+          "why": "Это тип 7, а здесь 10"
+        },
+        {
+          "text": "Запустилась служба",
+          "why": "Это тип 5, а здесь другой"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lo-spray",
+      "question": "С одного адреса по две ошибки на 40 разных имён. Что это?",
+      "options": [
+        {
+          "text": "Password spraying",
+          "why": "Много имён, мало попыток на каждое"
+        },
+        {
+          "text": "Brute force одной записи",
+          "why": "Тогда ошибки копились бы на одном имени"
+        },
+        {
+          "text": "Сбой часов",
+          "why": "Время тут ни при чём"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lo-code",
+      "question": "Код 0xC0000064 повторяется десятки раз с разными именами. О чём он говорит?",
+      "options": [
+        {
+          "text": "Угадывают имена пользователей",
+          "why": "Код значит, что такого пользователя нет"
+        },
+        {
+          "text": "Сотрудники забыли пароли",
+          "why": "Тогда был бы код 0xC000006A"
+        },
+        {
+          "text": "Записи заблокированы",
+          "why": "Блокировка — 0xC0000234"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lo-next",
+      "question": "Нашли сотню 4625 с одного адреса. Что искать дальше?",
+      "options": [
+        {
+          "text": "4624 с этого же адреса",
+          "why": "Так узнают, подобран ли пароль"
+        },
+        {
+          "text": "Обновления Windows",
+          "why": "К подбору пароля не относится"
+        },
+        {
+          "text": "Ещё сотню 4625",
+          "why": "Важнее узнать, был ли успех"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "lo-types",
+      "title": "Тип входа",
+      "intro": "Соедините число и способ.",
+      "pairs": [
+        {
+          "left": "2",
+          "right": "С клавиатуры",
+          "hint": "Человек сидит рядом.",
+          "why": "Interactive"
+        },
+        {
+          "left": "3",
+          "right": "По сети",
+          "hint": "Общая папка.",
+          "why": "Network"
+        },
+        {
+          "left": "7",
+          "right": "Разблокировка экрана",
+          "hint": "После обеда.",
+          "why": "Unlock"
+        },
+        {
+          "left": "10",
+          "right": "Удалённый рабочий стол",
+          "hint": "RDP.",
+          "why": "RemoteInteractive"
+        },
+        {
+          "left": "5",
+          "right": "Служба",
+          "hint": "Без человека.",
+          "why": "Service"
+        }
+      ]
+    },
+    {
+      "type": "events",
+      "id": "lo-events",
+      "title": "Ночь и утро на серверах",
+      "intro": "Два разных случая в одном журнале. Отфильтруйте по номеру события и по адресу. Время в UTC.",
+      "rows": [
+        {
+          "time": "22:14:10",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: belova",
+          "fields": {
+            "TargetUserName": "belova",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:14:13",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:14:16",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: ivanov",
+          "fields": {
+            "TargetUserName": "ivanov",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC0000064"
+          }
+        },
+        {
+          "time": "22:14:19",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: lapina",
+          "fields": {
+            "TargetUserName": "lapina",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:14:22",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: orlova",
+          "fields": {
+            "TargetUserName": "orlova",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:14:25",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: petrov",
+          "fields": {
+            "TargetUserName": "petrov",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC0000064"
+          }
+        },
+        {
+          "time": "22:14:28",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: sidorova",
+          "fields": {
+            "TargetUserName": "sidorova",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:14:31",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: titov",
+          "fields": {
+            "TargetUserName": "titov",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:46:10",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: belova",
+          "fields": {
+            "TargetUserName": "belova",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:46:13",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:46:16",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: ivanov",
+          "fields": {
+            "TargetUserName": "ivanov",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC0000064"
+          }
+        },
+        {
+          "time": "22:46:19",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: lapina",
+          "fields": {
+            "TargetUserName": "lapina",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:46:22",
+          "event": 4624,
+          "host": "SRV-RDP",
+          "title": "Вход удался: orlova",
+          "fields": {
+            "TargetUserName": "orlova",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80"
+          }
+        },
+        {
+          "time": "22:46:25",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: petrov",
+          "fields": {
+            "TargetUserName": "petrov",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC0000064"
+          }
+        },
+        {
+          "time": "22:46:28",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: sidorova",
+          "fields": {
+            "TargetUserName": "sidorova",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:46:31",
+          "event": 4625,
+          "host": "SRV-RDP",
+          "title": "Вход не удался: titov",
+          "fields": {
+            "TargetUserName": "titov",
+            "LogonType": "3",
+            "IpAddress": "203.0.113.80",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "22:47:02",
+          "event": 4624,
+          "host": "SRV-RDP",
+          "title": "Вход удался: orlova",
+          "fields": {
+            "TargetUserName": "orlova",
+            "LogonType": "10",
+            "IpAddress": "203.0.113.80"
+          }
+        },
+        {
+          "time": "06:00:00",
+          "event": 4625,
+          "host": "DC-01",
+          "title": "Вход не удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "3",
+            "IpAddress": "192.168.10.77",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "06:00:10",
+          "event": 4625,
+          "host": "DC-01",
+          "title": "Вход не удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "3",
+            "IpAddress": "192.168.10.77",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "06:00:20",
+          "event": 4625,
+          "host": "DC-01",
+          "title": "Вход не удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "3",
+            "IpAddress": "192.168.10.77",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "06:00:30",
+          "event": 4625,
+          "host": "DC-01",
+          "title": "Вход не удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "3",
+            "IpAddress": "192.168.10.77",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "06:00:40",
+          "event": 4625,
+          "host": "DC-01",
+          "title": "Вход не удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "3",
+            "IpAddress": "192.168.10.77",
+            "SubStatus": "0xC000006A"
+          }
+        },
+        {
+          "time": "06:00:41",
+          "event": 4740,
+          "host": "DC-01",
+          "title": "Запись заблокирована: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "TargetDomainName": "PHONE-GROMOV"
+          }
+        },
+        {
+          "time": "06:02:15",
+          "event": 4625,
+          "host": "WS-07",
+          "title": "Вход не удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "2",
+            "IpAddress": "127.0.0.1",
+            "SubStatus": "0xC0000234"
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "lo-ev-who",
+          "question": "Чей пароль подобрали ночью?",
+          "options": [
+            {
+              "text": "orlova",
+              "why": "4624 с адреса 203.0.113.80 в 22:46, через минуту вход типа 10"
+            },
+            {
+              "text": "gromov",
+              "why": "У него с этого адреса только ошибки"
+            },
+            {
+              "text": "titov",
+              "why": "Удачных входов titov здесь нет"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "lo-ev-lock",
+          "question": "Почему утром заблокировали gromov?",
+          "options": [
+            {
+              "text": "Старый пароль в его телефоне",
+              "why": "Попытки шли с PHONE-GROMOV, внутренний адрес"
+            },
+            {
+              "text": "Его взломали ночью",
+              "why": "Ночные попытки с 203.0.113.80 для него не удались, а блокировка пришла с телефона"
+            },
+            {
+              "text": "Он ошибся на своём WS-07",
+              "why": "Там запись уже была заблокирована: код 0xC0000234"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "lo-ev-names",
+          "question": "Каких имён в компании нет?",
+          "options": [
+            {
+              "text": "ivanov и petrov",
+              "why": "У них код 0xC0000064"
+            },
+            {
+              "text": "orlova и titov",
+              "why": "Это настоящие сотрудники"
+            },
+            {
+              "text": "Все имена настоящие",
+              "why": "Код 0xC0000064 у двоих говорит обратное"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Считаем входы\n\nТе же события лежат в файле `logons.json`. Глазами вы нашли ответ на двух десятках строк. На двадцати тысячах глаза не помогут — поможет подсчёт.\n\n```flow\nselect(.EventID == 4625) | Только неудачи\n.IpAddress | Достать адрес\nsort ❘ uniq -c | Сколько раз каждый\n```\n\nУсловия соединяют словом `and`: `select(.EventID == 4624 and .LogonType == 10)`.\n\n## Задача\n\nПодтвердите цифрами оба случая: распыление паролей ночью и блокировку Громова утром.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/case",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/case/logons.json": "{\"TimeCreated\":\"2026-12-22T22:14:10Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"belova\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:14:13Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"gromov\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:14:16Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"ivanov\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC0000064\"}\n{\"TimeCreated\":\"2026-12-22T22:14:19Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"lapina\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:14:22Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"orlova\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:14:25Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"petrov\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC0000064\"}\n{\"TimeCreated\":\"2026-12-22T22:14:28Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"sidorova\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:14:31Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"titov\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:46:10Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"belova\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:46:13Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"gromov\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:46:16Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"ivanov\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC0000064\"}\n{\"TimeCreated\":\"2026-12-22T22:46:19Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"lapina\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:46:22Z\",\"EventID\":4624,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"orlova\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\"}\n{\"TimeCreated\":\"2026-12-22T22:46:25Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"petrov\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC0000064\"}\n{\"TimeCreated\":\"2026-12-22T22:46:28Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"sidorova\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:46:31Z\",\"EventID\":4625,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"titov\",\"LogonType\":3,\"IpAddress\":\"203.0.113.80\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T22:47:02Z\",\"EventID\":4624,\"Computer\":\"SRV-RDP\",\"TargetUserName\":\"orlova\",\"LogonType\":10,\"IpAddress\":\"203.0.113.80\"}\n{\"TimeCreated\":\"2026-12-22T06:00:00Z\",\"EventID\":4625,\"Computer\":\"DC-01\",\"TargetUserName\":\"gromov\",\"LogonType\":3,\"IpAddress\":\"192.168.10.77\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T06:00:10Z\",\"EventID\":4625,\"Computer\":\"DC-01\",\"TargetUserName\":\"gromov\",\"LogonType\":3,\"IpAddress\":\"192.168.10.77\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T06:00:20Z\",\"EventID\":4625,\"Computer\":\"DC-01\",\"TargetUserName\":\"gromov\",\"LogonType\":3,\"IpAddress\":\"192.168.10.77\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T06:00:30Z\",\"EventID\":4625,\"Computer\":\"DC-01\",\"TargetUserName\":\"gromov\",\"LogonType\":3,\"IpAddress\":\"192.168.10.77\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T06:00:40Z\",\"EventID\":4625,\"Computer\":\"DC-01\",\"TargetUserName\":\"gromov\",\"LogonType\":3,\"IpAddress\":\"192.168.10.77\",\"SubStatus\":\"0xC000006A\"}\n{\"TimeCreated\":\"2026-12-22T06:00:41Z\",\"EventID\":4740,\"Computer\":\"DC-01\",\"TargetUserName\":\"gromov\",\"TargetDomainName\":\"PHONE-GROMOV\"}\n{\"TimeCreated\":\"2026-12-22T06:02:15Z\",\"EventID\":4625,\"Computer\":\"WS-07\",\"TargetUserName\":\"gromov\",\"LogonType\":2,\"IpAddress\":\"127.0.0.1\",\"SubStatus\":\"0xC0000234\"}"
+      }
+    },
+    "missions": [
+      {
+        "id": "w2-ip",
+        "task": "Сколько неудачных входов (4625) пришло с каждого адреса?",
+        "hint": "jq -r 'select(.EventID == 4625) | .IpAddress' logons.json | sort | uniq -c",
+        "solution": "jq -r 'select(.EventID == 4625) | .IpAddress' logons.json | sort | uniq -c",
+        "check": {
+          "match": "1 127\\.0\\.0\\.1\\n\\s+5 192\\.168\\.10\\.77\\n\\s+15 203\\.0\\.113\\.80"
+        },
+        "why": "15 с внешнего адреса, 5 с телефона, 1 с WS-07.",
+        "repeat": true
+      },
+      {
+        "id": "w2-names",
+        "task": "Сколько ошибок пришлось на каждое имя с адреса 203.0.113.80?",
+        "hint": "Два условия через and, потом .TargetUserName.",
+        "solution": "jq -r 'select(.EventID == 4625 and .IpAddress == \"203.0.113.80\") | .TargetUserName' logons.json | sort | uniq -c",
+        "check": {
+          "match": "2 belova[\\s\\S]*1 orlova[\\s\\S]*2 titov"
+        },
+        "why": "По две на каждого и одна у orlova. Ровный рисунок по всем именам — распыление, T1110.003.",
+        "repeat": true
+      },
+      {
+        "id": "w2-ok",
+        "task": "Был ли удачный вход (4624) с этого адреса?",
+        "hint": "Замените номер события.",
+        "solution": "jq 'select(.EventID == 4624 and .IpAddress == \"203.0.113.80\")' logons.json",
+        "check": {
+          "match": "orlova[\\s\\S]*\"LogonType\": 10"
+        },
+        "why": "Два: сначала тип 3, через минуту тип 10. Пароль подошёл, и вошли на рабочий стол.",
+        "repeat": true
+      },
+      {
+        "id": "w2-lock",
+        "task": "Найдите блокировку 4740 и компьютер, с которого шли попытки.",
+        "hint": "Поле TargetDomainName.",
+        "solution": "jq -r 'select(.EventID == 4740) | [.TargetUserName, .TargetDomainName] | @tsv' logons.json",
+        "check": {
+          "match": "^gromov\\tPHONE-GROMOV$"
+        },
+        "why": "Телефон Громова помнит старый пароль. Инцидента нет, но сообщить Громову нужно."
+      },
+      {
+        "id": "w2-save",
+        "task": "Сохраните события с 203.0.113.80 в файл evidence.json.",
+        "hint": "jq -c пишет каждое событие одной строкой.",
+        "solution": "jq -c 'select(.IpAddress == \"203.0.113.80\")' logons.json > evidence.json",
+        "check": {
+          "file": {
+            "path": "/home/kali/case/evidence.json",
+            "has": "\"LogonType\":10"
+          }
+        },
+        "why": "Улика готова. Дальше: заблокировать адрес, сбросить пароль orlova, закрыть её сеансы и передать на L2."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Сработало правило: много событий 4625 с одного адреса. Как вы разберёте?",
+    "reference": "Считаю, как ошибки распределены по именам. Много на одно имя — перебор, по одной-две на каждого — распыление паролей. Смотрю код причины: 0xC0000064 значит, что такого имени нет, 0xC000006A — неверный пароль. Потом главное: ищу 4624 с этого же адреса. Если вход был, смотрю тип: 10 — удалённый рабочий стол. Тогда это инцидент: предлагаю сбросить пароль и закрыть сеансы. Если адрес внутренний, проверяю 4740: возможно, это телефон со старым паролем.",
+    "checklist": [
+      "Ошибки по именам: перебор или распыление",
+      "Код причины SubStatus",
+      "Искать 4624 с того же адреса",
+      "4740 показывает источник блокировки"
+    ]
+  },
+  "vm": {
+    "system": "Windows, программа PowerShell от имени администратора",
+    "steps": [
+      {
+        "command": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624} -MaxEvents 5",
+        "look": "Ваши последние входы. Журнал Security требует прав администратора: правая кнопка на PowerShell → «Запуск от имени администратора»."
+      },
+      {
+        "command": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 5",
+        "look": "Неудачные входы. Нет событий — тоже ответ. Можно один раз ошибиться паролем на экране блокировки и повторить."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Microsoft: событие 4624",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+    },
+    {
+      "title": "Microsoft: событие 4625",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625"
+    },
+    {
+      "title": "Microsoft: событие 4740",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740"
+    },
+    {
+      "title": "MITRE ATT&CK T1110.003: Password Spraying",
+      "url": "https://attack.mitre.org/techniques/T1110/003/"
+    },
+    {
+      "title": "MITRE ATT&CK T1021.001: Remote Desktop Protocol",
+      "url": "https://attack.mitre.org/techniques/T1021/001/"
+    }
+  ],
+  "checked": "2026-12-25"
+}

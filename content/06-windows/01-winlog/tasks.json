@@ -1,0 +1,382 @@
+{
+  "quiz": [
+    {
+      "id": "wl-z",
+      "question": "В событии время 2026-12-22T05:01:12Z. Сколько это по Москве?",
+      "options": [
+        {
+          "text": "08:01:12",
+          "why": "Z значит UTC, Москва опережает его на 3 часа"
+        },
+        {
+          "text": "05:01:12",
+          "why": "Так было бы, если бы время хранилось местное"
+        },
+        {
+          "text": "02:01:12",
+          "why": "Часы нужно прибавить, а не вычесть"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "wl-num",
+      "question": "Почему аналитики называют события номерами?",
+      "options": [
+        {
+          "text": "Номер одинаков на любом языке Windows",
+          "why": "А текст события переводится"
+        },
+        {
+          "text": "Текста в событиях нет",
+          "why": "Текст есть, но он зависит от языка системы"
+        },
+        {
+          "text": "Номера секретны",
+          "why": "Они открыто описаны на сайте Microsoft"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "wl-reg",
+      "question": "Что такое реестр Windows?",
+      "options": [
+        {
+          "text": "Дерево настроек системы и программ",
+          "why": "Похоже на роль /etc в Linux"
+        },
+        {
+          "text": "Список сотрудников компании",
+          "why": "Учётные записи компании хранит домен"
+        },
+        {
+          "text": "Папка с журналами",
+          "why": "Журналы лежат отдельно от реестра"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "wl-sec",
+      "question": "Где искать входы пользователей?",
+      "options": [
+        {
+          "text": "В журнале Security",
+          "why": "Там события 4624 и 4625"
+        },
+        {
+          "text": "В журнале System",
+          "why": "Там службы, драйверы и перезагрузки"
+        },
+        {
+          "text": "В папке Temp",
+          "why": "Там временные файлы программ"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "wl-pairs",
+      "title": "Linux → Windows",
+      "intro": "Найдите пару из мира Windows.",
+      "pairs": [
+        {
+          "left": "/etc",
+          "right": "Реестр",
+          "hint": "Настройки.",
+          "why": "дерево ключей и значений"
+        },
+        {
+          "left": "cron",
+          "right": "Планировщик заданий",
+          "hint": "По расписанию.",
+          "why": "Task Scheduler"
+        },
+        {
+          "left": "/var/log/auth.log",
+          "right": "Журнал Security",
+          "hint": "Входы.",
+          "why": "читать его может администратор"
+        },
+        {
+          "left": "bash",
+          "right": "PowerShell",
+          "hint": "Команды.",
+          "why": "и язык скриптов, и терминал"
+        },
+        {
+          "left": "root",
+          "right": "SYSTEM",
+          "hint": "Самые большие права.",
+          "why": "выше обычного администратора"
+        }
+      ]
+    },
+    {
+      "type": "events",
+      "id": "wl-events",
+      "title": "Утро в «Северном чае»",
+      "intro": "Это учебный просмотр журнала Security. Попробуйте поиск и фильтр, потом ответьте на вопросы. Время в UTC.",
+      "rows": [
+        {
+          "time": "05:01:12",
+          "event": 4624,
+          "host": "WS-05",
+          "title": "Вход удался: orlova",
+          "fields": {
+            "TargetUserName": "orlova",
+            "LogonType": "2",
+            "IpAddress": "127.0.0.1"
+          }
+        },
+        {
+          "time": "05:03:40",
+          "event": 4624,
+          "host": "WS-07",
+          "title": "Вход удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "2",
+            "IpAddress": "127.0.0.1"
+          }
+        },
+        {
+          "time": "05:04:02",
+          "event": 4688,
+          "host": "WS-05",
+          "title": "Запущена программа: firefox.exe",
+          "fields": {
+            "SubjectUserName": "orlova",
+            "NewProcessName": "C:\\Program Files\\Mozilla Firefox\\firefox.exe"
+          }
+        },
+        {
+          "time": "05:10:55",
+          "event": 4625,
+          "host": "WS-07",
+          "title": "Вход не удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "7",
+            "IpAddress": "127.0.0.1"
+          }
+        },
+        {
+          "time": "05:11:03",
+          "event": 4624,
+          "host": "WS-07",
+          "title": "Вход удался: gromov",
+          "fields": {
+            "TargetUserName": "gromov",
+            "LogonType": "7",
+            "IpAddress": "127.0.0.1"
+          }
+        },
+        {
+          "time": "06:20:00",
+          "event": 4688,
+          "host": "WS-05",
+          "title": "Запущена программа: calc.exe",
+          "fields": {
+            "SubjectUserName": "orlova",
+            "NewProcessName": "C:\\Windows\\System32\\calc.exe"
+          }
+        },
+        {
+          "time": "06:45:31",
+          "event": 4624,
+          "host": "SRV-FILES",
+          "title": "Вход удался: orlova",
+          "fields": {
+            "TargetUserName": "orlova",
+            "LogonType": "3",
+            "IpAddress": "192.168.10.50"
+          }
+        },
+        {
+          "time": "14:02:10",
+          "event": 4634,
+          "host": "WS-05",
+          "title": "Сеанс закрыт: orlova",
+          "fields": {
+            "TargetUserName": "orlova",
+            "LogonType": "2"
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "wl-ev-fail",
+          "question": "У кого была неудачная попытка входа?",
+          "options": [
+            {
+              "text": "gromov",
+              "why": "Событие 4625 в 05:10:55, а через 8 секунд вход удался: обычная опечатка"
+            },
+            {
+              "text": "orlova",
+              "why": "У Орловой все входы удачные"
+            },
+            {
+              "text": "У обоих",
+              "why": "Событие 4625 здесь одно"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "wl-ev-net",
+          "question": "На какой компьютер orlova вошла по сети?",
+          "options": [
+            {
+              "text": "SRV-FILES",
+              "why": "Тип входа 3 — сетевой: она открыла общую папку"
+            },
+            {
+              "text": "WS-07",
+              "why": "Там работает Громов"
+            },
+            {
+              "text": "WS-05",
+              "why": "Там она вошла с клавиатуры, тип 2"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Команда jq\n\n`jq` разбирает JSON. Программу для неё пишут в одинарных кавычках. Точка означает «вся запись», `.EventID` — её поле.\n\n```flow\njq '.EventID' файл | Поле из каждой записи\nselect(…) | Оставить записи, где условие верно\n[.a, .b] ❘ @tsv | Собрать поля в строку таблицы\n```\n\nВнутри программы `jq` тоже есть вертикальная черта: результат левой части идёт в правую. Это тот же конвейер.\n\n## Ситуация\n\nТитов выгрузил события за утро в файл `events.json`: одна строка — одно событие. Осмотритесь в нём. Навык пригодится в каждом уроке этого модуля.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/case",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/case/events.json": "{\"TimeCreated\":\"2026-12-22T05:01:12Z\",\"EventID\":4624,\"Computer\":\"WS-05\",\"TargetUserName\":\"orlova\",\"LogonType\":2,\"IpAddress\":\"127.0.0.1\"}\n{\"TimeCreated\":\"2026-12-22T05:03:40Z\",\"EventID\":4624,\"Computer\":\"WS-07\",\"TargetUserName\":\"gromov\",\"LogonType\":2,\"IpAddress\":\"127.0.0.1\"}\n{\"TimeCreated\":\"2026-12-22T05:04:02Z\",\"EventID\":4688,\"Computer\":\"WS-05\",\"SubjectUserName\":\"orlova\",\"NewProcessName\":\"C:\\\\Program Files\\\\Mozilla Firefox\\\\firefox.exe\"}\n{\"TimeCreated\":\"2026-12-22T05:10:55Z\",\"EventID\":4625,\"Computer\":\"WS-07\",\"TargetUserName\":\"gromov\",\"LogonType\":7,\"IpAddress\":\"127.0.0.1\"}\n{\"TimeCreated\":\"2026-12-22T05:11:03Z\",\"EventID\":4624,\"Computer\":\"WS-07\",\"TargetUserName\":\"gromov\",\"LogonType\":7,\"IpAddress\":\"127.0.0.1\"}\n{\"TimeCreated\":\"2026-12-22T06:20:00Z\",\"EventID\":4688,\"Computer\":\"WS-05\",\"SubjectUserName\":\"orlova\",\"NewProcessName\":\"C:\\\\Windows\\\\System32\\\\calc.exe\"}\n{\"TimeCreated\":\"2026-12-22T06:45:31Z\",\"EventID\":4624,\"Computer\":\"SRV-FILES\",\"TargetUserName\":\"orlova\",\"LogonType\":3,\"IpAddress\":\"192.168.10.50\"}\n{\"TimeCreated\":\"2026-12-22T14:02:10Z\",\"EventID\":4634,\"Computer\":\"WS-05\",\"TargetUserName\":\"orlova\",\"LogonType\":2}"
+      }
+    },
+    "missions": [
+      {
+        "id": "w1-head",
+        "task": "Посмотрите первую запись файла events.json как есть.",
+        "hint": "head с ключом -n 1.",
+        "solution": "head -n 1 events.json",
+        "check": {
+          "command": "^head",
+          "out": "\"EventID\":4624"
+        },
+        "why": "Всё в одной строке: читать можно, но глаза устают."
+      },
+      {
+        "id": "w1-dot",
+        "task": "Теперь покажите её красиво: передайте строку в jq с программой точка.",
+        "hint": "head -n 1 events.json | jq '.'",
+        "solution": "head -n 1 events.json | jq '.'",
+        "check": {
+          "out": "  \"EventID\": 4624",
+          "command": "jq"
+        },
+        "why": "Каждое поле на своей строке. Так читают незнакомое событие.",
+        "repeat": true
+      },
+      {
+        "id": "w1-count",
+        "task": "Каких событий сколько? Достаньте EventID и посчитайте.",
+        "hint": "jq '.EventID' events.json | sort | uniq -c",
+        "solution": "jq '.EventID' events.json | sort | uniq -c",
+        "check": {
+          "match": "4 4624\\n\\s+1 4625\\n\\s+1 4634\\n\\s+2 4688"
+        },
+        "why": "Знакомая связка sort | uniq -c работает и здесь. Большинство — удачные входы.",
+        "repeat": true
+      },
+      {
+        "id": "w1-sel",
+        "task": "Отберите неудачные входы: EventID равен 4625.",
+        "hint": "jq 'select(.EventID == 4625)' events.json",
+        "solution": "jq 'select(.EventID == 4625)' events.json",
+        "check": {
+          "out": "\"TargetUserName\": \"gromov\"",
+          "command": "select"
+        },
+        "why": "Одна запись, тип входа 7: разблокировка экрана. Опечатка.",
+        "repeat": true
+      },
+      {
+        "id": "w1-tsv",
+        "task": "Соберите таблицу: время, номер, компьютер.",
+        "hint": "jq -r '[.TimeCreated, .EventID, .Computer] | @tsv' events.json",
+        "solution": "jq -r '[.TimeCreated, .EventID, .Computer] | @tsv' events.json",
+        "check": {
+          "match": "^2026-12-22T05:01:12Z\\t4624\\tWS-05"
+        },
+        "why": "Ключ -r убрал кавычки, @tsv поставил между полями табуляцию. Такую таблицу удобно вставить в отчёт.",
+        "repeat": true
+      },
+      {
+        "id": "w1-user",
+        "task": "Что делал пользователь orlova на WS-05? Отберите запуски программ (4688) и выведите только NewProcessName.",
+        "hint": "select(.EventID == 4688) | .NewProcessName",
+        "solution": "jq -r 'select(.EventID == 4688) | .NewProcessName' events.json",
+        "check": {
+          "match": "firefox\\.exe\\n[^\\n]*calc\\.exe$"
+        },
+        "why": "Браузер и калькулятор. Обычное утро бухгалтера."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните, как устроен журнал событий Windows и как вы его читаете.",
+    "reference": "Windows пишет события в журналы: Security, System, PowerShell и Sysmon, если он стоит. У события есть номер, время в UTC, компьютер и поля. Номер одинаков на любом языке, поэтому ищу по нему: 4624 — удачный вход, 4625 — неудачный, 4688 — запуск программы. В SOC события приходят в SIEM в виде JSON. Я отбираю их через jq: select оставляет нужные, @tsv собирает таблицу. Время перед сравнением перевожу в один пояс.",
+    "checklist": [
+      "Журнал Security — входы и запуски",
+      "Event ID одинаков на любом языке",
+      "Время внутри события — UTC",
+      "jq и select для отбора"
+    ]
+  },
+  "vm": {
+    "system": "Windows, программа PowerShell",
+    "steps": [
+      {
+        "command": "Get-WinEvent -LogName System -MaxEvents 5",
+        "look": "Пять последних событий вашего Windows: время, номер (Id), текст. Нажмите Пуск и наберите PowerShell, чтобы открыть его."
+      },
+      {
+        "command": "Get-WinEvent -LogName System -MaxEvents 1 | ConvertTo-Json -Depth 2",
+        "look": "То же событие в виде JSON."
+      },
+      {
+        "command": "Get-Date -AsUTC",
+        "look": "Время UTC. В старом PowerShell 5 ключа -AsUTC нет: там наберите (Get-Date).ToUniversalTime()"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Microsoft: журнал событий",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging"
+    },
+    {
+      "title": "Microsoft: событие 4624",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+    },
+    {
+      "title": "Microsoft: Get-WinEvent",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent"
+    },
+    {
+      "title": "jq: руководство",
+      "url": "https://jqlang.org/manual/"
+    }
+  ],
+  "checked": "2026-12-25"
+}

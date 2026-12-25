@@ -53,7 +53,7 @@ export interface Result {
 }
 
 const BUILTIN = [
-  '[', 'awk', 'base64', 'bash', 'cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'diff', 'echo', 'find', 'git', 'grep', 'head', 'help', 'jq', 'kill', 'ls',
+  '[', 'awk', 'base64', 'bash', 'cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'diff', 'echo', 'find', 'git', 'grep', 'head', 'help', 'iconv', 'jq', 'kill', 'ls',
   'man', 'mkdir', 'mv', 'ps', 'pwd', 'rm', 'rmdir', 'sha256sum', 'sort', 'sudo', 'tail', 'touch', 'uniq', 'wc', 'whoami',
 ]
 
@@ -61,6 +61,7 @@ const HELP: Record<string, string> = {
   awk: "awk '{print $1, $3}' ФАЙЛ — столбцы 1 и 3; awk -F, '$3 > 100' ФАЙЛ — строки, где третий столбец больше 100, разделитель — запятая",
   bash: 'bash СКРИПТ [аргументы] — выполнить команды из файла по порядку',
   git: 'git init, add, commit -m, log --oneline, status, diff, push — история изменений папки',
+  iconv: 'iconv -f UTF-16LE -t UTF-8 — перевести текст из двухбайтной записи Windows в обычную',
   jq: "jq '.user' ФАЙЛ — поле из JSON; jq 'select(.id == 4625)' ФАЙЛ — отобрать; -r без кавычек, -c в одну строку",
   base64: 'base64 ФАЙЛ — записать содержимое буквами и цифрами; base64 -d ФАЙЛ — вернуть обратно',
   cat: 'cat ФАЙЛ — показать файл целиком',
@@ -949,6 +950,13 @@ const COMMANDS: Record<string, Command> = {
     } catch {
       throw new ShellError('base64: invalid input', 'Это не Base64: в нём бывают только буквы A–Z, a–z, цифры, + / и = в конце.')
     }
+  },
+  iconv: (ctx, args, stdin) => {
+    const { flags, values, rest } = parse(args, 'ft')
+    only('iconv', flags, '')
+    if (!/^utf-?16(le)?$/i.test(values.f ?? '')) throw new ShellError(`iconv: conversion from ${values.f ?? '?'} unsupported`, HELP.iconv)
+    // Латинская буква в UTF-16LE — это сама буква и нулевой байт после неё.
+    return { shell: ctx.shell, out: source(ctx, 'iconv', rest, stdin).replaceAll('\0', '') }
   },
   diff: (ctx, args) => {
     need('diff', args, 2, HELP.diff!)

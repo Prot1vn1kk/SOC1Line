@@ -389,11 +389,12 @@ select { width: 100%; min-height: 48px; padding: .55rem .75rem; background: var(
 .rows summary .what { flex-basis: 100%; font-family: var(--sans, inherit); color: var(--muted); }
 .rows details[open] summary { background: var(--panel-2); }
 .rows dl { margin: 0; padding: .4rem .8rem .8rem; background: var(--panel-2); font-size: .92rem; }
-.rows dl div { display: grid; grid-template-columns: minmax(6rem, 10rem) 1fr; gap: .6rem; padding: .2rem 0; }
+.rows dl div { padding: .25rem 0; }
 .rows dt { font-weight: 400; color: var(--muted); }
 .rows dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
 @media (min-width: 700px) {
   .filters { grid-template-columns: 1fr 9rem; }
   .rows summary { flex-wrap: nowrap; }
   .rows summary .what { flex-basis: auto; }
+  .rows dl div { display: grid; grid-template-columns: 10rem 1fr; gap: .6rem; }
 }

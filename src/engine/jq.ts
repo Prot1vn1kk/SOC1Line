@@ -33,15 +33,17 @@ function compile(program: string): Filter {
     while (tokens[i] === ',') (i++, list.push(or()))
     return (v) => list.flatMap((f) => f(v))
   }
+  /** Правая часть and и or не считается, если ответ уже ясен по левой: так же делает настоящий jq. */
+  const lazy = (a: Filter, b: Filter, stop: boolean): Filter => (v) => a(v).flatMap((x) => (yes(x) === stop ? [stop] : b(v).map(yes)))
   const each = (a: Filter, b: Filter, op: (x: Json, y: Json) => Json): Filter => (v) => a(v).flatMap((x) => b(v).map((y) => op(x, y)))
   const or = (): Filter => {
     let a = and()
-    while (tokens[i] === 'or') (i++, (a = each(a, and(), (x, y) => yes(x) || yes(y))))
+    while (tokens[i] === 'or') (i++, (a = lazy(a, and(), true)))
     return a
   }
   const and = (): Filter => {
     let a = compare()
-    while (tokens[i] === 'and') (i++, (a = each(a, compare(), (x, y) => yes(x) && yes(y))))
+    while (tokens[i] === 'and') (i++, (a = lazy(a, compare(), false)))
     return a
   }
   const compare = (): Filter => {

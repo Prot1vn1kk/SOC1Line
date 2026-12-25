@@ -76,6 +76,7 @@ describe('awk и jq', () => {
     expect(out(`jq -c 'select(.id == 4624 and .ip != null)' events.json`)).toBe('{"id":4624,"user":"lapina","ip":"203.0.113.9"}')
     expect(out(`jq -r 'select(.id == 4625) | [.user, .ip] | @tsv' events.json`)).toBe('lapina\t203.0.113.9')
     expect(out(`jq -c '{user, n: .id}' events.json | head -1`)).toBe('{"user":"lapina","n":4625}')
+    expect(out(`jq -r 'select(.ip != null and (.ip | contains("203"))) | .id' events.json`)).toBe('4625\n4624')
     expect(session('jq .user auth.log').hint).toContain('не JSON')
   })
 })
