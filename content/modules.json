@@ -1,0 +1,25 @@
+[
+  {
+    "id": "00-start",
+    "title": "Старт",
+    "about": "Компьютер, операционная система, файлы, процессы, пользователи и работа SOC",
+    "lessons": [
+      { "id": "01-computer", "title": "Из чего состоит компьютер", "skill": "Устройство компьютера", "minutes": 20 },
+      { "id": "02-os", "title": "Операционная система и программы", "skill": "Операционная система", "minutes": 20 },
+      { "id": "03-files", "title": "Файлы, папки и пути", "skill": "Файлы и пути", "minutes": 25 },
+      { "id": "04-processes", "title": "Процессы и службы", "skill": "Процессы и службы", "minutes": 25 },
+      { "id": "05-users", "title": "Пользователи и права", "skill": "Пользователи и права", "minutes": 25 },
+      { "id": "06-soc", "title": "Что такое SOC и чем занят L1", "skill": "Работа SOC", "minutes": 30 }
+    ]
+  },
+  { "id": "01-net", "title": "Сети", "about": "IP, маска, MAC, ARP, OSI, TCP и UDP, порты, DNS, DHCP, HTTP, NAT, фаервол", "lessons": [] },
+  { "id": "02-theory", "title": "Теория ИБ", "about": "Конфиденциальность, целостность, доступность, риск, аутентификация и авторизация, хеш и шифрование", "lessons": [] },
+  { "id": "03-attacks", "title": "Атаки", "about": "Фишинг, перебор паролей, DDoS, MITM, SQL-инъекция, XSS, вредоносы, MITRE ATT&CK, Kill Chain", "lessons": [] },
+  { "id": "04-soc", "title": "Работа SOC", "about": "Событие, алерт, инцидент, SIEM, IRP, плейбук, эскалация, agent harness, prompt injection", "lessons": [] },
+  { "id": "05-linux", "title": "Linux", "about": "Командная строка, права, процессы, сеть, логи в /var/log", "lessons": [] },
+  { "id": "06-windows", "title": "Windows", "about": "События 4624, 4625, 4688, 4720, 4740, Sysmon, Active Directory", "lessons": [] },
+  { "id": "07-investigations", "title": "Расследования", "about": "Связка логов, Wireshark, отчёт об инциденте", "lessons": [] },
+  { "id": "08-git", "title": "Git и портфолио", "about": "clone, commit, push, оформление разборов", "lessons": [] },
+  { "id": "09-interview", "title": "Собеседование", "about": "Вопросы по всем модулям, рассказ о себе", "lessons": [] },
+  { "id": "10-next", "title": "Дальше", "about": "Python, CTF", "lessons": [] }
+]

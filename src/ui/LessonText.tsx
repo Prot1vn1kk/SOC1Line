@@ -1,0 +1,54 @@
+import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+
+/** Схема из блока ```flow: одна строка — один шаг, «Название | пояснение». */
+function Flow({ source }: { source: string }) {
+  return (
+    <ol className="flow">
+      {source
+        .trim()
+        .split('\n')
+        .map((line, i) => {
+          const [name, ...rest] = line.split('|')
+          return (
+            <li key={i}>
+              <b>{name?.trim()}</b>
+              {rest.length > 0 && <span>{rest.join('|').trim()}</span>}
+            </li>
+          )
+        })}
+    </ol>
+  )
+}
+
+export function LessonText({ children }: { children: string }) {
+  return (
+    <div className="prose">
+      <Markdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          pre: ({ node, children }) => {
+            const code = node?.children[0]
+            if (code?.type === 'element' && String(code.properties.className).includes('language-flow')) {
+              const text = code.children[0]
+              return <Flow source={text?.type === 'text' ? text.value : ''} />
+            }
+            return <pre tabIndex={0}>{children}</pre>
+          },
+          a: ({ href, children }) => (
+            <a href={href} target="_blank" rel="noreferrer">
+              {children}
+            </a>
+          ),
+          table: ({ children }) => (
+            <div className="scroll" tabIndex={0}>
+              <table>{children}</table>
+            </div>
+          ),
+        }}
+      >
+        {children}
+      </Markdown>
+    </div>
+  )
+}
