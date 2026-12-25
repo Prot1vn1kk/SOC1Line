@@ -1,4 +1,8 @@
+import { awk } from './awk'
+import { git, type Repo } from './git'
+import { jq } from './jq'
 import { sha256 } from './sha256'
+import { ShellError } from './shellError'
 
 /**
  * Имитация терминала Linux для уроков. Ничего не запускает: файлы живут в памяти страницы,
@@ -15,6 +19,8 @@ export interface Scenario {
   processes?: { pid: number; ppid: number; user: string; command: string; cpu?: string }[]
   /** Готовый вывод команд. Значение «@другая команда» — тот же вывод. */
   commands?: Record<string, string>
+  /** Удалённые репозитории для git clone: адрес → файлы и первый коммит. */
+  remotes?: Record<string, { files: Record<string, string>; message: string; author: string }>
 }
 
 interface Node {
@@ -30,6 +36,10 @@ export interface Shell {
   cwd: string
   nodes: Record<string, Node>
   processes: NonNullable<Scenario['processes']>
+  /** Переменные bash. */
+  vars?: Record<string, string>
+  repos?: Record<string, Repo>
+  gitConfig?: Record<string, string>
 }
 
 export interface Result {
@@ -42,21 +52,16 @@ export interface Result {
   clear?: boolean
 }
 
-class ShellError extends Error {
-  constructor(
-    message: string,
-    readonly hint = '',
-  ) {
-    super(message)
-  }
-}
-
 const BUILTIN = [
-  'base64', 'cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'diff', 'echo', 'find', 'grep', 'head', 'help', 'kill', 'ls',
+  '[', 'awk', 'base64', 'bash', 'cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'diff', 'echo', 'find', 'git', 'grep', 'head', 'help', 'jq', 'kill', 'ls',
   'man', 'mkdir', 'mv', 'ps', 'pwd', 'rm', 'rmdir', 'sha256sum', 'sort', 'sudo', 'tail', 'touch', 'uniq', 'wc', 'whoami',
 ]
 
 const HELP: Record<string, string> = {
+  awk: "awk '{print $1, $3}' ФАЙЛ — столбцы 1 и 3; awk -F, '$3 > 100' ФАЙЛ — строки, где третий столбец больше 100, разделитель — запятая",
+  bash: 'bash СКРИПТ [аргументы] — выполнить команды из файла по порядку',
+  git: 'git init, add, commit -m, log --oneline, status, diff, push — история изменений папки',
+  jq: "jq '.user' ФАЙЛ — поле из JSON; jq 'select(.id == 4625)' ФАЙЛ — отобрать; -r без кавычек, -c в одну строку",
   base64: 'base64 ФАЙЛ — записать содержимое буквами и цифрами; base64 -d ФАЙЛ — вернуть обратно',
   cat: 'cat ФАЙЛ — показать файл целиком',
   cd: 'cd ПАПКА — перейти в папку; cd .. — на уровень выше; cd — в личную папку',
@@ -66,7 +71,7 @@ const HELP: Record<string, string> = {
   diff: 'diff СТАРЫЙ НОВЫЙ — показать разные строки: < есть только в первом файле, > только во втором',
   echo: 'echo ТЕКСТ — напечатать текст; echo ТЕКСТ > ФАЙЛ — записать в файл',
   find: "find ПАПКА -name '*.log' — найти файлы по имени; -type f — только файлы; -perm 777 — по правам; -user ИМЯ — по владельцу",
-  grep: 'grep ТЕКСТ ФАЙЛ — строки, где есть этот текст; -i без учёта регистра, -c посчитать, -v строки без него, -n с номерами, -o только совпавшая часть, -E сложный шаблон, -f СПИСОК искать всё из файла',
+  grep: 'grep ТЕКСТ ФАЙЛ — строки, где есть этот текст; -i без учёта регистра, -c посчитать, -v строки без него, -n с номерами, -o только совпавшая часть, -E сложный шаблон, -f СПИСОК искать всё из файла, -A 2 и ещё 2 строки после, -B 2 — до, -q ничего не печатать, только проверить',
   head: 'head -n 5 ФАЙЛ — первые 5 строк',
   kill: 'kill PID — попросить процесс завершиться',
   ls: 'ls ПАПКА — список файлов; -l подробно, -a вместе со скрытыми',
@@ -142,31 +147,108 @@ export function prompt(shell: Shell): string {
 export const cleanInput = (line: string) =>
   line.replace(/[“”«»„]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '--').replace(/–/g, '-').replace(/\u00a0/g, ' ').trim()
 
-type Token = { text: string; quoted: boolean } | { op: '|' | '>' | '>>' | '&&' | ';' }
+type Token = { text: string; quoted: boolean } | { op: '|' | '>' | '>>' }
 
-function tokenize(line: string): Token[] {
+/** Конец куска, который начинается в i с кавычки или $( */
+function skip(line: string, i: number): number {
+  const c = line[i]!
+  if (c === "'") return closing(line.indexOf("'", i + 1))
+  if (c === '"') {
+    for (let j = i + 1; j < line.length; j++) {
+      if (line[j] === '\\') j++
+      else if (line.startsWith('$(', j)) j = skip(line, j)
+      else if (line[j] === '"') return j
+    }
+    return closing(-1)
+  }
+  for (let j = i + 2; j < line.length; j++) {
+    if (line[j] === ')') return j
+    if (line[j] === "'" || line[j] === '"' || line.startsWith('$(', j)) j = skip(line, j)
+  }
+  throw new ShellError('unexpected EOF while looking for matching `)\'', 'Скобка $( открыта, но не закрыта.')
+}
+function closing(at: number) {
+  if (at === -1) throw new ShellError('unexpected EOF while looking for matching quote', 'Кавычка открыта, но не закрыта.')
+  return at
+}
+
+/** Делит текст по разделителям, не заглядывая в кавычки и $( ). */
+function split(text: string, separators: string[]): { text: string; after: string }[] {
+  const parts: { text: string; after: string }[] = []
+  let from = 0
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "'" || text[i] === '"' || text.startsWith('$(', i)) i = skip(text, i)
+    else {
+      const sep = separators.find((x) => text.startsWith(x, i))
+      if (sep === undefined) continue
+      parts.push({ text: text.slice(from, i), after: sep })
+      from = i + sep.length
+      i = from - 1
+    }
+  }
+  return [...parts, { text: text.slice(from), after: '' }]
+}
+
+/** Подставляет $имя, ${имя} и $(команда). Возвращает значение и место, где запись кончилась. */
+function variable(line: string, i: number, ctx: Context): { value: string; end: number } | null {
+  if (line.startsWith('$(', i)) {
+    const end = skip(line, i)
+    const inner: Run = { shell: ctx.shell, root: ctx.root, depth: ctx.depth + 1, out: [], ok: true }
+    runText(inner, line.slice(i + 2, end))
+    return { value: inner.out.join('\n').trimEnd(), end: end + 1 }
+  }
+  const m = /^\$(?:(\w+)|\{(\w+)\}|([#@?]))/.exec(line.slice(i))
+  if (!m) return null
+  const name = (m[1] && /^\d/.test(m[1]) ? m[1][0] : m[1]) ?? m[2] ?? m[3]!
+  const { shell } = ctx
+  const value = name === 'HOME' ? home(shell.scenario) : name === 'USER' ? shell.scenario.user : (shell.vars?.[name] ?? '')
+  return { value, end: i + (m[1] ? name.length + 1 : m[0].length) }
+}
+
+function tokenize(raw: string, ctx: Context): Token[] {
+  // Ошибки имитация показывает отдельно, поэтому перенаправлять их некуда.
+  const line = raw.replace(/\s2>\s*(\/dev\/null|&1)/g, '')
   const tokens: Token[] = []
   let i = 0
   while (i < line.length) {
     const c = line[i]!
     if (/\s/.test(c)) i++
-    else if (line.startsWith('&&', i)) (tokens.push({ op: '&&' }), (i += 2))
     else if (line.startsWith('>>', i)) (tokens.push({ op: '>>' }), (i += 2))
-    else if (c === '|' || c === '>' || c === ';') (tokens.push({ op: c }), i++)
+    else if (c === '|' || c === '>') (tokens.push({ op: c }), i++)
     else {
       let text = ''
       let quoted = false
-      while (i < line.length && !/[\s|>;]/.test(line[i]!) && !line.startsWith('&&', i)) {
+      const extra: string[] = []
+      while (i < line.length && !/[\s|>]/.test(line[i]!)) {
         const q = line[i]!
-        if (q === '"' || q === "'") {
-          const end = line.indexOf(q, i + 1)
-          if (end === -1) throw new ShellError('unexpected EOF while looking for matching quote', 'Кавычка открыта, но не закрыта.')
+        if (q === "'") {
+          const end = skip(line, i)
           text += line.slice(i + 1, end)
           quoted = true
           i = end + 1
-        } else (text += q), i++
+        } else if (q === '"') {
+          const end = skip(line, i)
+          quoted = true
+          for (i++; i < end; ) {
+            const v = line[i] === '$' ? variable(line, i, ctx) : null
+            if (v) (text += v.value), (i = v.end)
+            else if (line[i] === '\\' && /["$\\`]/.test(line[i + 1]!)) (text += line[i + 1]), (i += 2)
+            else text += line[i++]
+          }
+          i = end + 1
+        } else {
+          const v = q === '$' ? variable(line, i, ctx) : null
+          if (v) {
+            i = v.end
+            // Без кавычек значение делится на слова, но не при присваивании.
+            const words = /^[A-Za-z_]\w*=/.test(text) ? [v.value] : v.value.split(/\s+/)
+            text += words[0] ?? ''
+            for (const w of words.slice(1)) (extra.push(text), (text = w))
+          } else (text += q), i++
+        }
       }
-      tokens.push({ text, quoted })
+      for (const w of extra) if (w) tokens.push({ text: w, quoted: false })
+      if (text || quoted) tokens.push({ text, quoted })
     }
   }
   return tokens
@@ -183,37 +265,121 @@ const LAYOUT = Object.fromEntries(
 interface Context {
   shell: Shell
   root: boolean
+  /** Вложенность скриптов и $( ): защита от скрипта, который вызывает сам себя. */
+  depth: number
+}
+interface Run extends Context {
+  out: string[]
+  /** Успешно ли закончилась последняя команда: от этого зависят if, && и ||. */
+  ok: boolean
 }
 
+class Clear extends Error {}
+
 export function run(shell: Shell, input: string): Result {
-  const line = cleanInput(input)
-  let current = shell
-  const out: string[] = []
+  const state: Run = { shell, root: false, depth: 0, out: [], ok: true }
   try {
-    const tokens = tokenize(line)
-    if (!tokens.length) return { shell, out: '', err: '', hint: '' }
-    // Цепочка разделена на части знаками && и ;
-    let part: Token[] = []
-    const parts: Token[][] = []
-    for (const t of tokens) {
-      if ('op' in t && (t.op === '&&' || t.op === ';')) (parts.push(part), (part = []))
-      else part.push(t)
-    }
-    parts.push(part)
-    for (const p of parts.filter((x) => x.length)) {
-      if (p.length === 1 && 'text' in p[0]! && p[0].text === 'clear') return { shell: current, out: '', err: '', hint: '', clear: true }
-      const r = runPipe(current, p)
-      current = r.shell
-      if (r.out) out.push(r.out)
-    }
-    return { shell: current, out: out.join('\n'), err: '', hint: '' }
+    runText(state, cleanInput(input))
+    return { shell: state.shell, out: state.out.join('\n'), err: '', hint: '' }
   } catch (e) {
+    if (e instanceof Clear) return { shell: state.shell, out: '', err: '', hint: '', clear: true }
     if (!(e instanceof ShellError)) throw e
-    return { shell: current, out: out.join('\n'), err: e.message, hint: e.hint }
+    return { shell: state.shell, out: state.out.join('\n'), err: e.message, hint: e.hint }
   }
 }
 
-function runPipe(shell: Shell, tokens: Token[]): { shell: Shell; out: string } {
+/** Строки скрипта без комментариев, служебные слова — отдельно от команд. */
+const statements = (text: string): string[] =>
+  split(text.split('\n').map((l) => l.replace(/^\s*#.*$/, '').replace(/\s#\s.*$/, (c) => (/['"]/.test(c) ? c : ''))).join('\n'), [';', '\n'])
+    .map((p) => p.text.trim())
+    .flatMap((p) => {
+      const m = /^(do|then|else)\s+(.+)$/s.exec(p)
+      return m ? [m[1]!, m[2]!] : [p]
+    })
+    .filter(Boolean)
+
+function runText(state: Run, text: string) {
+  if (state.depth > 8) throw new ShellError('maximum recursion depth reached', 'Скрипт вызывает сам себя.')
+  const list = statements(text)
+  let i = 0
+  const incomplete = () => new ShellError('syntax error: unexpected end of file', 'Конструкция не закончена. Цикл пишут так: for x in a b; do echo $x; done')
+  /** Собирает команды до одного из слов-ограничителей с учётом вложенных for и if. */
+  const until = (...ends: string[]): string[] => {
+    const body: string[] = []
+    for (let deep = 0; ; i++) {
+      const s = list[i]
+      if (s === undefined) throw incomplete()
+      if (!deep && ends.includes(s)) return body
+      if (/^(for|if)\s/.test(s)) deep++
+      if (s === 'done' || s === 'fi') deep--
+      body.push(s)
+    }
+  }
+  const nested = (body: string[]) => runText(state, body.join('\n'))
+  for (; i < list.length; i++) {
+    const s = list[i]!
+    const loop = /^for\s+([A-Za-z_]\w*)\s+in\s+(.+)$/s.exec(s)
+    if (loop) {
+      if (list[++i] !== 'do') throw new ShellError('syntax error near unexpected token', 'После списка нужно слово do: for x in a b; do echo $x; done')
+      i++
+      const body = until('done')
+      const words = expand(state.shell, tokenize(loop[2]!, state).filter((t) => 'text' in t))
+      for (const w of words) {
+        state.shell = { ...state.shell, vars: { ...state.shell.vars, [loop[1]!]: w } }
+        nested(body)
+      }
+    } else if (/^if\s/.test(s)) {
+      if (list[++i] !== 'then') throw new ShellError('syntax error near unexpected token', 'После условия нужно слово then: if grep -q текст файл; then echo есть; fi')
+      i++
+      const yes = until('else', 'fi')
+      const no = list[i] === 'else' ? (i++, until('fi')) : []
+      chain(state, s.slice(2).trim())
+      nested(state.ok ? yes : no)
+    } else if (/^(do|done|then|else|fi)$/.test(s)) throw new ShellError(`syntax error near unexpected token \`${s}'`, 'Это слово работает только внутри for или if.')
+    else chain(state, s)
+  }
+}
+
+function chain(state: Run, text: string) {
+  let link = ''
+  for (const part of split(text, ['&&', '||'])) {
+    const go = link === '' || (link === '&&') === state.ok
+    link = part.after || link
+    if (!go || !part.text.trim()) continue
+    const tokens = tokenize(part.text, state)
+    const [first] = tokens
+    if (!first) continue
+    if (tokens.length === 1 && 'text' in first && first.text === 'clear') throw new Clear()
+    const set = tokens.length === 1 && 'text' in first && /^([A-Za-z_]\w*)=(.*)$/s.exec(first.text)
+    if (set) {
+      state.shell = { ...state.shell, vars: { ...state.shell.vars, [set[1]!]: set[2]! } }
+      state.ok = true
+      continue
+    }
+    const r = runPipe(state, tokens)
+    state.shell = r.shell
+    state.ok = r.ok ?? true
+    if (r.out) state.out.push(r.out)
+  }
+}
+
+/** Запускает файл как скрипт bash. Папка и переменные скрипта наружу не выходят. */
+function script(ctx: Context, raw: string, args: string[]): Output {
+  const text = readFile(ctx, 'bash', raw)
+  if (/^#!.*python/.test(text)) throw new ShellError(`${raw}: python is not available`, 'Имитация не выполняет Python. Запустите этот файл в настоящей Kali.')
+  const vars = Object.fromEntries([...args.map((a, i) => [String(i + 1), a]), ['#', String(args.length)], ['@', args.join(' ')], ['0', raw]])
+  const inner: Run = { shell: { ...ctx.shell, vars }, root: ctx.root, depth: ctx.depth + 1, out: [], ok: true }
+  runText(inner, text)
+  return { shell: { ...inner.shell, cwd: ctx.shell.cwd, vars: ctx.shell.vars }, out: inner.out.join('\n'), ok: inner.ok }
+}
+
+interface Output {
+  shell: Shell
+  out: string
+  ok?: boolean
+}
+
+function runPipe(state: Context, tokens: Token[]): Output {
   let target: { path: string; append: boolean } | null = null
   const commands: { text: string; quoted: boolean }[][] = [[]]
   for (let i = 0; i < tokens.length; i++) {
@@ -227,23 +393,26 @@ function runPipe(shell: Shell, tokens: Token[]): { shell: Shell; out: string } {
     }
   }
   if (commands.some((c) => !c.length)) throw new ShellError("syntax error near unexpected token `|'", 'С обеих сторон от | должна стоять команда.')
-  let current = shell
+  let current = state.shell
   let data: string | null = null
+  let ok: boolean | undefined
   for (const words of commands) {
-    const r = execute(current, words, data)
+    const r = execute({ ...state, shell: current }, words, data)
     current = r.shell
     data = r.out
+    ok = r.ok
   }
+  if (target?.path === '/dev/null') return { shell: current, out: '', ok }
   if (target) {
     const path = resolvePath(current, target.path)
-    const ctx = { shell: current, root: false }
+    const ctx = { ...state, shell: current }
     const old = current.nodes[path]
     if (old?.dir) throw new ShellError(`${target.path}: Is a directory`, 'Это папка, записать текст в неё нельзя.')
     checkWrite(ctx, old ? path : parent(path), target.path)
     const text = target.append && old?.text ? `${old.text}\n${data ?? ''}` : (data ?? '')
     return { shell: put(current, path, { text }), out: '' }
   }
-  return { shell: current, out: data ?? '' }
+  return { shell: current, out: data ?? '', ok }
 }
 
 const put = (shell: Shell, path: string, change: Partial<Node>): Shell => ({
@@ -257,7 +426,7 @@ const put = (shell: Shell, path: string, change: Partial<Node>): Shell => ({
   },
 })
 
-function allowed({ shell, root }: Context, path: string, bit: 4 | 2): boolean {
+function allowed({ shell, root }: Pick<Context, 'shell' | 'root'>, path: string, bit: 4 | 2): boolean {
   if (root || shell.scenario.user === 'root') return true
   const n = shell.nodes[path]
   if (!n) return true
@@ -279,7 +448,7 @@ export const modeLetters = (mode: string) =>
 function expand(shell: Shell, words: { text: string; quoted: boolean }[]): string[] {
   return words.flatMap(({ text, quoted }) => {
     if (quoted) return [text]
-    const plain = text.replace(/\$HOME\b/g, home(shell.scenario)).replace(/\$USER\b/g, shell.scenario.user)
+    const plain = text
     if (!plain.includes('*')) return [plain]
     const slash = plain.lastIndexOf('/')
     const dir = resolvePath(shell, slash === -1 ? '.' : plain.slice(0, slash) || '/')
@@ -304,9 +473,10 @@ function canned(shell: Shell, words: string[]): string | undefined {
   return value.startsWith('@') ? canned(shell, value.slice(1).split(' ')) : value
 }
 
-function execute(shell: Shell, tokens: { text: string; quoted: boolean }[], stdin: string | null): { shell: Shell; out: string } {
+function execute(ctx: Context, tokens: { text: string; quoted: boolean }[], stdin: string | null): Output {
+  const { shell } = ctx
   const words = expand(shell, tokens)
-  let root = false
+  let { root } = ctx
   if (words[0] === 'sudo') {
     const ready = canned(shell, words)
     if (ready !== undefined) return { shell, out: ready }
@@ -317,9 +487,16 @@ function execute(shell: Shell, tokens: { text: string; quoted: boolean }[], stdi
   const ready = canned(shell, words)
   if (ready !== undefined) return { shell, out: ready }
   const [name = '', ...args] = words
+  if (name.includes('/')) {
+    const node = shell.nodes[resolvePath(shell, name)]
+    if (!node) throw new ShellError(`${name}: No such file or directory`, 'Такого файла нет. Проверьте имя через ls.')
+    if (node.dir) throw new ShellError(`${name}: Is a directory`, 'Это папка. Перейти в неё: cd.')
+    if (![...node.mode].some((d) => Number(d) & 1)) throw new ShellError(`${name}: Permission denied`, `У файла нет права на запуск. Добавьте его: chmod +x ${name.replace(/^\.\//, '')}`)
+    return script({ ...ctx, root }, name, args)
+  }
   const command = COMMANDS[name]
   if (!command) throw unknown(shell, name)
-  return command({ shell, root }, args, stdin)
+  return command({ ...ctx, root }, args, stdin)
 }
 
 export function available(shell: Shell): string[] {
@@ -391,7 +568,7 @@ function need(name: string, args: string[], n: number, hint: string) {
   if (args.length < n) throw new ShellError(`${name}: missing operand`, hint)
 }
 
-type Command = (ctx: Context, args: string[], stdin: string | null) => { shell: Shell; out: string }
+type Command = (ctx: Context, args: string[], stdin: string | null) => Output
 
 function transfer(name: 'cp' | 'mv'): Command {
   return (ctx, args) => {
@@ -463,6 +640,49 @@ function diffLines(a: string[], b: string[]): string {
 }
 
 const COMMANDS: Record<string, Command> = {
+  '[': ({ shell }, args) => {
+    if (args.at(-1) !== ']') throw new ShellError('[: missing `]\'', 'Условие закрывают скобкой через пробел: [ "$n" -gt 5 ]')
+    const not = args[0] === '!'
+    const [a = '', op = '', b = ''] = args.slice(not ? 1 : 0, -1)
+    const file = (p: string) => shell.nodes[resolvePath(shell, p)]
+    const numbers: Record<string, (x: number, y: number) => boolean> = {
+      '-gt': (x, y) => x > y, '-ge': (x, y) => x >= y, '-lt': (x, y) => x < y, '-le': (x, y) => x <= y, '-eq': (x, y) => x === y, '-ne': (x, y) => x !== y,
+    }
+    let ok: boolean
+    if (a === '-f') ok = Boolean(file(op) && !file(op)!.dir)
+    else if (a === '-d') ok = Boolean(file(op)?.dir)
+    else if (a === '-z') ok = op === ''
+    else if (a === '-n') ok = op !== ''
+    else if (op === '=' || op === '!=') ok = (a === b) === (op === '=')
+    else if (numbers[op]) {
+      if (![a, b].every((x) => /^\s*-?\d+\s*$/.test(x))) throw new ShellError(`[: ${a}: integer expression expected`, 'Сравнивать -gt можно только числа. Проверьте, что лежит в переменной.')
+      ok = numbers[op](Number(a), Number(b))
+    } else if (!op) ok = a !== ''
+    else throw new ShellError(`[: ${op}: unknown operator`, 'Есть -gt, -ge, -lt, -le, -eq, -ne, =, !=, -f, -d, -z и -n.')
+    return { shell, out: '', ok: ok !== not }
+  },
+  awk: (ctx, args, stdin) => {
+    const { flags, values, rest } = parse(args, 'F')
+    only('awk', flags, '')
+    const program = rest.shift()
+    if (program === undefined) throw new ShellError('usage: awk [-F fs] program [file ...]', HELP.awk)
+    return { shell: ctx.shell, out: awk(program, lines(source(ctx, 'awk', rest, stdin)), values.F).join('\n') }
+  },
+  bash: (ctx, args) => {
+    need('bash', args, 1, HELP.bash!)
+    return script(ctx, args[0]!, args.slice(1))
+  },
+  git: ({ shell }, args) => {
+    need('git', args, 1, HELP.git!)
+    return git(shell, args, (raw) => resolvePath(shell, raw))
+  },
+  jq: (ctx, args, stdin) => {
+    const { flags, rest } = parse(args)
+    only('jq', flags, 'rc')
+    const program = rest.shift()
+    if (program === undefined) throw new ShellError('Usage: jq [OPTIONS] FILTER [FILES...]', HELP.jq)
+    return { shell: ctx.shell, out: jq(program, source(ctx, 'jq', rest, stdin), flags.has('r'), flags.has('c')).join('\n') }
+  },
   pwd: ({ shell }) => ({ shell, out: shell.cwd }),
   whoami: ({ shell, root }) => ({ shell, out: root ? 'root' : shell.scenario.user }),
   echo: ({ shell }, args) => ({ shell, out: args.join(' ') }),
@@ -603,8 +823,8 @@ const COMMANDS: Record<string, Command> = {
     return { shell, out: '' }
   },
   grep: (ctx, args, stdin) => {
-    const { flags, values, rest } = parse(args, 'ef')
-    only('grep', flags, 'ivcnEwoh')
+    const { flags, values, rest } = parse(args, 'efABC')
+    only('grep', flags, 'ivcnEwohq')
     // -f: каждая строка файла — отдельный шаблон.
     const list = values.f === undefined ? undefined : lines(readFile(ctx, 'grep', values.f)).join('\n')
     const pattern = list ?? values.e ?? rest.shift()
@@ -618,16 +838,30 @@ const COMMANDS: Record<string, Command> = {
     }
     if (!rest.length && stdin === null) throw new ShellError('grep: missing file operand', `Укажите, где искать, например: grep ${pattern} файл`)
     const texts = rest.length ? rest.map((f) => [f, readFile(ctx, 'grep', f)] as const) : [['', stdin!] as const]
+    let hits = 0
     const out = texts.flatMap(([file, text]) => {
       const found = lines(text)
         .map((l, i) => [l, i + 1] as const)
         .filter(([l]) => l.search(re) !== -1 !== flags.has('v'))
+      hits += found.length
       const prefix = texts.length > 1 && !flags.has('h') ? `${file}:` : ''
       if (flags.has('c')) return [prefix + found.length]
       if (flags.has('o')) return found.flatMap(([l, n]) => (l.match(re) ?? []).filter(Boolean).map((x) => prefix + (flags.has('n') ? `${n}:` : '') + x))
-      return found.map(([l, n]) => prefix + (flags.has('n') ? `${n}:` : '') + l)
+      const [before, later] = [Number(values.B ?? values.C ?? 0), Number(values.A ?? values.C ?? 0)]
+      if (!before && !later) return found.map(([l, n]) => prefix + (flags.has('n') ? `${n}:` : '') + l)
+      // Соседние строки; между далёкими кусками настоящий grep ставит «--».
+      const hit = new Set(found.map(([, n]) => n))
+      let last = 0
+      return lines(text).flatMap((l, i) => {
+        const n = i + 1
+        if (![...hit].some((h) => n >= h - before && n <= h + later)) return []
+        const gap = last && n > last + 1 ? ['--'] : []
+        last = n
+        const mark = hit.has(n) ? ':' : '-'
+        return [...gap, (prefix ? file + mark : '') + (flags.has('n') ? `${n}${mark}` : '') + l]
+      })
     })
-    return { shell: ctx.shell, out: out.join('\n') }
+    return { shell: ctx.shell, out: flags.has('q') ? '' : out.join('\n'), ok: hits > 0 }
   },
   wc: (ctx, args, stdin) => {
     const { flags, rest } = parse(args)

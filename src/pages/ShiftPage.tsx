@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { modules, SHIFT_SKILL } from '../engine/content'
+import { readyIds, SHIFT_SKILL } from '../engine/content'
 import { addAttempts, moduleOpen, type Progress } from '../engine/progress'
 import { createShell, prompt, run, type Shell } from '../engine/shell'
 import { shuffled } from '../engine/shuffle'
@@ -23,7 +23,7 @@ const score = (n: number) => plural(n, 'очко', 'очка', 'очков')
 export function ShiftPage() {
   const { id } = useParams()
   const p = useProgress()
-  if (!moduleOpen(p, modules.map((m) => m.id), '04-soc')) {
+  if (!moduleOpen(p, readyIds, '04-soc')) {
     return (
       <>
         <h1>Смена пока закрыта</h1>

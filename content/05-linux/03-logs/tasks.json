@@ -1,0 +1,281 @@
+{
+  "quiz": [
+    {
+      "id": "lg-tz",
+      "question": "Фаервол пишет 00:01:44 в UTC, сервер — 03:01:44+03:00. Это одно событие?",
+      "options": [
+        {
+          "text": "Да, время совпадает",
+          "why": "Москва опережает UTC на три часа"
+        },
+        {
+          "text": "Нет, разница три часа",
+          "why": "Разница только в записи, момент один и тот же"
+        },
+        {
+          "text": "Нельзя сравнить без Kerberos",
+          "why": "Достаточно знать часовые пояса"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lg-level",
+      "question": "Почему нельзя искать взлом только по journalctl -p err?",
+      "options": [
+        {
+          "text": "Удачный вход чужого — это обычный info",
+          "why": "Уровень показывает поломки, а не атаки"
+        },
+        {
+          "text": "Ошибки хранятся в другом месте",
+          "why": "Они в том же журнале"
+        },
+        {
+          "text": "Ключ -p работает только у root",
+          "why": "Дело не в правах: нужной записи нет среди ошибок"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lg-rot",
+      "question": "В auth.log нет записей недельной давности. Где искать?",
+      "options": [
+        {
+          "text": "В auth.log.1 и сжатых копиях",
+          "why": "Журнал ротировали"
+        },
+        {
+          "text": "Нигде, раз их стёр злоумышленник",
+          "why": "Сначала проверяют обычную причину"
+        },
+        {
+          "text": "В /etc/auth.log",
+          "why": "В /etc лежат настройки"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lg-pid",
+      "question": "Как собрать все записи одного сеанса SSH?",
+      "options": [
+        {
+          "text": "По номеру процесса в скобках: sshd[3188]",
+          "why": "Он общий для входа, работы и выхода"
+        },
+        {
+          "text": "По слову Accepted",
+          "why": "Оно есть только в записи о входе"
+        },
+        {
+          "text": "По имени сервера",
+          "why": "Оно одинаково у всех записей этого журнала"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "lg-parts",
+      "title": "Части записи",
+      "intro": "Соедините кусок записи с тем, что он значит.",
+      "pairs": [
+        {
+          "left": "+03:00",
+          "right": "Сдвиг от всемирного времени",
+          "hint": "Это про часы.",
+          "why": "без него журналы не сопоставить"
+        },
+        {
+          "left": "sshd[3188]",
+          "right": "Программа и номер процесса",
+          "hint": "Скобки.",
+          "why": "по номеру собирают весь сеанс"
+        },
+        {
+          "left": "COMMAND=",
+          "right": "Что запустили через sudo",
+          "hint": "Строка от sudo.",
+          "why": "показывает точную команду"
+        },
+        {
+          "left": "new user",
+          "right": "Создана учётная запись",
+          "hint": "Пишет useradd.",
+          "why": "ночью на сервере это тревожно"
+        },
+        {
+          "left": "Accepted password",
+          "right": "Вход по паролю удался",
+          "hint": "Успех.",
+          "why": "важнее десятка неудач"
+        }
+      ]
+    },
+    {
+      "type": "order",
+      "id": "lg-order",
+      "title": "Восстановите ночь",
+      "intro": "Это записи из одного журнала, время убрано. Расставьте их по смыслу.",
+      "items": [
+        {
+          "text": "Шесть неудачных паролей lapina",
+          "why": "Подбор: сначала ошибки"
+        },
+        {
+          "text": "Accepted password for lapina",
+          "why": "Пароль подошёл"
+        },
+        {
+          "text": "sudo apt install -y ncat",
+          "why": "Без входа sudo не запустить"
+        },
+        {
+          "text": "Создан файл net-check.service",
+          "why": "Закрепление делают, когда инструмент уже есть"
+        },
+        {
+          "text": "new user: name=support",
+          "why": "Запасной вход на случай, если первый закроют"
+        },
+        {
+          "text": "session closed for user lapina",
+          "why": "Сеанс закончился"
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## awk за две минуты\n\nПрограмму пишут в **одинарных** кавычках: в фигурных скобках — что сделать, перед ними — условие.\n\n```flow\nawk '{print $1, $3}' | Столбцы 1 и 3 каждой строки\nawk '$5 > 1000' | Строки, где пятый столбец больше 1000\nawk -F, | Разделитель — запятая, а не пробелы\nEND {print s} | Выполнить один раз в самом конце\n```\n\n## Ситуация\n\nТа же ночь на `srv-web`. В папке два файла: `auth.log` (входы и sudo) и `traffic.csv` с фаервола: время, откуда, куда, порт, сколько байт. Узнайте, что делали под записью `lapina` и сколько данных ушло наружу.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/case",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/case/auth.log": "2026-12-20T01:12:03+03:00 srv-web CRON[2101]: pam_unix(cron:session): session opened for user root(uid=0)\n2026-12-20T02:58:10+03:00 srv-web sshd[3100]: Failed password for lapina from 203.0.113.50 port 50110 ssh2\n2026-12-20T02:58:17+03:00 srv-web sshd[3110]: Failed password for lapina from 203.0.113.50 port 51110 ssh2\n2026-12-20T02:58:24+03:00 srv-web sshd[3120]: Failed password for lapina from 203.0.113.50 port 52110 ssh2\n2026-12-20T02:58:31+03:00 srv-web sshd[3130]: Failed password for lapina from 203.0.113.50 port 53110 ssh2\n2026-12-20T02:58:38+03:00 srv-web sshd[3140]: Failed password for lapina from 203.0.113.50 port 54110 ssh2\n2026-12-20T02:58:45+03:00 srv-web sshd[3150]: Failed password for lapina from 203.0.113.50 port 55110 ssh2\n2026-12-20T03:01:44+03:00 srv-web sshd[3188]: Accepted password for lapina from 203.0.113.50 port 50440 ssh2\n2026-12-20T03:12:09+03:00 srv-web sudo:   lapina : TTY=pts/1 ; PWD=/home/lapina ; USER=root ; COMMAND=/usr/bin/apt install -y ncat\n2026-12-20T03:19:30+03:00 srv-web sudo:   lapina : TTY=pts/1 ; PWD=/home/lapina ; USER=root ; COMMAND=/usr/bin/tee /etc/systemd/system/net-check.service\n2026-12-20T03:26:02+03:00 srv-web useradd[3390]: new user: name=support, UID=1007, GID=1007, home=/home/support, shell=/bin/bash\n2026-12-20T03:31:55+03:00 srv-web sshd[3188]: pam_unix(sshd:session): session closed for user lapina\n2026-12-20T08:57:20+03:00 srv-web sshd[4410]: Accepted publickey for titov from 192.168.10.31 port 50110 ssh2",
+        "/home/kali/case/traffic.csv": "time,src,dst,port,bytes\n03:20:01,192.168.20.10,203.0.113.50,443,1200\n03:22:40,192.168.20.10,203.0.113.50,443,48200000\n03:25:11,192.168.20.10,203.0.113.50,443,51300000\n06:40:05,192.168.20.10,198.51.100.20,443,2400000\n09:01:12,192.168.10.31,192.168.20.10,22,18000"
+      },
+      "commands": {
+        "journalctl -u ssh --since \"03:00\" --until \"03:40\"": "2026-12-20T03:01:44+03:00 srv-web sshd[3188]: Accepted password for lapina from 203.0.113.50 port 50440 ssh2\n2026-12-20T03:31:55+03:00 srv-web sshd[3188]: pam_unix(sshd:session): session closed for user lapina"
+      }
+    },
+    "missions": [
+      {
+        "id": "k3-cols",
+        "task": "Покажите из auth.log только время и программу: столбцы 1 и 3.",
+        "hint": "awk, в кавычках '{print $1, $3}'.",
+        "solution": "awk '{print $1, $3}' auth.log",
+        "check": {
+          "match": "^2026-12-20T01:12:03\\+03:00 CRON\\[2101\\]:"
+        },
+        "why": "Осталась канва ночи: когда и кто писал. Так удобно окинуть журнал взглядом.",
+        "repeat": true
+      },
+      {
+        "id": "k3-sudo",
+        "task": "Какие команды lapina запускала через sudo?",
+        "hint": "grep по слову COMMAND.",
+        "solution": "grep COMMAND auth.log",
+        "check": {
+          "match": "^[^\\n]*ncat\\n[^\\n]*net-check\\.service$"
+        },
+        "why": "Поставила ncat и записала файл службы. Вот откуда взялся net-check из прошлого урока."
+      },
+      {
+        "id": "k3-sess",
+        "task": "Соберите весь сеанс sshd[3188].",
+        "hint": "Возьмите в кавычки и ищите 3188.",
+        "solution": "grep 3188 auth.log",
+        "check": {
+          "match": "^[^\\n]*Accepted[^\\n]*\\n[^\\n]*closed[^\\n]*$"
+        },
+        "why": "Вход в 03:01:44, выход в 03:31:55. Полчаса внутри."
+      },
+      {
+        "id": "k3-user",
+        "task": "Создавали ли новых пользователей?",
+        "hint": "grep по new user, текст с пробелом — в кавычках.",
+        "solution": "grep \"new user\" auth.log",
+        "check": {
+          "out": "name=support"
+        },
+        "why": "Появился support. Титов о нём не знает — запасной вход злоумышленника."
+      },
+      {
+        "id": "k3-out",
+        "task": "Теперь traffic.csv. Покажите строки, где больше 10 000 000 байт. Первую строку с названиями столбцов пропустите.",
+        "hint": "NR — номер строки. Условие: 'NR > 1 && $5 > 10000000'.",
+        "solution": "awk -F, 'NR > 1 && $5 > 10000000' traffic.csv",
+        "check": {
+          "match": "^03:22:40[^\\n]*\\n03:25:11[^\\n]*$"
+        },
+        "why": "Две большие передачи на 203.0.113.50 — тот же адрес, с которого вошли.",
+        "repeat": true
+      },
+      {
+        "id": "k3-sum",
+        "task": "Сколько всего байт ушло на 203.0.113.50?",
+        "hint": "Условие $3 == \"203.0.113.50\", действие {s += $5}, в конце END {print s}.",
+        "solution": "awk -F, '$3 == \"203.0.113.50\" {s += $5} END {print s}' traffic.csv",
+        "check": {
+          "match": "^99501200$"
+        },
+        "why": "99 501 200 байт, почти 100 МБ. Точное число нужно для отчёта: от него зависит серьёзность.",
+        "repeat": true
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Как по журналам восстановить, что делал чужой человек на сервере?",
+    "reference": "Привожу все журналы к одному часовому поясу. В auth.log нахожу удачный вход и номер процесса sshd — по нему собираю сеанс от входа до выхода. Строки с COMMAND показывают, что запускали через sudo, строки new user — новые записи. Потом сверяю с сетью: через awk считаю, сколько байт ушло на адрес злоумышленника. Уровень важности не помогает, потому что удачный вход записан как обычное info. Записи сразу копирую, пока ротация их не удалила.",
+    "checklist": [
+      "Один часовой пояс",
+      "PID собирает сеанс",
+      "COMMAND и new user",
+      "Скопировать до ротации"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "journalctl --since \"1 hour ago\" -o short-iso | tail -5",
+        "look": "Время с часовым поясом. Сравните с выводом без -o short-iso."
+      },
+      {
+        "command": "df -h | awk '{print $5, $6}'",
+        "look": "Занято и куда подключено. awk справляется с любым числом пробелов."
+      },
+      {
+        "command": "ls /var/log/*.gz | head",
+        "look": "Сжатые старые журналы. Читать их умеет zgrep."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Linux man: journalctl",
+      "url": "https://man7.org/linux/man-pages/man1/journalctl.1.html"
+    },
+    {
+      "title": "Linux man: gawk",
+      "url": "https://man7.org/linux/man-pages/man1/gawk.1.html"
+    },
+    {
+      "title": "RFC 3339: запись времени",
+      "url": "https://www.rfc-editor.org/rfc/rfc3339"
+    },
+    {
+      "title": "MITRE ATT&CK T1136.001: Local Account",
+      "url": "https://attack.mitre.org/techniques/T1136/001/"
+    }
+  ],
+  "checked": "2026-12-25"
+}

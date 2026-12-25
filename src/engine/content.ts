@@ -3,6 +3,9 @@ import type { LessonTasks, ModuleInfo, ModuleTest, Question } from './schema'
 
 export const modules = modulesJson as ModuleInfo[]
 
+/** Модули с уроками: только их тесты открывают следующий модуль. */
+export const readyIds = modules.filter((m) => m.lessons.length > 0).map((m) => m.id)
+
 const texts = import.meta.glob<string>('/content/*/*/lesson.md', { query: '?raw', import: 'default' })
 const tasks = import.meta.glob<LessonTasks>('/content/*/*/tasks.json', { import: 'default' })
 const tests = import.meta.glob<ModuleTest>('/content/*/test.json', { import: 'default' })

@@ -825,7 +825,158 @@
     "id": "05-linux",
     "title": "Linux: углубление",
     "about": "Службы, пакеты, журналы systemd, простые скрипты и разбор взломанного сервера",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "01-services",
+        "title": "Службы и автозапуск",
+        "skill": "Службы systemd",
+        "minutes": 45,
+        "linux": {
+          "skill": "systemctl и таймеры",
+          "commands": [
+            {
+              "name": "systemctl cat",
+              "what": "Файл настроек службы",
+              "example": "systemctl cat ssh"
+            },
+            {
+              "name": "systemctl list-timers",
+              "what": "Что запустится по расписанию",
+              "example": "systemctl list-timers"
+            },
+            {
+              "name": "systemctl is-enabled",
+              "what": "Включён ли автозапуск",
+              "example": "systemctl is-enabled ssh"
+            },
+            {
+              "name": "ls /etc/systemd/system",
+              "what": "Службы, добавленные вручную",
+              "example": "ls /etc/systemd/system"
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-packages",
+        "title": "Пакеты: откуда взялась программа",
+        "skill": "Пакеты и целостность",
+        "minutes": 40,
+        "linux": {
+          "skill": "dpkg и история apt",
+          "commands": [
+            {
+              "name": "dpkg -S",
+              "what": "Какому пакету принадлежит файл",
+              "example": "dpkg -S /usr/bin/ss"
+            },
+            {
+              "name": "dpkg -V",
+              "what": "Сверить файлы пакета с базой",
+              "example": "dpkg -V iproute2"
+            },
+            {
+              "name": "history.log",
+              "what": "Кто и что ставил через apt",
+              "example": "cat /var/log/apt/history.log"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-logs",
+        "title": "Журналы как у профессионала",
+        "skill": "Журналы Linux",
+        "minutes": 50,
+        "linux": {
+          "skill": "awk и journalctl",
+          "commands": [
+            {
+              "name": "awk '{print $1}'",
+              "what": "Напечатать нужные столбцы",
+              "example": "awk '{print $1, $3}' auth.log"
+            },
+            {
+              "name": "awk -F, '$5 > 1000'",
+              "what": "Отобрать по числу в столбце",
+              "example": "awk -F, '$5 > 1000' traffic.csv"
+            },
+            {
+              "name": "awk … END",
+              "what": "Посчитать сумму",
+              "example": "awk -F, '{s += $5} END {print s}' traffic.csv"
+            },
+            {
+              "name": "journalctl --since --until",
+              "what": "Записи за промежуток",
+              "example": "journalctl --since \"03:00\" --until \"03:40\""
+            }
+          ]
+        }
+      },
+      {
+        "id": "04-scripts",
+        "title": "Первые скрипты bash",
+        "skill": "Скрипты bash",
+        "minutes": 50,
+        "linux": {
+          "skill": "Переменные, for и if",
+          "commands": [
+            {
+              "name": "n=$(команда)",
+              "what": "Сохранить вывод в переменную",
+              "example": "n=$(grep -c Failed auth.log)"
+            },
+            {
+              "name": "for … do … done",
+              "what": "Повторить для каждого",
+              "example": "for ip in $(cat ips.txt); do grep -c $ip auth.log; done"
+            },
+            {
+              "name": "if … then … fi",
+              "what": "Сделать при условии",
+              "example": "if [ \"$n\" -gt 5 ]; then echo много; fi"
+            },
+            {
+              "name": "chmod +x",
+              "what": "Разрешить запуск файла",
+              "example": "chmod +x check.sh"
+            }
+          ]
+        }
+      },
+      {
+        "id": "05-hacked",
+        "title": "Разбор взломанного сервера",
+        "skill": "Разбор сервера",
+        "minutes": 60,
+        "linux": {
+          "skill": "Полный осмотр",
+          "commands": [
+            {
+              "name": "find -name '*.php'",
+              "what": "Программы там, где их быть не должно",
+              "example": "find /var/www/html/img -name '*.php'"
+            },
+            {
+              "name": "awk -F: '$3 == 0'",
+              "what": "Кто ещё с правами root",
+              "example": "awk -F: '$3 == 0' /etc/passwd"
+            },
+            {
+              "name": "authorized_keys",
+              "what": "Ключи для входа без пароля",
+              "example": "cat ~/.ssh/authorized_keys"
+            },
+            {
+              "name": "ss -tnp",
+              "what": "Кто и куда соединён",
+              "example": "ss -tnp"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "06-windows",

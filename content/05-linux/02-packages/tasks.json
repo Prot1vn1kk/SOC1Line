@@ -1,0 +1,307 @@
+{
+  "quiz": [
+    {
+      "id": "pk-s",
+      "question": "dpkg -S /usr/local/bin/helper ответил no path found. Что это значит?",
+      "options": [
+        {
+          "text": "Файл положили мимо пакетов",
+          "why": "Кто и зачем, предстоит узнать"
+        },
+        {
+          "text": "Файл точно вредоносный",
+          "why": "Администраторы тоже копируют программы вручную"
+        },
+        {
+          "text": "Файла нет на диске",
+          "why": "dpkg ищет в своей базе, а не на диске"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "pk-v",
+      "question": "dpkg -V openssh-server ничего не напечатал. Какой вывод честный?",
+      "options": [
+        {
+          "text": "Отличий от локальной базы не найдено",
+          "why": "Но базу мог поправить тот, у кого root"
+        },
+        {
+          "text": "Сервер проверен и безопасен",
+          "why": "Документация dpkg прямо предупреждает: это не проверка безопасности"
+        },
+        {
+          "text": "Пакет не установлен",
+          "why": "Тогда была бы ошибка, а не тишина"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "pk-c",
+      "question": "Какая строка dpkg -V тревожнее?",
+      "options": [
+        {
+          "text": "??5?????? /usr/sbin/sshd",
+          "why": "Изменена сама программа"
+        },
+        {
+          "text": "??5?????? c /etc/ssh/sshd_config",
+          "why": "Буква c: это файл настроек, их меняют законно"
+        },
+        {
+          "text": "Обе одинаково",
+          "why": "Настройки меняют постоянно, программы — нет"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "pk-sign",
+      "question": "Зачем apt проверяет подпись репозитория?",
+      "options": [
+        {
+          "text": "Чтобы пакет не подменили по дороге",
+          "why": "Подделать подпись без ключа нельзя"
+        },
+        {
+          "text": "Чтобы пакеты скачивались быстрее",
+          "why": "На скорость подпись не влияет"
+        },
+        {
+          "text": "Чтобы узнать, кто ставит пакет",
+          "why": "Это записывает журнал apt"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "pk-tools",
+      "title": "Какой командой ответить",
+      "intro": "Соедините вопрос и команду.",
+      "pairs": [
+        {
+          "left": "dpkg -S",
+          "right": "Чей это файл?",
+          "hint": "S — search, искать.",
+          "why": "называет пакет или говорит no path found"
+        },
+        {
+          "left": "dpkg -V",
+          "right": "Изменились ли файлы пакета?",
+          "hint": "V — verify, сверить.",
+          "why": "молчит, если отличий нет"
+        },
+        {
+          "left": "history.log",
+          "right": "Кто поставил пакет и когда?",
+          "hint": "Это журнал.",
+          "why": "в нём есть строка Requested-By"
+        },
+        {
+          "left": "sha256sum",
+          "right": "Совпадает ли файл с эталоном?",
+          "hint": "Хеш из урока 2.4.",
+          "why": "эталон берут с другой, доверенной машины"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "pk-cases",
+      "title": "Откуда программа",
+      "intro": "Выберите верный вывод.",
+      "questions": [
+        {
+          "id": "pk-case-night",
+          "situation": "history.log: 2026-12-20 03:14:52, apt install -y ncat, Requested-By: lapina.",
+          "question": "Что здесь важнее всего?",
+          "options": [
+            {
+              "text": "Ночью пакет поставила сотрудница продаж",
+              "why": "Лапиной незачем администрировать сервер, да ещё в 03:14"
+            },
+            {
+              "text": "Название пакета",
+              "why": "Ncat — обычная сетевая программа, важно, кто и зачем её поставил"
+            },
+            {
+              "text": "Ключ -y в команде",
+              "why": "Он лишь отвечает «да» на вопросы apt"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "pk-case-auto",
+          "situation": "history.log: 06:40:03, Commandline: /usr/bin/unattended-upgrade, обновлён curl.",
+          "question": "Как оценить запись?",
+          "options": [
+            {
+              "text": "Плановое автообновление",
+              "why": "unattended-upgrade ставит обновления сам"
+            },
+            {
+              "text": "Взлом: нет строки Requested-By",
+              "why": "Её нет, потому что запускал не человек"
+            },
+            {
+              "text": "Сбой журнала",
+              "why": "Запись полная: есть начало, команда и конец"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Проверяем происхождение\n\nДве буквы у `dpkg` легко запомнить:\n\n```flow\n-S путь | Search: какому пакету принадлежит файл\n-V пакет | Verify: совпадают ли файлы с базой\n```\n\n## Ситуация\n\nНа `srv-web` странность: администратор Титов видит в журнале фаервола соединения с 203.0.113.50, а команда `ss` на самом сервере их не показывает. Либо фаервол ошибается, либо `ss` врёт.\n\nПроверьте саму программу `ss`, а потом выясните, что ставили на сервер в последние дни.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/var/log/apt/history.log": "Start-Date: 2026-12-18  10:02:11\nCommandline: apt install nginx\nRequested-By: titov (1001)\nInstall: nginx:amd64 (1.28.0-6), nginx-common:amd64 (1.28.0-6)\nEnd-Date: 2026-12-18  10:02:30\n\nStart-Date: 2026-12-20  03:14:52\nCommandline: apt install -y ncat\nRequested-By: lapina (1004)\nInstall: ncat:amd64 (7.95+dfsg-3)\nEnd-Date: 2026-12-20  03:15:01\n\nStart-Date: 2026-12-21  06:40:03\nCommandline: /usr/bin/unattended-upgrade\nUpgrade: curl:amd64 (8.15.0-1, 8.16.0-4)\nEnd-Date: 2026-12-21  06:40:19",
+        "/usr/local/bin/helper": "ELF (учебная заглушка)",
+        "/home/kali/clean/ss": "ss: программа из пакета iproute2",
+        "/usr/bin/ss": "ss: изменённая программа, скрывает 203.0.113.50"
+      },
+      "commands": {
+        "dpkg -S /usr/bin/ss": "iproute2: /usr/bin/ss",
+        "dpkg -V iproute2": "??5??????   /usr/bin/ss",
+        "sudo dpkg -V iproute2": "@dpkg -V iproute2",
+        "dpkg -S /usr/local/bin/helper": "dpkg-query: no path found matching pattern /usr/local/bin/helper",
+        "dpkg -V nginx-common": "??5?????? c /etc/nginx/nginx.conf",
+        "sudo dpkg -V nginx-common": "@dpkg -V nginx-common"
+      }
+    },
+    "missions": [
+      {
+        "id": "k2-s",
+        "task": "Какому пакету принадлежит /usr/bin/ss?",
+        "hint": "dpkg с большой буквой S.",
+        "solution": "dpkg -S /usr/bin/ss",
+        "check": {
+          "out": "iproute2"
+        },
+        "why": "Пакет iproute2. Теперь известно, что сверять.",
+        "repeat": true
+      },
+      {
+        "id": "k2-v",
+        "task": "Сверьте файлы пакета iproute2 с базой.",
+        "hint": "dpkg с большой буквой V.",
+        "solution": "dpkg -V iproute2",
+        "check": {
+          "out": "??5??????"
+        },
+        "why": "Пятёрка: содержимое /usr/bin/ss не то, что ставил пакет. Программе верить нельзя.",
+        "repeat": true
+      },
+      {
+        "id": "k2-hash",
+        "task": "Подтвердите хешем: сравните /usr/bin/ss и чистую копию clean/ss.",
+        "hint": "sha256sum и два пути через пробел.",
+        "solution": "sha256sum /usr/bin/ss clean/ss",
+        "check": {
+          "match": "^[0-9a-f]{64}  /usr/bin/ss\\n[0-9a-f]{64}  clean/ss$"
+        },
+        "why": "Хеши разные. Два независимых подтверждения — уже факт для карточки."
+      },
+      {
+        "id": "k2-nginx",
+        "task": "Проверьте и пакет nginx-common: в нём настройки веб-сервера.",
+        "hint": "Та же команда.",
+        "solution": "dpkg -V nginx-common",
+        "check": {
+          "out": "nginx.conf"
+        },
+        "why": "Изменён файл с пометкой c — это настройки. Титов их правил, всё в порядке."
+      },
+      {
+        "id": "k2-who",
+        "task": "Кто ставил пакеты? Найдите строки Requested-By в /var/log/apt/history.log.",
+        "hint": "grep и путь к журналу.",
+        "solution": "grep Requested-By /var/log/apt/history.log",
+        "check": {
+          "match": "^[^\\n]*titov[^\\n]*\\n[^\\n]*lapina[^\\n]*$"
+        },
+        "why": "Титов — администратор. А Лапина — менеджер по продажам."
+      },
+      {
+        "id": "k2-when",
+        "task": "Что и когда поставила lapina? Покажите строку с её именем, две до неё и одну после.",
+        "hint": "Ключи grep: -B 2 (before, до) и -A 1 (after, после).",
+        "solution": "grep -B 2 -A 1 lapina /var/log/apt/history.log",
+        "check": {
+          "match": "03:14:52[\\s\\S]*ncat"
+        },
+        "why": "20 декабря в 03:14 поставлен ncat — программа для сетевых соединений. Учётную запись Лапиной, похоже, украли."
+      },
+      {
+        "id": "k2-helper",
+        "task": "Чей файл /usr/local/bin/helper?",
+        "hint": "Снова -S.",
+        "solution": "dpkg -S /usr/local/bin/helper",
+        "check": {
+          "out": "no path found"
+        },
+        "why": "Ни одному пакету он не принадлежит. Ещё одна находка для L2."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "На сервере нашли незнакомую программу. Как узнать, откуда она?",
+    "reference": "Сначала dpkg -S с полным путём: он назовёт пакет. Если пакета нет, файл положили вручную, и нужно искать, кто и зачем. Если пакет есть, dpkg -V покажет, меняли ли файл: цифра 5 значит другое содержимое. Молчание безопасности не доказывает, потому что база лежит на том же сервере. Затем смотрю /var/log/apt/history.log: время, команда и кто запускал. Спорный файл сверяю по хешу с чистой системой.",
+    "checklist": [
+      "dpkg -S называет пакет",
+      "dpkg -V показывает изменения",
+      "Молчание dpkg -V — не гарантия",
+      "history.log: кто и когда"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "dpkg -S $(which ss)",
+        "look": "Пакет, из которого пришла программа ss."
+      },
+      {
+        "command": "sudo dpkg -V | head",
+        "look": "Проверка всех пакетов займёт около минуты. Строки с c — изменённые настройки, их бывает много."
+      },
+      {
+        "command": "grep -B1 -A2 Requested-By /var/log/apt/history.log | tail -20",
+        "look": "Последние установки. Свои команды вы узнаете."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Linux man: dpkg",
+      "url": "https://man7.org/linux/man-pages/man1/dpkg.1.html"
+    },
+    {
+      "title": "Linux man: dpkg-query",
+      "url": "https://man7.org/linux/man-pages/man1/dpkg-query.1.html"
+    },
+    {
+      "title": "Debian: apt-secure, подписи репозиториев",
+      "url": "https://manpages.debian.org/trixie/apt/apt-secure.8.en.html"
+    },
+    {
+      "title": "MITRE ATT&CK T1036.005: Match Legitimate Resource Name or Location",
+      "url": "https://attack.mitre.org/techniques/T1036/005/"
+    }
+  ],
+  "checked": "2026-12-25"
+}

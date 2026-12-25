@@ -1,0 +1,305 @@
+{
+  "quiz": [
+    {
+      "id": "sh-eq",
+      "question": "Какая строка верно записывает число ошибок в переменную?",
+      "options": [
+        {
+          "text": "n=$(grep -c Failed auth.log)",
+          "why": "Без пробелов и с $( )"
+        },
+        {
+          "text": "n = $(grep -c Failed auth.log)",
+          "why": "Пробелы вокруг = ломают запись: bash решит, что n — команда"
+        },
+        {
+          "text": "$n=$(grep -c Failed auth.log)",
+          "why": "При записи знак $ перед именем не ставят"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sh-quote",
+      "question": "ip=192.0.2.7. Что напечатает echo '$ip'?",
+      "options": [
+        {
+          "text": "$ip",
+          "why": "В одинарных кавычках ничего не подставляется"
+        },
+        {
+          "text": "192.0.2.7",
+          "why": "Так было бы в двойных кавычках"
+        },
+        {
+          "text": "Ошибку: переменная не найдена",
+          "why": "echo просто напечатает текст как есть"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sh-x",
+      "question": "./check.sh отвечает Permission denied. Что сделать?",
+      "options": [
+        {
+          "text": "chmod +x check.sh",
+          "why": "Файлу не хватает права на запуск"
+        },
+        {
+          "text": "sudo ./check.sh",
+          "why": "Права root не нужны, и это лишний риск"
+        },
+        {
+          "text": "Переименовать в check.txt",
+          "why": "Расширение на запуск не влияет"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sh-foreign",
+      "question": "На форуме советуют скачать скрипт и сразу запустить с sudo. Что сделать?",
+      "options": [
+        {
+          "text": "Скачать, прочитать, потом решать",
+          "why": "С sudo он сможет всё"
+        },
+        {
+          "text": "Запустить: у ответа много лайков",
+          "why": "Лайки не проверяют код"
+        },
+        {
+          "text": "Запустить без чтения, но ночью",
+          "why": "Время суток ничего не меняет"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "sh-terms",
+      "title": "Знаки bash",
+      "intro": "Соедините запись с её смыслом.",
+      "pairs": [
+        {
+          "left": "$1",
+          "right": "Первый аргумент скрипта",
+          "hint": "Цифра после знака доллара.",
+          "why": "то, что написали после имени файла"
+        },
+        {
+          "left": "$(…)",
+          "right": "Подставить вывод команды",
+          "hint": "Скобки с командой.",
+          "why": "удобно сохранять в переменную"
+        },
+        {
+          "left": "-gt",
+          "right": "Больше",
+          "hint": "greater than.",
+          "why": "сравнивает числа внутри [ ]"
+        },
+        {
+          "left": "#",
+          "right": "Комментарий",
+          "hint": "Для людей.",
+          "why": "bash такую строку пропускает"
+        },
+        {
+          "left": "fi",
+          "right": "Конец условия",
+          "hint": "if наоборот.",
+          "why": "у цикла конец — done"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "sh-read",
+      "title": "Прочитайте скрипт",
+      "intro": "Скажите, что произойдёт.",
+      "questions": [
+        {
+          "id": "sh-case-out",
+          "situation": "n=5; if [ \"$n\" -gt 5 ]; then echo много; else echo мало; fi",
+          "question": "Что напечатает скрипт?",
+          "options": [
+            {
+              "text": "мало",
+              "why": "5 не больше 5: -gt требует строго больше"
+            },
+            {
+              "text": "много",
+              "why": "Для этого нужно 6 или -ge"
+            },
+            {
+              "text": "Ничего",
+              "why": "Сработает ветка else"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sh-case-danger",
+          "situation": "В скрипте строка: rm -r $dir/* — а переменную dir должен задать аргумент.",
+          "question": "Почему этот скрипт опасен?",
+          "options": [
+            {
+              "text": "Если $dir пуста, он удалит не то",
+              "why": "Путь превратится в «/*», то есть в корень диска"
+            },
+            {
+              "text": "Он работает слишком медленно",
+              "why": "Скорость тут ни при чём"
+            },
+            {
+              "text": "В нём нет комментариев",
+              "why": "Неудобно, но не опасно"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## От команды к скрипту\n\nХороший путь: сначала команда работает в терминале, потом она становится циклом, потом — файлом.\n\n```flow\ngrep -c адрес auth.log | Один адрес\nfor ip in … do … done | Все адреса из списка\ncheck.sh | Готовый инструмент для смены\n```\n\nВ терминале цикл пишут одной строкой, части разделяют точкой с запятой: `for x in a b; do echo $x; done`\n\n## Ситуация\n\nВ папке журнал `auth.log`, список `ips.txt` от Веры и чей-то скрипт `check.sh`. Проверьте все адреса и выясните, с какими нужно разбираться.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/case",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/case/auth.log": "Dec 21 04:10:09 srv-web sshd[700]: Failed password for root from 198.51.100.77 port 40000 ssh2\nDec 21 04:11:09 srv-web sshd[701]: Failed password for root from 198.51.100.77 port 41000 ssh2\nDec 21 04:12:09 srv-web sshd[702]: Failed password for root from 198.51.100.77 port 42000 ssh2\nDec 21 04:13:09 srv-web sshd[703]: Failed password for root from 198.51.100.77 port 43000 ssh2\nDec 21 04:14:09 srv-web sshd[704]: Failed password for root from 198.51.100.77 port 44000 ssh2\nDec 21 04:15:09 srv-web sshd[705]: Failed password for root from 198.51.100.77 port 45000 ssh2\nDec 21 04:16:09 srv-web sshd[706]: Failed password for root from 198.51.100.77 port 46000 ssh2\nDec 21 04:17:09 srv-web sshd[707]: Failed password for root from 198.51.100.77 port 47000 ssh2\nDec 21 08:01:10 srv-web sshd[811]: Failed password for gromov from 192.168.10.52 port 50100 ssh2\nDec 21 08:01:31 srv-web sshd[812]: Accepted password for gromov from 192.168.10.52 port 50101 ssh2\nDec 21 09:30:44 srv-web sshd[900]: Failed password for lapina from 203.0.113.50 port 50000 ssh2\nDec 21 09:31:44 srv-web sshd[901]: Failed password for lapina from 203.0.113.50 port 51000 ssh2\nDec 21 09:32:44 srv-web sshd[902]: Failed password for lapina from 203.0.113.50 port 52000 ssh2\nDec 21 09:33:44 srv-web sshd[903]: Failed password for lapina from 203.0.113.50 port 53000 ssh2\nDec 21 09:34:44 srv-web sshd[904]: Failed password for lapina from 203.0.113.50 port 54000 ssh2\nDec 21 09:35:44 srv-web sshd[905]: Failed password for lapina from 203.0.113.50 port 55000 ssh2",
+        "/home/kali/case/ips.txt": "198.51.100.77\n203.0.113.50\n192.0.2.14",
+        "/home/kali/case/check.sh": "#!/bin/bash\n# Сколько раз адрес встречается в журнале\nip=$1\nn=$(grep -c \"$ip\" auth.log)\nif [ \"$n\" -gt 5 ]; then\n  echo \"$ip: $n раз, ПРОВЕРИТЬ\"\nelse\n  echo \"$ip: $n раз\"\nfi"
+      }
+    },
+    "missions": [
+      {
+        "id": "k4-var",
+        "task": "Сохраните в переменную n число строк со словом Failed в auth.log и напечатайте её.",
+        "hint": "n=$(grep -c Failed auth.log); echo $n",
+        "solution": "n=$(grep -c Failed auth.log); echo $n",
+        "check": {
+          "match": "^15$",
+          "command": "\\$\\("
+        },
+        "why": "15 неудачных входов. Число теперь в переменной, его можно сравнивать.",
+        "repeat": true
+      },
+      {
+        "id": "k4-for",
+        "task": "Пройдите циклом по ips.txt: для каждого адреса напечатайте сам адрес и сколько раз он есть в auth.log.",
+        "hint": "for ip in $(cat ips.txt); do echo \"$ip $(grep -c $ip auth.log)\"; done",
+        "solution": "for ip in $(cat ips.txt); do echo \"$ip $(grep -c $ip auth.log)\"; done",
+        "check": {
+          "command": "^for ",
+          "match": "198\\.51\\.100\\.77\\D+8\\n[\\s\\S]*203\\.0\\.113\\.50\\D+6\\n[\\s\\S]*192\\.0\\.2\\.14\\D+0$"
+        },
+        "why": "8, 6 и 0. Три адреса или триста — команда та же.",
+        "repeat": true
+      },
+      {
+        "id": "k4-read",
+        "task": "Прежде чем запускать чужой check.sh, прочитайте его.",
+        "hint": "cat.",
+        "solution": "cat check.sh",
+        "check": {
+          "out": "-gt 5"
+        },
+        "why": "Только читает журнал и печатает. Удалений и загрузок нет — запускать можно."
+      },
+      {
+        "id": "k4-denied",
+        "task": "Попробуйте запустить: ./check.sh 198.51.100.77",
+        "hint": "Именно с точкой и косой чертой в начале. Ошибка здесь ожидаема.",
+        "solution": "./check.sh 198.51.100.77",
+        "check": {
+          "err": "Permission denied"
+        },
+        "why": "Права на запуск нет. Так Linux защищает от случайного запуска скачанных файлов."
+      },
+      {
+        "id": "k4-x",
+        "task": "Дайте файлу право на запуск.",
+        "hint": "chmod +x и имя.",
+        "solution": "chmod +x check.sh",
+        "check": {
+          "mode": {
+            "path": "/home/kali/case/check.sh",
+            "is": "755"
+          }
+        },
+        "why": "Теперь файл — программа. Проверить можно через ls -l: появились буквы x."
+      },
+      {
+        "id": "k4-run",
+        "task": "Запустите check.sh для адреса 198.51.100.77.",
+        "hint": "./check.sh и адрес через пробел.",
+        "solution": "./check.sh 198.51.100.77",
+        "check": {
+          "out": "8 раз, ПРОВЕРИТЬ"
+        },
+        "why": "Аргумент попал в $1, условие сработало.",
+        "repeat": true
+      },
+      {
+        "id": "k4-loop",
+        "task": "Запустите check.sh для каждого адреса из ips.txt и сохраните ответ в report.txt.",
+        "hint": "for … do ./check.sh $ip >> report.txt; done",
+        "solution": "for ip in $(cat ips.txt); do ./check.sh $ip >> report.txt; done",
+        "check": {
+          "file": {
+            "path": "/home/kali/case/report.txt",
+            "has": "203.0.113.50: 6 раз, ПРОВЕРИТЬ"
+          }
+        },
+        "why": "Готовый отчёт по всему списку. Знак >> дописывает строки, а > стирал бы файл на каждом круге."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните, из чего состоит скрипт, который проверяет список адресов.",
+    "reference": "Первая строка #!/bin/bash говорит, чем выполнять файл. Цикл for берёт адреса из файла по одному и кладёт в переменную. Внутри grep -c считает, сколько раз адрес есть в журнале, а $( ) сохраняет ответ в переменную. Условие if сравнивает число с порогом через -gt и печатает «проверить». Переменные беру в двойные кавычки. Чтобы запускать через ./, даю право chmod +x. Чужой скрипт перед запуском читаю.",
+    "checklist": [
+      "for перебирает список",
+      "$( ) сохраняет вывод",
+      "if и -gt сравнивают с порогом",
+      "Чужое сначала читать"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "nano hello.sh",
+        "look": "Простой редактор. Наберите две строки: #!/bin/bash и echo \"Привет, $1\". Сохранить — Ctrl+O и Enter, выйти — Ctrl+X."
+      },
+      {
+        "command": "chmod +x hello.sh && ./hello.sh SOC",
+        "look": "Напечатает «Привет, SOC»."
+      },
+      {
+        "command": "for i in 1 2 3; do echo \"Шаг $i\"; done",
+        "look": "Цикл работает и прямо в терминале."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Linux man: bash",
+      "url": "https://man7.org/linux/man-pages/man1/bash.1.html"
+    },
+    {
+      "title": "MITRE ATT&CK T1059.004: Unix Shell",
+      "url": "https://attack.mitre.org/techniques/T1059/004/"
+    }
+  ],
+  "checked": "2026-12-25"
+}

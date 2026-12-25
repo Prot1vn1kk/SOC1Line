@@ -370,3 +370,30 @@ kbd {
 .tick input { width: 1.4rem; height: 1.4rem; flex: none; margin: 0; accent-color: var(--signal); }
 fieldset + .buttons { margin-top: 1rem; }
 .results { max-width: 52rem; }
+
+/* Порядок, журнал и карточка инцидента */
+select { width: 100%; min-height: 48px; padding: .55rem .75rem; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.sequence { padding-left: 1.6rem; }
+.sequence li { margin-bottom: .6rem; }
+.incident .field { border-top: 1px solid var(--line); padding: .8rem 0; }
+.incident .field label { display: block; margin-bottom: .4rem; font-weight: 600; }
+.incident .field .verdict { margin: .5rem 0 0; }
+.filters { display: grid; gap: .75rem; margin-bottom: .75rem; }
+.filters label { display: block; margin-bottom: .3rem; color: var(--muted); font-size: .92rem; }
+.filters input { width: 100%; }
+.rows { max-height: 24rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.rows details { border-bottom: 1px solid var(--panel-2); }
+.rows > p { padding: 1rem; margin: 0; }
+.rows summary { display: flex; flex-wrap: wrap; gap: .1rem .75rem; padding: .7rem .8rem; cursor: pointer; font: .9rem/1.4 var(--mono); }
+.rows summary b { color: var(--signal); }
+.rows summary .what { flex-basis: 100%; font-family: var(--sans, inherit); color: var(--muted); }
+.rows details[open] summary { background: var(--panel-2); }
+.rows dl { margin: 0; padding: .4rem .8rem .8rem; background: var(--panel-2); font-size: .92rem; }
+.rows dl div { display: grid; grid-template-columns: minmax(6rem, 10rem) 1fr; gap: .6rem; padding: .2rem 0; }
+.rows dt { font-weight: 400; color: var(--muted); }
+.rows dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+@media (min-width: 700px) {
+  .filters { grid-template-columns: 1fr 9rem; }
+  .rows summary { flex-wrap: nowrap; }
+  .rows summary .what { flex-basis: auto; }
+}

@@ -15,7 +15,7 @@ const allFiles = readdirSync(root, { recursive: true, encoding: 'utf8' })
 
 const questionsOf = (dir: string): Question[] => {
   const t = lessonSchema.parse(json(join(dir, 'tasks.json')))
-  return [...t.quiz, ...t.practice.flatMap((p) => (p.type === 'cases' ? p.questions : []))]
+  return [...t.quiz, ...t.practice.flatMap((p) => ('questions' in p ? p.questions : p.type === 'card' ? p.fields : []))]
 }
 
 describe('уроки', () => {

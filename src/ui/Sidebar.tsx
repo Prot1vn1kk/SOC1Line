@@ -1,10 +1,9 @@
 import { Link, NavLink } from 'react-router'
-import { allLessons, extras, modules } from '../engine/content'
+import { allLessons, extras, modules, readyIds } from '../engine/content'
 import { DAILY_GOAL, dueReviews, localDay, moduleOpen, skillScore, streak, testPassed } from '../engine/progress'
 import { useProgress } from '../storage/store'
 import { plural } from './bits'
 
-const ids = modules.map((m) => m.id)
 
 /** Боковое меню для широкого экрана. На телефоне скрыто, там работает нижняя панель. */
 export function Sidebar() {
@@ -44,7 +43,7 @@ export function Sidebar() {
           </li>
         </ul>
         {modules
-          .filter((m) => m.lessons.length > 0 && moduleOpen(p, ids, m.id))
+          .filter((m) => m.lessons.length > 0 && moduleOpen(p, readyIds, m.id))
           .map((m) => (
             <section key={m.id}>
               <h2>

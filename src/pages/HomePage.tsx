@@ -1,17 +1,16 @@
 import { Link } from 'react-router'
-import { allLessons, extras, modules } from '../engine/content'
+import { allLessons, extras, modules, readyIds } from '../engine/content'
 import { dueReviews, localDay, moduleOpen, newTest, skillScore, testPassed } from '../engine/progress'
 import { update, useProgress } from '../storage/store'
 import { plural, Score } from '../ui/bits'
 import { StreakPanel } from '../ui/StreakPanel'
 
-const ids = modules.map((m) => m.id)
 
 export function HomePage() {
   const p = useProgress()
   const due = dueReviews(p, localDay()).length
   const started = Object.keys(p.lessons).length > 0
-  const todo = allLessons.filter((l) => !p.lessons[l.key]?.done && moduleOpen(p, ids, l.module.id))
+  const todo = allLessons.filter((l) => !p.lessons[l.key]?.done && moduleOpen(p, readyIds, l.module.id))
   const next = todo.find((l) => p.lessons[l.key]) ?? todo[0]
   const ready = modules.filter((m) => m.lessons.length > 0)
   const pendingTest = ready.find((m) => !testPassed(p.tests[m.id]) && !p.tests[m.id]?.skipped)
@@ -47,11 +46,11 @@ export function HomePage() {
       <h2>Программа</h2>
       <ol className="modules">
         {modules.map((m, i) => {
-          const open = moduleOpen(p, ids, m.id)
+          const open = moduleOpen(p, readyIds, m.id)
           const test = p.tests[m.id]
-          const previous = modules[i - 1]
+          const previous = modules.slice(0, i).findLast((x) => x.lessons.length > 0)
           const extra = extras[m.id]
-          const canSkip = !open && m.lessons.length > 0 && previous && previous.lessons.length > 0
+          const canSkip = !open && m.lessons.length > 0 && previous
           return (
             <li key={m.id} className={(m.lessons.length && open) || (extra && !m.lessons.length) ? '' : 'closed'}>
               <span className="module-number">{Number(m.id.slice(0, 2))}</span>

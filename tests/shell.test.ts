@@ -27,6 +27,8 @@ describe('имитация терминала', () => {
     expect(out("cut -d ' ' -f 1 a.txt | sort -u")).toBe('a\nb')
   })
   it('grep с ключами', () => {
+    expect(out('grep -A 1 a a.txt')).toBe('a 1\nb 2')
+    expect(out('grep -n -B 1 a a.txt')).toBe('1-b 2\n2:a 1')
     expect(out('grep -c b a.txt')).toBe('2')
     expect(out('grep -vn b a.txt')).toBe('2:a 1')
     expect(out('cat a.txt | grep -i A')).toBe('a 1')

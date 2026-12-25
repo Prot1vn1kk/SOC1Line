@@ -65,6 +65,46 @@ export const subnetSchema = z.object({
   count: z.number().int().min(1).max(6),
 })
 
+/** Расстановка по порядку: в файле пункты уже стоят верно. */
+export const orderSchema = z.object({
+  type: z.literal('order'),
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: text,
+  intro: text,
+  items: z.array(z.object({ text, why: text })).min(3).max(8),
+})
+
+/** Просмотр журнала с поиском и фильтром, вопросы по нему. */
+export const eventsSchema = z.object({
+  type: z.literal('events'),
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: text,
+  intro: text,
+  rows: z
+    .array(
+      z.strictObject({
+        time: text,
+        event: z.number().int(),
+        host: text,
+        title: text,
+        /** Поля события: видны после нажатия на строку. */
+        fields: z.record(z.string(), z.string()),
+      }),
+    )
+    .min(8)
+    .max(60),
+  questions: z.array(questionSchema).min(1),
+})
+
+/** Карточка инцидента: у каждого поля один верный вариант. */
+export const cardSchema = z.object({
+  type: z.literal('card'),
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: text,
+  intro: text,
+  fields: z.array(questionSchema).min(3).max(8),
+})
+
 const checkSchema = z.strictObject({
   command: text.optional(),
   out: text.optional(),
@@ -91,6 +131,7 @@ export const labSchema = z.strictObject({
       .array(z.strictObject({ pid: z.number(), ppid: z.number(), user: text, command: text, cpu: z.string().optional() }))
       .optional(),
     commands: z.record(z.string(), z.string()).optional(),
+    remotes: z.record(z.string(), z.strictObject({ files: z.record(z.string(), z.string()), message: text, author: text })).optional(),
   }),
   missions: z
     .array(
@@ -110,7 +151,7 @@ export const labSchema = z.strictObject({
 
 export const lessonSchema = z.object({
   quiz: z.array(questionSchema).min(3).max(5),
-  practice: z.array(z.discriminatedUnion('type', [matchSchema, casesSchema, subnetSchema])).min(1),
+  practice: z.array(z.discriminatedUnion('type', [matchSchema, casesSchema, subnetSchema, orderSchema, eventsSchema, cardSchema])).min(1),
   lab: labSchema,
   explain: z.object({ prompt: text, reference: text, checklist: z.array(text).min(2) }),
   /** Настоящие команды для виртуальной машины. */
@@ -152,6 +193,9 @@ export const modulesSchema = z.array(
 export type Question = z.infer<typeof questionSchema>
 export type MatchTask = z.infer<typeof matchSchema>
 export type SubnetPractice = z.infer<typeof subnetSchema>
+export type OrderTask = z.infer<typeof orderSchema>
+export type EventsTask = z.infer<typeof eventsSchema>
+export type CardTask = z.infer<typeof cardSchema>
 export type CasesTask = z.infer<typeof casesSchema>
 export type LessonTasks = z.infer<typeof lessonSchema>
 export type ModuleTest = z.infer<typeof testSchema>

@@ -1,0 +1,334 @@
+{
+  "quiz": [
+    {
+      "id": "hk-first",
+      "question": "Что на взломанном сервере записывают раньше всего?",
+      "options": [
+        {
+          "text": "Сетевые соединения и процессы",
+          "why": "Они исчезнут первыми"
+        },
+        {
+          "text": "Содержимое /var/www",
+          "why": "Файлы никуда не денутся"
+        },
+        {
+          "text": "Список установленных пакетов",
+          "why": "Он хранится на диске и может подождать"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hk-uid",
+      "question": "В /etc/passwd строка support:x:0:1007. Что в ней плохого?",
+      "options": [
+        {
+          "text": "UID 0 — это права root",
+          "why": "Имя другое, а права те же"
+        },
+        {
+          "text": "Нет пароля: стоит x",
+          "why": "x значит, что хеш лежит в /etc/shadow, так и должно быть"
+        },
+        {
+          "text": "Номер группы 1007",
+          "why": "Обычный номер группы"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hk-key",
+      "question": "Пароль взломанной записи сменили, а злоумышленник снова вошёл. Что забыли проверить?",
+      "options": [
+        {
+          "text": "authorized_keys",
+          "why": "По ключу пускают без пароля"
+        },
+        {
+          "text": "Версию ядра",
+          "why": "Ядро не решает, кого пустить"
+        },
+        {
+          "text": "Размер диска",
+          "why": "К входу отношения не имеет"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hk-reboot",
+      "question": "Почему сервер не перезагружают до осмотра?",
+      "options": [
+        {
+          "text": "Пропадёт всё, что было в памяти",
+          "why": "Процессы и соединения — важные улики"
+        },
+        {
+          "text": "Он может включаться слишком долго",
+          "why": "Дело не в удобстве"
+        },
+        {
+          "text": "Перезагрузка удалит журналы",
+          "why": "Журналы на диске обычно останутся"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "order",
+      "id": "hk-order",
+      "title": "Порядок осмотра",
+      "intro": "Расставьте шаги: сначала то, что исчезнет раньше.",
+      "items": [
+        {
+          "text": "Записать соединения: ss -tnp",
+          "why": "Соединение может закрыться через секунду"
+        },
+        {
+          "text": "Записать процессы: ps aux",
+          "why": "Процесс живёт дольше, но тоже исчезнет"
+        },
+        {
+          "text": "Скопировать журналы и посчитать хеши",
+          "why": "Ротация и злоумышленник до них доберутся позже"
+        },
+        {
+          "text": "Осмотреть файлы и закрепление",
+          "why": "На диске они останутся"
+        },
+        {
+          "text": "Передать находки на L2",
+          "why": "Теперь есть с чем идти"
+        }
+      ]
+    },
+    {
+      "type": "match",
+      "id": "hk-where",
+      "title": "Где прятался вход",
+      "intro": "Соедините находку с приёмом.",
+      "pairs": [
+        {
+          "left": "Лишний UID 0",
+          "right": "Второй root под другим именем",
+          "hint": "Файл passwd.",
+          "why": "имя не важно, важно число"
+        },
+        {
+          "left": "Строка в authorized_keys",
+          "right": "Вход без пароля",
+          "hint": "Ключ SSH.",
+          "why": "переживает смену пароля"
+        },
+        {
+          "left": "tea.php в папке картинок",
+          "right": "Веб-шелл",
+          "hint": "Страница вместо картинки.",
+          "why": "команды приходят прямо в адресе"
+        },
+        {
+          "left": "Юнит из /var/tmp",
+          "right": "Служба для закрепления",
+          "hint": "systemd.",
+          "why": "запустится после перезагрузки"
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Ваш сервер\n\nПеред вами `srv-web` через сутки после той ночи. Пароль Лапиной сменили, но в 02:14 адрес 203.0.113.50 вернулся.\n\n```flow\nss, ps | Что происходит сейчас\npasswd, ключи, службы | Где закрепились\naccess.log | Как вошли\n```\n\nПройдите сервер по порядку и ответьте на главный вопрос: **почему смены пароля не хватило?** Ничего не удаляйте.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/etc/passwd": "root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\ntitov:x:1001:1001::/home/titov:/bin/bash\nlapina:x:1004:1004::/home/lapina:/bin/bash\nsupport:x:0:1007::/home/support:/bin/bash",
+        "/home/titov/.ssh/authorized_keys": "ssh-ed25519 AAAAC3titov titov-laptop",
+        "/home/lapina/.ssh/authorized_keys": "ssh-ed25519 AAAAC3xk91 kali-box",
+        "/etc/systemd/system/net-check.service": "[Unit]\nDescription=Network check\n\n[Service]\nExecStart=/var/tmp/.cache/netd\nRestart=always\n\n[Install]\nWantedBy=multi-user.target",
+        "/var/www/html/index.php": "<?php echo \"Северный чай\";",
+        "/var/www/html/upload.php": "<?php // загрузка фото товара",
+        "/var/www/html/img/tea.jpg": "JPEG (учебная заглушка)",
+        "/var/www/html/img/tea.php": "<?php /* учебная заглушка: здесь был веб-шелл */",
+        "/var/log/nginx/access.log": "192.0.2.1 - - [21/Dec/2026:02:01:11 +0300] \"GET /catalog HTTP/1.1\" 200 5120\n192.0.2.2 - - [21/Dec/2026:02:02:11 +0300] \"GET /catalog HTTP/1.1\" 200 5120\n192.0.2.3 - - [21/Dec/2026:02:03:11 +0300] \"GET /catalog HTTP/1.1\" 200 5120\n192.0.2.4 - - [21/Dec/2026:02:04:11 +0300] \"GET /catalog HTTP/1.1\" 200 5120\n203.0.113.50 - - [21/Dec/2026:02:14:02 +0300] \"POST /upload.php HTTP/1.1\" 200 312\n203.0.113.50 - - [21/Dec/2026:02:14:40 +0300] \"GET /img/tea.php?c=id HTTP/1.1\" 200 54\n203.0.113.50 - - [21/Dec/2026:02:16:05 +0300] \"GET /img/tea.php?c=whoami HTTP/1.1\" 200 9\n192.0.2.9 - - [21/Dec/2026:02:20:00 +0300] \"GET /img/tea.jpg HTTP/1.1\" 200 40211"
+      },
+      "processes": [
+        {
+          "pid": 1,
+          "ppid": 0,
+          "user": "root",
+          "command": "/sbin/init"
+        },
+        {
+          "pid": 640,
+          "ppid": 1,
+          "user": "root",
+          "command": "/usr/sbin/sshd -D"
+        },
+        {
+          "pid": 702,
+          "ppid": 1,
+          "user": "www-data",
+          "command": "nginx: worker process"
+        },
+        {
+          "pid": 5120,
+          "ppid": 1,
+          "user": "root",
+          "command": "/var/tmp/.cache/netd",
+          "cpu": "1.4"
+        }
+      ],
+      "commands": {
+        "ss -tnp": "State  Recv-Q  Send-Q  Local Address:Port    Peer Address:Port   Process\nESTAB  0       0       192.168.20.10:22      192.168.10.31:50110  users:((\"sshd\",pid=640))\nESTAB  0       0       192.168.20.10:50222   203.0.113.50:443     users:((\"netd\",pid=5120))",
+        "sudo ss -tnp": "@ss -tnp"
+      }
+    },
+    "missions": [
+      {
+        "id": "k5-ss",
+        "task": "Начните с того, что исчезнет первым: покажите соединения с именами программ.",
+        "hint": "ss с ключами -tnp.",
+        "solution": "ss -tnp",
+        "check": {
+          "command": "^(sudo )?ss",
+          "out": "203.0.113.50:443"
+        },
+        "why": "Программа netd, PID 5120, соединена с адресом злоумышленника прямо сейчас.",
+        "repeat": true
+      },
+      {
+        "id": "k5-ps",
+        "task": "Что это за процесс? Найдите netd в списке процессов.",
+        "hint": "ps aux и grep.",
+        "solution": "ps aux | grep netd",
+        "check": {
+          "match": "root\\s+5120[^\\n]*/var/tmp/\\.cache/netd"
+        },
+        "why": "Работает от root из скрытой папки. Та самая служба net-check."
+      },
+      {
+        "id": "k5-uid",
+        "task": "Есть ли лишние пользователи с правами root? Отберите из /etc/passwd строки с UID 0.",
+        "hint": "awk -F: и условие '$3 == 0'.",
+        "solution": "awk -F: '$3 == 0' /etc/passwd",
+        "check": {
+          "match": "^root:[^\\n]*\\nsupport:x:0:[^\\n]*$"
+        },
+        "why": "root и support. Второго root быть не должно.",
+        "repeat": true
+      },
+      {
+        "id": "k5-keys",
+        "task": "Проверьте ключи входа: найдите все файлы authorized_keys в /home.",
+        "hint": "find /home -name authorized_keys",
+        "solution": "find /home -name authorized_keys",
+        "check": {
+          "match": "lapina[^\\n]*\\n[^\\n]*titov"
+        },
+        "why": "Ключи есть у двоих. Титову он положен, а Лапиной?"
+      },
+      {
+        "id": "k5-key",
+        "task": "Посмотрите ключ у lapina.",
+        "hint": "cat и полный путь.",
+        "solution": "cat /home/lapina/.ssh/authorized_keys",
+        "check": {
+          "out": "kali-box"
+        },
+        "why": "Подпись kali-box: ключ чужой. Вот почему смена пароля не помогла — по ключу пускают без него.",
+        "repeat": true
+      },
+      {
+        "id": "k5-php",
+        "task": "В папке картинок не должно быть программ. Найдите файлы .php в /var/www/html/img.",
+        "hint": "find, путь и -name '*.php'",
+        "solution": "find /var/www/html/img -name '*.php'",
+        "check": {
+          "match": "^/var/www/html/img/tea\\.php$"
+        },
+        "why": "tea.php среди картинок — веб-шелл. Имя подобрали похожее на tea.jpg."
+      },
+      {
+        "id": "k5-log",
+        "task": "Как он туда попал? Найдите 203.0.113.50 в /var/log/nginx/access.log.",
+        "hint": "grep.",
+        "solution": "grep 203.0.113.50 /var/log/nginx/access.log",
+        "check": {
+          "match": "^[^\\n]*POST /upload\\.php[^\\n]*\\n[^\\n]*c=id[^\\n]*\\n[^\\n]*c=whoami[^\\n]*$"
+        },
+        "why": "Сначала загрузка через upload.php, через 38 секунд — первая команда. Вход найден: форма приняла .php вместо фото."
+      },
+      {
+        "id": "k5-save",
+        "task": "Сохраните эти строки как улику в evidence.txt.",
+        "hint": "Та же команда и >.",
+        "solution": "grep 203.0.113.50 /var/log/nginx/access.log > evidence.txt",
+        "check": {
+          "file": {
+            "path": "/home/kali/evidence.txt",
+            "has": "upload.php"
+          }
+        },
+        "why": "Теперь у L2 есть всё: вход, четыре места закрепления и активное соединение. Сервер — изолировать."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Как вы осмотрите взломанный Linux-сервер и что передадите на L2?",
+    "reference": "Начинаю с того, что быстро исчезает: соединения через ss -tnp и процессы через ps. Затем закрепление: второй UID 0 в /etc/passwd, чужие ключи в authorized_keys, службы и таймеры, cron. Потом файлы: например, .php в папке картинок. По журналам нахожу, как вошли. Ничего не удаляю, не запускаю и не перезагружаю, журналы копирую с хешем. На L2 передаю факты со временем и отдельно — чего не проверил.",
+    "checklist": [
+      "Сначала сеть и процессы",
+      "UID 0, ключи, службы, cron",
+      "Не удалять и не перезагружать",
+      "Факты и непроверенное отдельно"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "awk -F: '$3 == 0' /etc/passwd",
+        "look": "Должна быть одна строка: root."
+      },
+      {
+        "command": "sudo find /home /root -name authorized_keys",
+        "look": "Если вы не настраивали ключи, список пуст."
+      },
+      {
+        "command": "sudo ss -tnp",
+        "look": "Каждому соединению найдите объяснение: браузер, обновления."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "MITRE ATT&CK T1505.003: Web Shell",
+      "url": "https://attack.mitre.org/techniques/T1505/003/"
+    },
+    {
+      "title": "MITRE ATT&CK T1098.004: SSH Authorized Keys",
+      "url": "https://attack.mitre.org/techniques/T1098/004/"
+    },
+    {
+      "title": "MITRE ATT&CK T1136.001: Local Account",
+      "url": "https://attack.mitre.org/techniques/T1136/001/"
+    },
+    {
+      "title": "RFC 3227: сбор улик и порядок летучести",
+      "url": "https://www.rfc-editor.org/rfc/rfc3227"
+    },
+    {
+      "title": "Linux man: find",
+      "url": "https://man7.org/linux/man-pages/man1/find.1.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

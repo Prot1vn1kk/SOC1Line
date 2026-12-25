@@ -5,7 +5,7 @@ import {
   findLesson,
   linuxSkill,
   loadLesson,
-  modules,
+  readyIds,
   reviewIds,
   reviewQuestions,
   type LessonRef,
@@ -21,8 +21,11 @@ import {
 } from '../engine/progress'
 import type { LessonTasks, Question } from '../engine/schema'
 import { update, useProgress } from '../storage/store'
+import { CardTrainer } from '../trainers/CardTrainer'
+import { EventsTrainer } from '../trainers/EventsTrainer'
 import { LabTrainer } from '../trainers/LabTrainer'
 import { MatchTrainer } from '../trainers/MatchTrainer'
+import { OrderTrainer } from '../trainers/OrderTrainer'
 import { QuestionCard } from '../trainers/QuestionCard'
 import { SubnetTrainer } from '../trainers/SubnetTrainer'
 import { LoadError, Loading, plural, Score, sentence } from '../ui/bits'
@@ -47,7 +50,7 @@ export function LessonPage() {
       </>
     )
   }
-  if (!moduleOpen(p, modules.map((m) => m.id), ref.module.id)) {
+  if (!moduleOpen(p, readyIds, ref.module.id)) {
     return (
       <>
         <h1>Модуль пока закрыт</h1>
@@ -148,11 +151,9 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
   const practiceLeft = tasks.practice.reduce(
     (sum, t) =>
       sum +
-      (t.type === 'match'
-        ? t.pairs.filter((_, i) => !(`${t.id}:${i}` in own.matches)).length
-        : t.type === 'subnet'
-          ? Array.from({ length: t.count }, (_, i) => i).filter((i) => !(`${t.id}:${i}` in own.matches)).length
-          : t.questions.filter((q) => !(q.id in own.answers)).length),
+      ('questions' in t
+        ? t.questions.filter((q) => !(q.id in own.answers)).length
+        : Array.from({ length: partsOf(t) }, (_, i) => i).filter((i) => !(`${t.id}:${i}` in own.matches)).length),
     0,
   )
   const labLeft = tasks.lab.missions.filter((m) => !(m.id in own.labs)).length
@@ -215,6 +216,14 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
                 solved={own.matches}
                 onSolve={(n, first) => solve(`${t.id}:${n}`, first)}
               />
+            ) : t.type === 'order' ? (
+              <OrderTrainer key={`${t.id}:${own.pass}`} task={t} seed={seed} solved={own.matches} onSolve={(n, first) => solve(`${t.id}:${n}`, first)} />
+            ) : t.type === 'card' ? (
+              <CardTrainer key={`${t.id}:${own.pass}`} task={t} seed={seed} solved={own.matches} onSolve={(n, first) => solve(`${t.id}:${n}`, first)} />
+            ) : t.type === 'events' ? (
+              <EventsTrainer key={t.id} task={t}>
+                {t.questions.map((q, i) => question(q, `Вопрос по журналу ${i + 1} из ${t.questions.length}`))}
+              </EventsTrainer>
             ) : (
               <div key={t.id}>
                 <h3 className="group">{t.title}</h3>
@@ -243,6 +252,13 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
       {step === LAST && <Summary info={info} tasks={tasks} own={own} change={change} />}
     </article>
   )
+}
+
+/** Сколько отдельных ответов в задании, которое хранится в matches. */
+function partsOf(t: Exclude<LessonTasks['practice'][number], { questions: unknown }>): number {
+  if (t.type === 'match') return t.pairs.length
+  if (t.type === 'subnet') return t.count
+  return t.type === 'order' ? t.items.length : t.fields.length
 }
 
 function Buttons(props: { onBack?: () => void; next: string; onNext: () => void; left?: number }) {

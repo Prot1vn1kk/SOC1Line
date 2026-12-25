@@ -54,6 +54,22 @@ async function passLesson(page: Page, id: string, wrongFirst = false, module = '
         }
       }
       await expect(page.getByText('Все задачи решены.')).toBeVisible()
+    } else if (task.type === 'order') {
+      for (const item of task.items) await page.getByRole('region', { name: task.title, exact: true }).getByRole('button', { name: item.text, exact: true }).click()
+      await expect(page.getByText('Порядок верный.')).toBeVisible()
+    } else if (task.type === 'card') {
+      for (const [i, f] of task.fields.entries()) await page.locator(`#${f.id}`).selectOption({ label: f.options[i === 0 ? (f.answer + 1) % f.options.length : f.answer]!.text })
+      await page.getByRole('button', { name: 'Проверить карточку' }).click()
+      await page.locator(`#${task.fields[0]!.id}`).selectOption({ label: task.fields[0]!.options[task.fields[0]!.answer]!.text })
+      await page.getByRole('button', { name: 'Проверить карточку' }).click()
+      await expect(page.getByText('Карточка заполнена.')).toBeVisible()
+    } else if (task.type === 'events') {
+      await page.getByRole('textbox', { name: 'Поиск' }).fill('нет такого')
+      await expect(page.getByText('Ничего не нашлось.')).toBeVisible()
+      await page.getByRole('textbox', { name: 'Поиск' }).fill('')
+      await page.locator('.rows summary').first().click()
+      await noSideScroll(page)
+      for (const [i, q] of task.questions.entries()) await answer(page, `Вопрос по журналу ${i + 1} из ${task.questions.length}`, q)
     } else {
       for (const [i, q] of task.questions.entries()) await answer(page, `Ситуация ${i + 1} из ${task.questions.length}`, q)
     }

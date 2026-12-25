@@ -1,0 +1,327 @@
+{
+  "quiz": [
+    {
+      "id": "sv-enable",
+      "question": "Служба работает, но после перезагрузки не поднимется. Чего ей не хватает?",
+      "options": [
+        {
+          "text": "enable",
+          "why": "Автозапуск включает именно enable"
+        },
+        {
+          "text": "start",
+          "why": "Она уже запущена, start повторять незачем"
+        },
+        {
+          "text": "ещё одного ExecStart",
+          "why": "Программа указана, иначе служба не работала бы"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sv-exec",
+      "question": "На какую строку юнита аналитик смотрит в первую очередь?",
+      "options": [
+        {
+          "text": "ExecStart",
+          "why": "Она показывает, какая программа запускается на самом деле"
+        },
+        {
+          "text": "Description — там всё описано словами",
+          "why": "Описание пишет автор файла, и он может соврать"
+        },
+        {
+          "text": "WantedBy",
+          "why": "Она про момент автозапуска, а не про программу"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sv-etc",
+      "question": "Где искать службы, которые добавили вручную?",
+      "options": [
+        {
+          "text": "В /etc/systemd/system",
+          "why": "Туда кладёт файлы администратор, а не пакеты"
+        },
+        {
+          "text": "В /usr/lib/systemd/system",
+          "why": "Там файлы из пакетов"
+        },
+        {
+          "text": "В /var/log/systemd",
+          "why": "Журналы лежат отдельно, юнитов там нет"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sv-timer",
+      "question": "Чем таймер отличается от службы?",
+      "options": [
+        {
+          "text": "Он решает, когда запускать, а служба — что",
+          "why": "Таймер обычно включает службу с тем же именем"
+        },
+        {
+          "text": "Таймер работает только у root",
+          "why": "Таймеры бывают и у обычных пользователей"
+        },
+        {
+          "text": "Таймер измеряет время работы службы",
+          "why": "Время он не измеряет, а запускает по расписанию"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "sv-terms",
+      "title": "Слова про службы",
+      "intro": "Соедините слово с описанием.",
+      "pairs": [
+        {
+          "left": "Юнит",
+          "right": "Любой объект, которым управляет systemd",
+          "hint": "Общее слово.",
+          "why": "службы и таймеры — его виды"
+        },
+        {
+          "left": "Таймер",
+          "right": "Запускает службу по расписанию",
+          "hint": "Про время.",
+          "why": "современная замена части заданий cron"
+        },
+        {
+          "left": "enable",
+          "right": "Включает автозапуск при старте системы",
+          "hint": "Про будущее.",
+          "why": "на текущую работу не влияет"
+        },
+        {
+          "left": "ExecStart",
+          "right": "Путь к программе, которую запустит служба",
+          "hint": "Самая важная строка.",
+          "why": "по ней видно, что служба делает на самом деле"
+        },
+        {
+          "left": "Закрепление",
+          "right": "Способ сохранить доступ после перезагрузки",
+          "hint": "Цель злоумышленника.",
+          "why": "в ATT&CK это тактика Persistence"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "sv-cases",
+      "title": "Своя или чужая",
+      "intro": "Решите, что делать со службой.",
+      "questions": [
+        {
+          "id": "sv-case-tmp",
+          "situation": "net-check.service, Description=Network check, ExecStart=/var/tmp/.cache/netd.",
+          "question": "Какой вывод верный?",
+          "options": [
+            {
+              "text": "Подозрительно: программа в скрытой папке /var/tmp",
+              "why": "Пакеты туда программы не ставят"
+            },
+            {
+              "text": "Нормально: описание говорит о проверке сети",
+              "why": "Описание ничего не доказывает"
+            },
+            {
+              "text": "Нормально: служба работает без ошибок",
+              "why": "Вредоносная программа тоже работает без ошибок"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "sv-case-admin",
+          "situation": "В /etc/systemd/system появился backup-tea.service. ExecStart=/opt/backup/run.sh. Создан вчера в 15:20.",
+          "question": "Что сделать первым?",
+          "options": [
+            {
+              "text": "Найти заявку или спросить администратора",
+              "why": "Место обычное для ручных служб, нужен контекст"
+            },
+            {
+              "text": "Сразу удалить службу",
+              "why": "Можно остановить рабочую систему и потерять улики"
+            },
+            {
+              "text": "Закрыть: файл лежит в /opt",
+              "why": "Место обычное, но этого мало для вывода"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Как смотреть службы\n\n`systemctl` — главная команда systemd. Для чтения права root не нужны.\n\n```flow\nsystemctl list-timers | Что и когда запустится\nsystemctl cat ИМЯ | Показать файл юнита\nsystemctl is-enabled ИМЯ | Включён ли автозапуск\n```\n\n## Ситуация\n\nВера просит проверить `srv-web`: сервер каждые 10 минут на секунду нагружает процессор. Ровный ритм — подсказка. Люди так не работают, а таймеры работают.\n\nНайдите, что запускается, откуда и переживёт ли оно перезагрузку. Вы только смотрите: удалять и останавливать будет вторая линия.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/etc/systemd/system/net-check.service": "[Unit]\nDescription=Network check\n\n[Service]\nExecStart=/var/tmp/.cache/netd\nRestart=always\n\n[Install]\nWantedBy=multi-user.target",
+        "/etc/systemd/system/net-check.timer": "[Unit]\nDescription=Network check timer\n\n[Timer]\nOnCalendar=*:0/10\n\n[Install]\nWantedBy=timers.target",
+        "/etc/systemd/system/backup-tea.service": "[Unit]\nDescription=Backup\n\n[Service]\nExecStart=/opt/backup/run.sh",
+        "/opt/backup/run.sh": "#!/bin/bash\n# Заявка ИТ-311, Титов\ncp -r /srv/tea /srv/backup",
+        "/var/tmp/.cache/netd": "ELF (двоичный файл, учебная заглушка)"
+      },
+      "commands": {
+        "systemctl list-timers": "NEXT                         LEFT       LAST                         PASSED     UNIT                 ACTIVATES\nTue 2026-12-22 10:10:00 MSK  4min left  Tue 2026-12-22 10:00:00 MSK  5min ago   net-check.timer      net-check.service\nWed 2026-12-23 00:00:00 MSK  13h left   Tue 2026-12-22 00:00:00 MSK  10h ago    logrotate.timer      logrotate.service\nWed 2026-12-23 06:21:00 MSK  20h left   Tue 2026-12-22 06:44:00 MSK  3h 20min ago  apt-daily-upgrade.timer  apt-daily-upgrade.service",
+        "systemctl list-timers --all": "@systemctl list-timers",
+        "systemctl cat net-check": "# /etc/systemd/system/net-check.service\n[Unit]\nDescription=Network check\n\n[Service]\nExecStart=/var/tmp/.cache/netd\nRestart=always\n\n[Install]\nWantedBy=multi-user.target",
+        "systemctl cat net-check.service": "@systemctl cat net-check",
+        "systemctl cat net-check.timer": "# /etc/systemd/system/net-check.timer\n[Unit]\nDescription=Network check timer\n\n[Timer]\nOnCalendar=*:0/10\n\n[Install]\nWantedBy=timers.target",
+        "systemctl is-enabled net-check.timer": "enabled",
+        "systemctl is-enabled net-check": "static",
+        "systemctl is-enabled net-check.service": "@systemctl is-enabled net-check",
+        "systemctl status net-check": "○ net-check.service - Network check\n     Loaded: loaded (/etc/systemd/system/net-check.service; static)\n     Active: inactive (dead) since Tue 2026-12-22 10:00:01 MSK; 5min ago\nTriggeredBy: ● net-check.timer"
+      }
+    },
+    "missions": [
+      {
+        "id": "k1-timers",
+        "task": "Покажите таймеры системы.",
+        "hint": "systemctl и слово list-timers.",
+        "solution": "systemctl list-timers",
+        "check": {
+          "command": "list-timers",
+          "out": "net-check.timer"
+        },
+        "why": "Три таймера. logrotate и apt-daily-upgrade есть почти в любой системе. net-check каждые 10 минут — незнакомый, и ритм совпадает.",
+        "repeat": true
+      },
+      {
+        "id": "k1-cat",
+        "task": "Покажите файл службы net-check.",
+        "hint": "systemctl cat и имя.",
+        "solution": "systemctl cat net-check",
+        "check": {
+          "command": "^systemctl cat",
+          "out": "ExecStart=/var/tmp/.cache/netd"
+        },
+        "why": "Программа лежит в скрытой папке внутри /var/tmp. Для системной службы это очень странное место.",
+        "repeat": true
+      },
+      {
+        "id": "k1-enabled",
+        "task": "Включён ли автозапуск у таймера net-check.timer?",
+        "hint": "systemctl is-enabled и полное имя таймера.",
+        "solution": "systemctl is-enabled net-check.timer",
+        "check": {
+          "out": "enabled",
+          "command": "timer"
+        },
+        "why": "enabled: после перезагрузки таймер запустится снова. Это закрепление."
+      },
+      {
+        "id": "k1-etc",
+        "task": "Какие службы добавили вручную? Посмотрите папку /etc/systemd/system.",
+        "hint": "ls и путь.",
+        "solution": "ls /etc/systemd/system",
+        "check": {
+          "command": "^ls",
+          "out": "backup-tea.service"
+        },
+        "why": "Кроме net-check есть backup-tea. Проверим и её."
+      },
+      {
+        "id": "k1-backup",
+        "task": "Найдите в этой папке все строки ExecStart.",
+        "hint": "grep ExecStart и путь со звёздочкой: /etc/systemd/system/*",
+        "solution": "grep ExecStart /etc/systemd/system/*",
+        "check": {
+          "match": "backup/run\\.sh[\\s\\S]*netd"
+        },
+        "why": "Одной командой видно все программы. Приём пригодится на любом сервере.",
+        "repeat": true
+      },
+      {
+        "id": "k1-ticket",
+        "task": "Прочитайте /opt/backup/run.sh.",
+        "hint": "cat.",
+        "solution": "cat /opt/backup/run.sh",
+        "check": {
+          "out": "ИТ-311"
+        },
+        "why": "Резервная копия, есть номер заявки. Это своё: осталось сверить заявку."
+      },
+      {
+        "id": "k1-hidden",
+        "task": "Посмотрите подробно скрытую папку /var/tmp/.cache.",
+        "hint": "ls с ключами -la.",
+        "solution": "ls -la /var/tmp/.cache",
+        "check": {
+          "command": "^ls -\\w*l",
+          "out": "netd"
+        },
+        "why": "Файл на месте. Не запускаем и не удаляем: путь, время и хеш идут в карточку для L2."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните, зачем злоумышленнику своя служба и как её найти.",
+    "reference": "Служба запускается сама, поэтому доступ переживает перезагрузку и смену пароля. Это закрепление, в ATT&CK — T1543.002. Искать начинаю с /etc/systemd/system: туда кладут файлы вручную. Смотрю таймеры через systemctl list-timers. В файле службы важна строка ExecStart, а не описание. Подозрительно, если программа лежит в /tmp, /var/tmp или в скрытой папке. Перед выводом сверяю с заявками администратора.",
+    "checklist": [
+      "Служба переживает перезагрузку",
+      "Смотреть /etc/systemd/system и таймеры",
+      "ExecStart важнее описания",
+      "Проверить, нет ли заявки"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "systemctl list-timers",
+        "look": "Таймеры вашей Kali. Незнакомое имя посмотрите через systemctl cat."
+      },
+      {
+        "command": "ls -l /etc/systemd/system",
+        "look": "Файлы и ссылки. Стрелка -> ведёт к юниту из пакета, это нормально."
+      },
+      {
+        "command": "systemctl cat cron",
+        "look": "Путь в первой строке и ExecStart: программа лежит в /usr/sbin."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Linux man: systemctl",
+      "url": "https://man7.org/linux/man-pages/man1/systemctl.1.html"
+    },
+    {
+      "title": "Linux man: systemd.service",
+      "url": "https://man7.org/linux/man-pages/man5/systemd.service.5.html"
+    },
+    {
+      "title": "Linux man: systemd.timer",
+      "url": "https://man7.org/linux/man-pages/man5/systemd.timer.5.html"
+    },
+    {
+      "title": "MITRE ATT&CK T1543.002: Systemd Service",
+      "url": "https://attack.mitre.org/techniques/T1543/002/"
+    },
+    {
+      "title": "MITRE ATT&CK T1053.003: Cron",
+      "url": "https://attack.mitre.org/techniques/T1053/003/"
+    }
+  ],
+  "checked": "2026-12-25"
+}
