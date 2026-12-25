@@ -173,7 +173,7 @@ export function git(shell: Shell, args: string[], resolve: (raw: string) => stri
       if (staged.length) out.push('', 'Changes to be committed:', ...staged.map(row))
       if (changed.length) out.push('', 'Changes not staged for commit:', ...changed.map(row))
       if (untracked.length) out.push('', 'Untracked files:', '  (use "git add <file>..." to include in what will be committed)', ...untracked.map((f) => `\t${f}`))
-      if (!staged.length) out.push('', changed.length ? 'no changes added to commit' : untracked.length ? 'nothing added to commit but untracked files present' : head ? 'nothing to commit, working tree clean' : 'nothing to commit')
+      if (!staged.length) out.push('', changed.length ? 'no changes added to commit (use "git add" and/or "git commit -a")' : untracked.length ? 'nothing added to commit but untracked files present (use "git add" to track)' : head ? 'nothing to commit, working tree clean' : 'nothing to commit')
       return say(out.join('\n'))
     }
     case 'add': {
@@ -228,7 +228,8 @@ export function git(shell: Shell, args: string[], resolve: (raw: string) => stri
       }
       const limit = Number(flags.find((f) => /^-\d+$/.test(f))?.slice(1) ?? 99)
       const list = history(repo, start).slice(0, limit)
-      return say(flags.includes('--oneline') ? list.map(([id, c]) => `${id.slice(0, 7)} ${c.message}`).join('\n') : list.map(long).join('\n\n'))
+      const full = ([id, c]: [string, Commit]) => (flags.includes('-p') ? `${long([id, c])}\n\n${patch(repo.commits[c.parent ?? '']?.tree ?? {}, c.tree)}` : long([id, c]))
+      return say(flags.includes('--oneline') ? list.map(([id, c]) => `${id.slice(0, 7)} ${c.message}`).join('\n') : list.map(full).join('\n\n'))
     }
     case 'diff':
       return say(flags.some((f) => f === '--staged' || f === '--cached') ? patch(headTree(repo), repo.index) : patch(repo.index, tracked))

@@ -76,7 +76,7 @@ const HELP: Record<string, string> = {
   diff: 'diff СТАРЫЙ НОВЫЙ — показать разные строки: < есть только в первом файле, > только во втором',
   echo: 'echo ТЕКСТ — напечатать текст; echo ТЕКСТ > ФАЙЛ — записать в файл',
   find: "find ПАПКА -name '*.log' — найти файлы по имени; -type f — только файлы; -perm 777 — по правам; -user ИМЯ — по владельцу",
-  grep: 'grep ТЕКСТ ФАЙЛ — строки, где есть этот текст; -i без учёта регистра, -c посчитать, -v строки без него, -n с номерами, -o только совпавшая часть, -E сложный шаблон, -f СПИСОК искать всё из файла, -A 2 и ещё 2 строки после, -B 2 — до, -q ничего не печатать, только проверить',
+  grep: 'grep ТЕКСТ ФАЙЛ — строки, где есть этот текст; -i без учёта регистра, -c посчитать, -v строки без него, -n с номерами, -o только совпавшая часть, -E сложный шаблон, -f СПИСОК искать всё из файла, -A 2 и ещё 2 строки после, -B 2 — до, -r во всех файлах папки, -q ничего не печатать, только проверить',
   head: 'head -n 5 ФАЙЛ — первые 5 строк',
   kill: 'kill PID — попросить процесс завершиться',
   ls: 'ls ПАПКА — список файлов; -l подробно, -a вместе со скрытыми',
@@ -830,7 +830,7 @@ const COMMANDS: Record<string, Command> = {
   },
   grep: (ctx, args, stdin) => {
     const { flags, values, rest } = parse(args, 'efABC')
-    only('grep', flags, 'ivcnEwohq')
+    only('grep', flags, 'ivcnEwohqrR')
     // -f: каждая строка файла — отдельный шаблон.
     const list = values.f === undefined ? undefined : lines(readFile(ctx, 'grep', values.f)).join('\n')
     const pattern = list ?? values.e ?? rest.shift()
@@ -843,14 +843,21 @@ const COMMANDS: Record<string, Command> = {
       throw new ShellError('grep: Invalid regular expression', 'Возьмите шаблон в кавычки и проверьте скобки.')
     }
     if (!rest.length && stdin === null) throw new ShellError('grep: missing file operand', `Укажите, где искать, например: grep ${pattern} файл`)
-    const texts = rest.length ? rest.map((f) => [f, readFile(ctx, 'grep', f)] as const) : [['', stdin!] as const]
+    // -r: папка раскрывается во все файлы внутри неё.
+    const deep = flags.has('r') || flags.has('R')
+    const files = rest.flatMap((f) => {
+      const root = resolvePath(ctx.shell, f)
+      if (!deep || !ctx.shell.nodes[root]?.dir) return [f]
+      return Object.keys(ctx.shell.nodes).filter((p) => p.startsWith(root === '/' ? '/' : `${root}/`) && !ctx.shell.nodes[p]!.dir).sort().map((p) => f.replace(/\/$/, '') + p.slice(root === '/' ? 0 : root.length))
+    })
+    const texts = rest.length ? files.map((f) => [f, readFile(ctx, 'grep', f)] as const) : [['', stdin!] as const]
     let hits = 0
     const out = texts.flatMap(([file, text]) => {
       const found = lines(text)
         .map((l, i) => [l, i + 1] as const)
         .filter(([l]) => l.search(re) !== -1 !== flags.has('v'))
       hits += found.length
-      const prefix = texts.length > 1 && !flags.has('h') ? `${file}:` : ''
+      const prefix = (texts.length > 1 || deep) && !flags.has('h') ? `${file}:` : ''
       if (flags.has('c')) return [prefix + found.length]
       if (flags.has('o')) return found.flatMap(([l, n]) => (l.match(re) ?? []).filter(Boolean).map((x) => prefix + (flags.has('n') ? `${n}:` : '') + x))
       const [before, later] = [Number(values.B ?? values.C ?? 0), Number(values.A ?? values.C ?? 0)]

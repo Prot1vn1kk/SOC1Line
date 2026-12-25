@@ -1,0 +1,295 @@
+{
+  "quiz": [
+    {
+      "id": "gt-add",
+      "question": "Зачем нужен git add перед git commit?",
+      "options": [
+        {
+          "text": "Выбрать, что войдёт в снимок",
+          "why": "Можно взять два файла из пяти"
+        },
+        {
+          "text": "Отправить файлы на GitHub",
+          "why": "Для этого есть git push"
+        },
+        {
+          "text": "Удалить старые версии файла",
+          "why": "Старые версии Git хранит"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "gt-ign",
+      "question": "Файл .env с паролем уже в истории. Поможет ли .gitignore?",
+      "options": [
+        {
+          "text": "Нет, он действует только на новые файлы",
+          "why": "Из истории файл не исчезнет"
+        },
+        {
+          "text": "Да, файл исчезнет отовсюду",
+          "why": "История останется прежней"
+        },
+        {
+          "text": "Да, если сделать новый коммит",
+          "why": "Старый коммит с паролем никуда не денется"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "gt-msg",
+      "question": "Какая подпись к коммиту лучше?",
+      "options": [
+        {
+          "text": "Добавлен разбор трафика ИН-1207",
+          "why": "Понятно, что внутри"
+        },
+        {
+          "text": "Много разных важных изменений в файлах",
+          "why": "Длинно, но непонятно, что изменилось"
+        },
+        {
+          "text": "asdf",
+          "why": "Через неделю вы и сами не вспомните"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "gt-restore",
+      "question": "Вы испортили report.md и ещё не сделали add. Как вернуть?",
+      "options": [
+        {
+          "text": "git restore report.md",
+          "why": "Вернёт версию из последнего снимка"
+        },
+        {
+          "text": "git push",
+          "why": "Он отправляет коммиты на сервер"
+        },
+        {
+          "text": "git commit -m \"Вернуть старую версию\"",
+          "why": "Так вы сохраните испорченный файл"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "order",
+      "id": "gt-order",
+      "title": "Первый снимок",
+      "intro": "Расставьте команды по порядку.",
+      "items": [
+        {
+          "text": "git init",
+          "why": "Git начинает следить за папкой"
+        },
+        {
+          "text": "создать .gitignore",
+          "why": "До первого коммита, чтобы лишнее не попало"
+        },
+        {
+          "text": "git add report.md .gitignore",
+          "why": "Выбрали, что войдёт в снимок"
+        },
+        {
+          "text": "git status",
+          "why": "Проверили себя перед снимком"
+        },
+        {
+          "text": "git commit -m \"Добавлен разбор SSH\"",
+          "why": "Снимок готов"
+        }
+      ]
+    },
+    {
+      "type": "match",
+      "id": "gt-terms",
+      "title": "Слова Git",
+      "intro": "Соедините слово и смысл.",
+      "pairs": [
+        {
+          "left": "Репозиторий",
+          "right": "Папка, за которой следит Git",
+          "hint": "Внутри есть .git.",
+          "why": "история лежит в ней же"
+        },
+        {
+          "left": "Коммит",
+          "right": "Снимок с подписью",
+          "hint": "Точка в истории.",
+          "why": "к нему можно вернуться"
+        },
+        {
+          "left": "Индекс",
+          "right": "Что войдёт в следующий снимок",
+          "hint": "После git add.",
+          "why": "по-английски staging area"
+        },
+        {
+          "left": ".gitignore",
+          "right": "Чего Git не замечает",
+          "hint": "Список масок.",
+          "why": "создают до первого коммита"
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Первый репозиторий\n\n```flow\ngit status | Самая частая команда: где я?\ngit add | В список\ngit commit -m \"…\" | Снимок\ngit log --oneline | История\n```\n\nЭто имитация Git, но команды и ответы такие же, как в настоящем. Потеряетесь — наберите `git status`, он подсказывает следующий шаг.\n\n## Ситуация\n\nВ папке `soc-notes` лежит ваш разбор и файл `.env` с тестовым ключом. Сделайте репозиторий так, чтобы ключ в него не попал.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/soc-notes",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/soc-notes/ssh.md": "# Подбор пароля по SSH\n\n## Кратко\nС адреса 203.0.113[.]50 подобрали пароль к учётной записи.\n\n## Как проверял\ngrep Failed auth.log | wc -l",
+        "/home/kali/soc-notes/.env": "API_KEY=demo-0000-ne-nastoyaschiy"
+      }
+    },
+    "missions": [
+      {
+        "id": "g1-init",
+        "task": "Превратите папку в репозиторий.",
+        "hint": "git init",
+        "solution": "git init",
+        "check": {
+          "out": "Initialized empty Git repository"
+        },
+        "why": "Появилась скрытая папка .git. Удалите её — исчезнет история, а файлы останутся."
+      },
+      {
+        "id": "g1-who",
+        "task": "Представьтесь: имя Kali Student, почта student@lab.example. Две команды git config --global.",
+        "hint": "git config --global user.name \"Kali Student\"; потом то же с user.email",
+        "solution": "git config --global user.name \"Kali Student\"; git config --global user.email student@lab.example; git config --list",
+        "check": {
+          "command": "user.email"
+        },
+        "why": "Эта подпись попадёт в каждый коммит. В настоящем репозитории берите служебный адрес GitHub."
+      },
+      {
+        "id": "g1-ign",
+        "task": "Запишите .env в файл .gitignore.",
+        "hint": "echo .env > .gitignore",
+        "solution": "echo .env > .gitignore",
+        "check": {
+          "file": {
+            "path": "/home/kali/soc-notes/.gitignore",
+            "has": ".env"
+          }
+        },
+        "why": "Сделали до первого коммита — самое правильное время.",
+        "repeat": true
+      },
+      {
+        "id": "g1-status",
+        "task": "Проверьте, что видит Git.",
+        "hint": "git status",
+        "solution": "git status",
+        "check": {
+          "match": "Untracked files:[\\s\\S]*\\.gitignore\\n\\s+ssh\\.md",
+          "command": "status"
+        },
+        "why": "В списке .gitignore и ssh.md. Файла .env нет: Git его не замечает.",
+        "repeat": true
+      },
+      {
+        "id": "g1-add",
+        "task": "Добавьте оба файла в индекс и сделайте коммит с подписью «Добавлен разбор SSH».",
+        "hint": "git add . и git commit -m \"…\"",
+        "solution": "git add . && git commit -m \"Добавлен разбор SSH\"",
+        "check": {
+          "match": "root-commit[^\\n]*\\n 2 files changed"
+        },
+        "why": "Первый снимок. Семь знаков в скобках — начало его номера.",
+        "repeat": true
+      },
+      {
+        "id": "g1-diff",
+        "task": "Допишите в ssh.md строку «## Чего не знаем» и посмотрите разницу.",
+        "hint": "echo \"…\" >> ssh.md, потом git diff",
+        "solution": "echo \"## Чего не знаем\" >> ssh.md; git diff",
+        "check": {
+          "command": "git diff",
+          "out": "+## Чего не знаем"
+        },
+        "why": "Плюс — строка добавлена, минус — удалена. Так читают чужие изменения.",
+        "repeat": true
+      },
+      {
+        "id": "g1-undo",
+        "task": "Передумали? Верните файл к снимку.",
+        "hint": "git restore и имя файла.",
+        "solution": "git restore ssh.md; git status",
+        "check": {
+          "command": "restore",
+          "out": "working tree clean"
+        },
+        "why": "Файл как в последнем коммите. Осторожно: несохранённая правка пропадает насовсем."
+      },
+      {
+        "id": "g1-log",
+        "task": "Покажите историю коротко.",
+        "hint": "git log --oneline",
+        "solution": "git log --oneline",
+        "check": {
+          "match": "^[0-9a-f]{7} Добавлен разбор SSH$"
+        },
+        "why": "Один снимок — одна строка. Через месяц здесь будет ваша история обучения."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните, что делают git add и git commit и почему их два.",
+    "reference": "Git хранит снимки папки. git add кладёт выбранные изменения в индекс — список для следующего снимка. git commit делает снимок с подписью. Их два, чтобы можно было взять в снимок только то, что относится к одному делу. Перед снимком смотрю git status, а git diff показывает, что поменялось в тексте. Пароли и ключи заранее записываю в .gitignore, потому что из истории они сами не исчезнут.",
+    "checklist": [
+      "add выбирает, commit сохраняет",
+      "status и diff перед снимком",
+      "Понятная подпись",
+      ".gitignore до первого коммита"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "git --version",
+        "look": "В Kali Git обычно уже есть. Если нет: sudo apt install git"
+      },
+      {
+        "command": "mkdir -p ~/soc-notes && cd ~/soc-notes && git init",
+        "look": "Настоящий репозиторий. Перенесите в него отчёт из урока 7.4 и сделайте первый коммит."
+      },
+      {
+        "command": "git config --global init.defaultBranch main",
+        "look": "Главная ветка новых репозиториев будет называться main, как на GitHub."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Pro Git: запись изменений",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+    },
+    {
+      "title": "Git: commit",
+      "url": "https://git-scm.com/docs/git-commit"
+    },
+    {
+      "title": "Git: gitignore",
+      "url": "https://git-scm.com/docs/gitignore"
+    },
+    {
+      "title": "GitHub: как скрыть почту в коммитах",
+      "url": "https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address"
+    }
+  ],
+  "checked": "2026-12-25"
+}

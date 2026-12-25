@@ -69,6 +69,10 @@ describe('bash', () => {
   })
 })
 
+it('grep -r обходит папку', () => {
+  expect(out('grep -rn KEY work')).toBe('work/.env:1:KEY=1')
+})
+
 describe('awk и jq', () => {
   it('awk: столбцы, условие, сумма', () => {
     expect(out("awk '{print $2, $NF}' auth.log")).toBe('lapina 203.0.113.9\ngromov 203.0.113.9\ntitov 192.168.10.5')
@@ -119,6 +123,11 @@ describe('git', () => {
     expect(out(...first, 'echo "Новая строка" >> README.md', 'git diff')).toContain('+Новая строка')
     expect(out(...first, 'echo x >> README.md', 'git restore README.md', 'cat README.md')).toBe('# Разборы')
     expect(out(...first, 'echo x >> README.md', 'git commit -am Правка', 'git log --oneline')).toMatch(/^\w{7} Правка\n\w{7} Первый разбор$/)
+  })
+  it('удалённый секрет остаётся в истории', () => {
+    const r = ['cd work', ...me, 'git init', 'git add -A', 'git commit -m a', 'git rm .env', 'git commit -m b']
+    expect(out(...r, 'grep -r KEY . || echo нет')).toBe('нет')
+    expect(out(...r, 'git log -p | grep KEY')).toBe('-KEY=1\n+KEY=1')
   })
   it('ветка, слияние, отправка', () => {
     const base = [...me, 'git clone https://git.example/notes.git', 'cd notes']

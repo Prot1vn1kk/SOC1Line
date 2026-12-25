@@ -1,0 +1,327 @@
+{
+  "quiz": [
+    {
+      "id": "gh-push",
+      "question": "Вы сделали коммит, а на GitHub его нет. Почему?",
+      "options": [
+        {
+          "text": "Не сделан git push",
+          "why": "Коммит остаётся на компьютере, пока его не отправили"
+        },
+        {
+          "text": "GitHub обновляется раз в сутки",
+          "why": "Отправленный коммит виден сразу"
+        },
+        {
+          "text": "Коммит был слишком маленьким",
+          "why": "Размер не важен"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "gh-leak",
+      "question": "В открытый репозиторий ушёл токен. Что сделать первым?",
+      "options": [
+        {
+          "text": "Отозвать токен",
+          "why": "Его могли скопировать за секунды"
+        },
+        {
+          "text": "Удалить файл следующим коммитом",
+          "why": "В истории токен останется, и он всё ещё работает"
+        },
+        {
+          "text": "Удалить репозиторий и создать заново",
+          "why": "Токен при этом продолжит действовать"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "gh-key",
+      "question": "Какой ключ отдают GitHub?",
+      "options": [
+        {
+          "text": "Открытый, с окончанием .pub",
+          "why": "По нему вас только узнают"
+        },
+        {
+          "text": "Закрытый, без окончания",
+          "why": "С ним любой войдёт под вашим именем"
+        },
+        {
+          "text": "Оба ключа сразу",
+          "why": "Закрытый не отдают никому и никогда"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "gh-branch",
+      "question": "Зачем делать правку в отдельной ветке?",
+      "options": [
+        {
+          "text": "Чтобы не сломать готовую версию",
+          "why": "main остаётся рабочей, пока правка не готова"
+        },
+        {
+          "text": "Чтобы репозиторий занимал меньше места",
+          "why": "Ветки место не экономят"
+        },
+        {
+          "text": "Чтобы скрыть правку от всех",
+          "why": "Отправленную ветку видно"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "gh-cmd",
+      "title": "Команда и дело",
+      "intro": "Соедините.",
+      "pairs": [
+        {
+          "left": "git clone",
+          "right": "Скачать чужой репозиторий",
+          "hint": "Первый раз.",
+          "why": "вместе со всей историей"
+        },
+        {
+          "left": "git push",
+          "right": "Отправить коммиты",
+          "hint": "Наружу.",
+          "why": "без него на сайте ничего не изменится"
+        },
+        {
+          "left": "git pull",
+          "right": "Забрать новые коммиты",
+          "hint": "Внутрь.",
+          "why": "начинайте с него рабочий день"
+        },
+        {
+          "left": "git switch -c",
+          "right": "Создать ветку и перейти в неё",
+          "hint": "c — create.",
+          "why": "без -c просто переходит"
+        },
+        {
+          "left": "git merge",
+          "right": "Влить ветку в текущую",
+          "hint": "Конец работы в ветке.",
+          "why": "сначала перейдите в main"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "gh-cases",
+      "title": "Что делать с секретом",
+      "intro": "Выберите первое действие.",
+      "questions": [
+        {
+          "id": "gh-case-pw",
+          "situation": "Коллега заметил: три недели назад в открытый репозиторий попал config.ini с паролем от базы.",
+          "question": "Ваш первый шаг?",
+          "options": [
+            {
+              "text": "Сменить пароль базы",
+              "why": "Считаем, что его уже видели"
+            },
+            {
+              "text": "Сделать репозиторий закрытым",
+              "why": "Копии у других людей останутся"
+            },
+            {
+              "text": "Исправить файл и забыть",
+              "why": "Старая версия лежит в истории"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "gh-case-block",
+          "situation": "git push остановлен: push declined due to repository rule violations, найден ключ облачного сервиса.",
+          "question": "Что это значит?",
+          "options": [
+            {
+              "text": "Защита сработала: уберите ключ из коммита",
+              "why": "Секрет ещё не ушёл, но в локальном коммите он есть"
+            },
+            {
+              "text": "GitHub сломался, повторить позже",
+              "why": "Он объяснил причину отказа"
+            },
+            {
+              "text": "Нужно нажать «разрешить» и отправить",
+              "why": "Так ключ и утечёт"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Полный круг\n\n```flow\ngit clone | Скачать\ngit switch -c | Ветка для правки\nadd и commit | Снимок\ngit merge | Влить в main\ngit push | Отправить\n```\n\n## Ситуация\n\nОтдел хранит инструкции в репозитории `soc-notes`. В файле `ssh.md` не хватает раздела. Добавьте его через ветку и отправьте.\n\nПотом проверьте историю: Вера подозревает, что раньше туда попал пароль. Файла давно нет, но история помнит.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/old/config.ini": "user=soc\npassword=Leto-2025",
+        "/home/kali/old/notes.md": "# Заметки"
+      },
+      "remotes": {
+        "https://github.example/student/soc-notes.git": {
+          "files": {
+            "README.md": "# Заметки SOC",
+            "ssh.md": "# Подбор пароля по SSH\n\n## Кратко\nС адреса 203.0.113[.]50 подобрали пароль к учётной записи.\n\n## Как проверял\ngrep Failed auth.log | wc -l"
+          },
+          "message": "Первые инструкции",
+          "author": "Vera Belova <belova@tea.example>"
+        }
+      }
+    },
+    "missions": [
+      {
+        "id": "g2-clone",
+        "task": "Скачайте репозиторий https://github.example/student/soc-notes.git",
+        "hint": "git clone и адрес.",
+        "solution": "git clone https://github.example/student/soc-notes.git",
+        "check": {
+          "out": "Cloning into"
+        },
+        "why": "Появилась папка soc-notes со всей историей.",
+        "repeat": true
+      },
+      {
+        "id": "g2-branch",
+        "task": "Перейдите в папку soc-notes и создайте ветку add-unknown.",
+        "hint": "cd soc-notes && git switch -c add-unknown",
+        "solution": "cd soc-notes && git switch -c add-unknown",
+        "check": {
+          "out": "Switched to a new branch 'add-unknown'"
+        },
+        "why": "Теперь main в безопасности.",
+        "repeat": true
+      },
+      {
+        "id": "g2-commit",
+        "task": "Представьтесь через git config, допишите в ssh.md строку «## Чего не знаем» и сделайте коммит.",
+        "hint": "git config --global user.name …; git config --global user.email …; echo \"…\" >> ssh.md; git commit -am \"Добавлен раздел о пробелах\"",
+        "solution": "git config --global user.name \"Kali Student\"; git config --global user.email student@lab.example; echo \"## Чего не знаем\" >> ssh.md; git commit -am \"Добавлен раздел о пробелах\"",
+        "check": {
+          "match": "^\\[add-unknown [0-9a-f]{7}\\]"
+        },
+        "why": "Ключ -am сразу добавил изменённые файлы и сделал снимок. Новые файлы он не берёт: им нужен git add."
+      },
+      {
+        "id": "g2-merge",
+        "task": "Вернитесь в main и влейте ветку.",
+        "hint": "git switch main && git merge add-unknown",
+        "solution": "git switch main && git merge add-unknown",
+        "check": {
+          "out": "Fast-forward"
+        },
+        "why": "Fast-forward: main просто передвинулась вперёд, спорить было не с чем.",
+        "repeat": true
+      },
+      {
+        "id": "g2-push",
+        "task": "Посмотрите git status и отправьте.",
+        "hint": "git status, потом git push",
+        "solution": "git status; git push",
+        "check": {
+          "command": "push",
+          "match": "ahead of[\\s\\S]*main -> main"
+        },
+        "why": "Было «ahead by 1 commit», теперь коммит на сервере.",
+        "repeat": true
+      },
+      {
+        "id": "g2-secret",
+        "task": "Теперь папка ~/old. Сделайте из неё репозиторий с одним коммитом, затем удалите config.ini вторым коммитом.",
+        "hint": "cd ~/old && git init && git add . && git commit -m \"Старт\" && git rm config.ini && git commit -m \"Удалён пароль\"",
+        "solution": "cd ~/old && git init && git add . && git commit -m \"Старт\" && git rm config.ini && git commit -m \"Удалён пароль\"",
+        "check": {
+          "missing": "/home/kali/old/config.ini",
+          "match": "Удалён пароль"
+        },
+        "why": "Файла в папке больше нет. Кажется, что пароль исчез."
+      },
+      {
+        "id": "g2-hist",
+        "task": "Поищите слово password во всей истории.",
+        "hint": "git log -p | grep password",
+        "solution": "git log -p | grep password",
+        "check": {
+          "out": "password=Leto-2025",
+          "command": "log"
+        },
+        "why": "Пароль на месте. Любой, кто скачает репозиторий, найдёт его одной командой. Поэтому первым делом пароль меняют.",
+        "repeat": true
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Коллега случайно отправил пароль в открытый репозиторий и удалил файл. Что вы ему скажете?",
+    "reference": "Удалить файл мало: в прошлых коммитах пароль остался, его видно через git log -p. Репозиторий могли уже скачать. Поэтому сначала меняем пароль и проверяем по журналам, не пользовались ли им. Потом чистим историю по инструкции GitHub. На будущее: секреты хранить вне репозитория, файл с ними записать в .gitignore до первого коммита. Push protection помогает, но узнаёт не всё.",
+    "checklist": [
+      "История помнит удалённое",
+      "Сначала сменить секрет",
+      "Проверить, не пользовались ли им",
+      ".gitignore и секреты отдельно"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux и сайт GitHub",
+    "steps": [
+      {
+        "command": "ssh-keygen -t ed25519",
+        "look": "Создаёт пару ключей. Придумайте фразу-пароль: без неё украденный файл ключа сразу рабочий."
+      },
+      {
+        "command": "cat ~/.ssh/id_ed25519.pub",
+        "look": "Открытый ключ. Его вставляют на GitHub: Settings → SSH and GPG keys → New SSH key. Файл без .pub никому не показывайте."
+      },
+      {
+        "command": "ssh -T git@github.com",
+        "look": "GitHub поздоровается по имени. На первый вопрос об отпечатке ответьте yes, только если он совпал с указанным в документации GitHub."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "GitHub: удалённые репозитории",
+      "url": "https://docs.github.com/en/get-started/git-basics/about-remote-repositories"
+    },
+    {
+      "title": "GitHub: SSH",
+      "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/about-ssh"
+    },
+    {
+      "title": "GitHub: создать ключ SSH",
+      "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent"
+    },
+    {
+      "title": "GitHub: удаление секретов из истории",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+    },
+    {
+      "title": "GitHub: push protection",
+      "url": "https://docs.github.com/en/code-security/concepts/secret-security/push-protection"
+    },
+    {
+      "title": "Git: switch",
+      "url": "https://git-scm.com/docs/git-switch"
+    }
+  ],
+  "checked": "2026-12-25"
+}

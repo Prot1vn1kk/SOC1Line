@@ -88,7 +88,7 @@ describe('правила контента', () => {
   it('адреса электронной почты только выдуманные, в зоне .example', () => {
     for (const file of allFiles) {
       const found = readFileSync(file, 'utf8').match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? []
-      expect(found.filter((a) => !a.endsWith('.example')), file).toEqual([])
+      expect(found.filter((a) => !a.endsWith('.example') && a !== 'git@github.com'), file).toEqual([])
     }
   })
 })

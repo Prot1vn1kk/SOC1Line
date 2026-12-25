@@ -1220,7 +1220,116 @@
     "id": "08-git",
     "title": "Git и портфолио",
     "about": "clone, commit, push, оформление разборов",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "01-git",
+        "title": "Git: история ваших файлов",
+        "skill": "Git",
+        "minutes": 45,
+        "linux": {
+          "skill": "git add, commit, log, diff",
+          "commands": [
+            {
+              "name": "git status",
+              "what": "Что изменилось",
+              "example": "git status"
+            },
+            {
+              "name": "git add",
+              "what": "Выбрать файлы для снимка",
+              "example": "git add report.md"
+            },
+            {
+              "name": "git commit -m",
+              "what": "Сделать снимок с подписью",
+              "example": "git commit -m \"Добавлен разбор SSH\""
+            },
+            {
+              "name": "git log --oneline",
+              "what": "История коротко",
+              "example": "git log --oneline"
+            },
+            {
+              "name": "git diff",
+              "what": "Что поменялось в тексте",
+              "example": "git diff"
+            },
+            {
+              "name": "git restore",
+              "what": "Вернуть файл к снимку",
+              "example": "git restore report.md"
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-github",
+        "title": "GitHub: показать работу",
+        "skill": "GitHub",
+        "minutes": 50,
+        "linux": {
+          "skill": "clone, ветки, push",
+          "commands": [
+            {
+              "name": "git clone",
+              "what": "Скачать репозиторий с историей",
+              "example": "git clone https://github.example/student/soc-notes.git"
+            },
+            {
+              "name": "git switch -c",
+              "what": "Новая ветка",
+              "example": "git switch -c fix-time"
+            },
+            {
+              "name": "git merge",
+              "what": "Влить ветку в текущую",
+              "example": "git merge fix-time"
+            },
+            {
+              "name": "git remote -v",
+              "what": "Куда отправляем",
+              "example": "git remote -v"
+            },
+            {
+              "name": "git push -u origin main",
+              "what": "Первая отправка ветки",
+              "example": "git push -u origin main"
+            },
+            {
+              "name": "git log -p",
+              "what": "История вместе с текстом правок",
+              "example": "git log -p"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-portfolio",
+        "title": "Портфолио: три разбора",
+        "skill": "Портфолио",
+        "minutes": 60,
+        "linux": {
+          "skill": "Проверка перед публикацией",
+          "commands": [
+            {
+              "name": "grep -rn",
+              "what": "Искать во всех файлах папки",
+              "example": "grep -rniE \"password|token|пароль\" ."
+            },
+            {
+              "name": "grep -L",
+              "what": "Файлы, где текста нет (в Kali)",
+              "example": "grep -L \"## Чего не знаю\" cases/*.md"
+            },
+            {
+              "name": "git remote add",
+              "what": "Подключить адрес репозитория",
+              "example": "git remote add origin https://github.example/student/soc-notes.git"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "09-interview",
