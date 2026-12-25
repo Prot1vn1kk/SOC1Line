@@ -1,0 +1,287 @@
+{
+  "quiz": [
+    {
+      "id": "pl-none",
+      "question": "re.search ничего не нашёл. Что вернётся?",
+      "options": [
+        {
+          "text": "None",
+          "why": "Поэтому дальше пишут if m:"
+        },
+        {
+          "text": "Пустая строка в кавычках",
+          "why": "Вернётся не текст, а «ничего»"
+        },
+        {
+          "text": "Число 0",
+          "why": "Число ошибок re.search не считает"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "pl-counter",
+      "question": "Какой конвейер похож на Counter?",
+      "options": [
+        {
+          "text": "sort | uniq -c",
+          "why": "Оба считают одинаковые значения"
+        },
+        {
+          "text": "head | tail",
+          "why": "Они отбирают строки по месту"
+        },
+        {
+          "text": "cat | base64 -d",
+          "why": "Это раскодирование"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "pl-order",
+      "question": "Почему правило «ошибки, потом вход» удобнее на Python?",
+      "options": [
+        {
+          "text": "Программа помнит, что было раньше",
+          "why": "Счётчик растёт строка за строкой"
+        },
+        {
+          "text": "Python всегда быстрее, чем grep",
+          "why": "На простом поиске grep быстрее"
+        },
+        {
+          "text": "grep не умеет читать журналы",
+          "why": "Умеет, но не помнит прошлые строки"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "pl-test",
+      "question": "Как проверить новую программу?",
+      "options": [
+        {
+          "text": "Запустить на маленьком журнале с известным ответом",
+          "why": "Сравните её ответ со своим"
+        },
+        {
+          "text": "Поверить, если не было ошибки в терминале",
+          "why": "Неверный ответ может быть и без ошибки"
+        },
+        {
+          "text": "Сразу поставить на рабочий сервер",
+          "why": "Сначала проверка, потом работа"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "pl-parts",
+      "title": "Строка программы и её дело",
+      "intro": "Соедините.",
+      "pairs": [
+        {
+          "left": "with open(\"a.log\") as f:",
+          "right": "Открыть файл",
+          "hint": "Самое начало.",
+          "why": "закроется сам"
+        },
+        {
+          "left": "for line in f:",
+          "right": "Взять строки по одной",
+          "hint": "Цикл.",
+          "why": "даже гигабайтный файл не займёт память"
+        },
+        {
+          "left": "re.search(…)",
+          "right": "Найти кусок по шаблону",
+          "hint": "Как grep -oE.",
+          "why": "вернёт None, если не нашёл"
+        },
+        {
+          "left": "fails[ip] += 1",
+          "right": "Прибавить к счётчику",
+          "hint": "Counter.",
+          "why": "новый ключ начнётся с нуля"
+        },
+        {
+          "left": "line.strip()",
+          "right": "Убрать перевод строки",
+          "hint": "Конец строки.",
+          "why": "иначе между строками будут пустые"
+        }
+      ]
+    },
+    {
+      "type": "order",
+      "id": "pl-order-code",
+      "title": "Соберите правило",
+      "intro": "Программа считает ошибки по адресам и печатает самый частый. Расставьте строки.",
+      "items": [
+        {
+          "text": "from collections import Counter",
+          "why": "Подключить модуль"
+        },
+        {
+          "text": "fails = Counter()",
+          "why": "Создать пустой счётчик до цикла"
+        },
+        {
+          "text": "for line in open(\"auth.log\"):",
+          "why": "Читать строки"
+        },
+        {
+          "text": "if \"Failed\" in line:",
+          "why": "Нужны только ошибки"
+        },
+        {
+          "text": "fails[line.split()[-1]] += 1",
+          "why": "Последнее слово строки — адрес"
+        },
+        {
+          "text": "print(fails.most_common(1))",
+          "why": "Печать после цикла, когда всё посчитано"
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Четыре программы\n\n```flow\nread.py | Печатает удачные входы\ntop.py | Считает ошибки по адресам\nalert.py | Правило: 5 ошибок, потом вход\ngap.py | Разница между двумя временами\n```\n\n**Честно об имитации:** терминал на сайте не выполняет Python. Он показывает вывод, который эти программы дали в настоящем Python. Изменить программу и увидеть новый ответ можно в вашей Kali.\n\n## Задача\n\nПроверьте программы так, как проверяют чужой код: сначала прочитать, потом сравнить ответ с командами, которым вы уже доверяете.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/py",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/py/auth.log": "2026-12-22T04:10:09Z srv-web sshd: Failed password for root from 198.51.100.77\n2026-12-22T04:11:09Z srv-web sshd: Failed password for root from 198.51.100.77\n2026-12-22T04:12:09Z srv-web sshd: Failed password for root from 198.51.100.77\n2026-12-22T04:13:09Z srv-web sshd: Failed password for root from 198.51.100.77\n2026-12-22T04:14:09Z srv-web sshd: Failed password for root from 198.51.100.77\n2026-12-22T04:15:09Z srv-web sshd: Failed password for root from 198.51.100.77\n2026-12-22T04:16:09Z srv-web sshd: Failed password for root from 198.51.100.77\n2026-12-22T04:17:09Z srv-web sshd: Failed password for root from 198.51.100.77\n2026-12-22T05:00:44Z srv-web sshd: Failed password for lapina from 203.0.113.50\n2026-12-22T05:01:44Z srv-web sshd: Failed password for lapina from 203.0.113.50\n2026-12-22T05:02:44Z srv-web sshd: Failed password for lapina from 203.0.113.50\n2026-12-22T05:03:44Z srv-web sshd: Failed password for lapina from 203.0.113.50\n2026-12-22T05:04:44Z srv-web sshd: Failed password for lapina from 203.0.113.50\n2026-12-22T05:05:44Z srv-web sshd: Failed password for lapina from 203.0.113.50\n2026-12-22T05:07:02Z srv-web sshd: Accepted password for lapina from 203.0.113.50\n2026-12-22T05:30:10Z srv-web sshd: Failed password for gromov from 192.168.10.52\n2026-12-22T05:30:31Z srv-web sshd: Accepted password for gromov from 192.168.10.52",
+        "/home/kali/py/read.py": "with open(\"auth.log\") as f:\n    for line in f:\n        if \"Accepted\" in line:\n            print(line.strip())",
+        "/home/kali/py/top.py": "import re\nfrom collections import Counter\n\nfails = Counter()\nwith open(\"auth.log\") as f:\n    for line in f:\n        m = re.search(r\"Failed password for (\\w+) from (\\S+)\", line)\n        if m:\n            fails[m.group(2)] += 1\n\nfor ip, n in fails.most_common(3):\n    print(n, ip)",
+        "/home/kali/py/alert.py": "import re\nfrom collections import Counter\n\nLIMIT = 5\nfails = Counter()\n\nwith open(\"auth.log\") as f:\n    for line in f:\n        user, ip = re.search(r\"for (\\w+) from (\\S+)\", line).groups()\n        if \"Failed\" in line:\n            fails[ip] += 1\n        elif fails[ip] >= LIMIT:\n            print(f\"ТРЕВОГА: {ip} вошёл как {user} после {fails[ip]} ошибок\")",
+        "/home/kali/py/gap.py": "from datetime import datetime\n\na = datetime.fromisoformat(\"2026-12-22T09:13:03+03:00\")\nb = datetime.fromisoformat(\"2026-12-22T06:12:58+00:00\")\nprint(a - b)"
+      },
+      "commands": {
+        "python3 read.py": "2026-12-22T05:07:02Z srv-web sshd: Accepted password for lapina from 203.0.113.50\n2026-12-22T05:30:31Z srv-web sshd: Accepted password for gromov from 192.168.10.52",
+        "python3 top.py": "8 198.51.100.77\n6 203.0.113.50\n1 192.168.10.52",
+        "python3 alert.py": "ТРЕВОГА: 203.0.113.50 вошёл как lapina после 6 ошибок",
+        "python3 gap.py": "0:00:05"
+      }
+    },
+    "missions": [
+      {
+        "id": "p2-read",
+        "task": "Прочитайте read.py и запустите.",
+        "hint": "cat read.py; python3 read.py",
+        "solution": "cat read.py; python3 read.py",
+        "check": {
+          "match": "Accepted password for lapina[^\\n]*\\n[^\\n]*Accepted password for gromov"
+        },
+        "why": "Четыре строки кода сделали то же, что grep Accepted auth.log."
+      },
+      {
+        "id": "p2-top",
+        "task": "Запустите top.py.",
+        "hint": "python3 top.py",
+        "solution": "python3 top.py",
+        "check": {
+          "match": "^8 198\\.51\\.100\\.77\\n6 203\\.0\\.113\\.50\\n1 192\\.168\\.10\\.52$"
+        },
+        "why": "Три адреса по убыванию.",
+        "repeat": true
+      },
+      {
+        "id": "p2-same",
+        "task": "Проверьте её: получите те же числа конвейером из grep, awk, sort и uniq.",
+        "hint": "grep Failed auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn",
+        "solution": "grep Failed auth.log | awk '{print $NF}' | sort | uniq -c | sort -rn",
+        "check": {
+          "command": "uniq",
+          "match": "8 198\\.51\\.100\\.77\\n\\s+6 203\\.0\\.113\\.50\\n\\s+1 192\\.168\\.10\\.52"
+        },
+        "why": "Числа совпали. Два разных способа дали один ответ — программе можно верить.",
+        "repeat": true
+      },
+      {
+        "id": "p2-code",
+        "task": "Прочитайте alert.py: где в ней порог?",
+        "hint": "grep LIMIT alert.py",
+        "solution": "grep -n LIMIT alert.py",
+        "check": {
+          "match": "4:LIMIT = 5\\n\\d+:[^\\n]*>= LIMIT"
+        },
+        "why": "Порог вынесен наверх с понятным именем: поменять его можно в одном месте."
+      },
+      {
+        "id": "p2-alert",
+        "task": "Запустите alert.py и сохраните ответ в alerts.txt.",
+        "hint": "python3 alert.py > alerts.txt",
+        "solution": "python3 alert.py > alerts.txt",
+        "check": {
+          "file": {
+            "path": "/home/kali/py/alerts.txt",
+            "has": "203.0.113.50 вошёл как lapina после 6 ошибок"
+          }
+        },
+        "why": "Одна тревога. У 198.51.100.77 ошибок больше, но входа не было, а Громов ошибся один раз.",
+        "repeat": true
+      },
+      {
+        "id": "p2-gap",
+        "task": "Запустите gap.py. Сколько прошло между записью фаервола и записью Windows?",
+        "hint": "python3 gap.py",
+        "solution": "python3 gap.py",
+        "check": {
+          "match": "^0:00:05$"
+        },
+        "why": "Пять секунд — ответ из урока 7.1. Python сам учёл часовые пояса."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните коллеге, как работает правило «пять ошибок, потом вход» на Python.",
+    "reference": "Программа читает журнал строка за строкой. Шаблоном re достаёт имя и адрес. Если в строке Failed, прибавляет единицу в счётчик этого адреса. Если Accepted, смотрит, сколько ошибок уже накопил адрес: пять и больше — печатает тревогу. Важен порядок, счётчик помнит прошлое. Проверяю программу на маленьком журнале и сравниваю с grep и uniq.",
+    "checklist": [
+      "Чтение по строкам",
+      "re достаёт имя и адрес",
+      "Counter помнит прошлые ошибки",
+      "Проверка на известном ответе"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "nano top.py",
+        "look": "Перенесите программу из урока и запустите на своём журнале. Нет auth.log? Сделайте его: journalctl -u ssh > auth.log"
+      },
+      {
+        "command": "python3 top.py",
+        "look": "Поменяйте most_common(3) на most_common(1) и сравните."
+      },
+      {
+        "command": "git add top.py && git commit -m \"Подсчёт ошибок входа\"",
+        "look": "В своём репозитории: программа — тоже часть портфолио."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Python: модуль re",
+      "url": "https://docs.python.org/3/library/re.html"
+    },
+    {
+      "title": "Python: Counter",
+      "url": "https://docs.python.org/3/library/collections.html"
+    },
+    {
+      "title": "Python: datetime",
+      "url": "https://docs.python.org/3/library/datetime.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

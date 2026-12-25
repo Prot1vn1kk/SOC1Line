@@ -1,0 +1,293 @@
+{
+  "quiz": [
+    {
+      "id": "py-int",
+      "question": "Что напечатает print(\"5\" + \"5\")?",
+      "options": [
+        {
+          "text": "55",
+          "why": "Это текст, плюс его склеивает"
+        },
+        {
+          "text": "10",
+          "why": "Так было бы у чисел: 5 + 5"
+        },
+        {
+          "text": "Ошибку TypeError",
+          "why": "Два текста складывать можно"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-ind",
+      "question": "Зачем в Python отступы?",
+      "options": [
+        {
+          "text": "Показывают, что входит в if или for",
+          "why": "Без них программа не запустится"
+        },
+        {
+          "text": "Только для красоты, их можно не ставить",
+          "why": "Python выдаст IndentationError"
+        },
+        {
+          "text": "Чтобы программа работала быстрее",
+          "why": "На скорость не влияют"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-err",
+      "question": "С какого места читать сообщение об ошибке?",
+      "options": [
+        {
+          "text": "С последней строки",
+          "why": "Там вид ошибки, выше — номер строки"
+        },
+        {
+          "text": "С первой строки, она самая важная",
+          "why": "Первая строка всегда одинакова"
+        },
+        {
+          "text": "Не читать, а запустить ещё раз",
+          "why": "Ошибка повторится"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "py-f",
+      "question": "Чем заменить {n} в print(\"Всего {n}\"), чтобы увидеть число?",
+      "options": [
+        {
+          "text": "Поставить f перед кавычками",
+          "why": "f\"Всего {n}\" подставит значение"
+        },
+        {
+          "text": "Написать $n, как в bash",
+          "why": "В Python знак $ не нужен"
+        },
+        {
+          "text": "Убрать кавычки вокруг всего текста",
+          "why": "Python примет слова за имена переменных"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "cases",
+      "id": "py-read",
+      "title": "Что напечатает программа",
+      "intro": "Выполните её в уме.",
+      "questions": [
+        {
+          "id": "py-c-if",
+          "situation": "failed = 5\nif failed > 5:\n    print(\"Проверить\")\nelse:\n    print(\"Норма\")",
+          "question": "Что появится на экране?",
+          "options": [
+            {
+              "text": "Норма",
+              "why": "5 не больше 5, сработает else"
+            },
+            {
+              "text": "Проверить",
+              "why": "Для этого нужно строго больше 5"
+            },
+            {
+              "text": "Проверить и Норма",
+              "why": "Выполняется только одна ветка"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "py-c-for",
+          "situation": "ports = [22, 3389]\nfor p in ports:\n    print(\"Порт\", p)",
+          "question": "Сколько строк напечатает цикл?",
+          "options": [
+            {
+              "text": "2",
+              "why": "По одной на каждый порт из списка"
+            },
+            {
+              "text": "1",
+              "why": "Цикл проходит весь список"
+            },
+            {
+              "text": "3389",
+              "why": "Это значение, а не число строк"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "type": "order",
+      "id": "py-order",
+      "title": "Соберите программу",
+      "intro": "Она должна напечатать только внешние адреса. Расставьте строки. Отступы убраны, вернёте их в Kali.",
+      "items": [
+        {
+          "text": "ips = [\"192.168.10.50\", \"203.0.113.80\"]",
+          "why": "Сначала данные"
+        },
+        {
+          "text": "for ip in ips:",
+          "why": "Берём адреса по одному"
+        },
+        {
+          "text": "if not ip.startswith(\"192.168.\"):",
+          "why": "Внутри цикла — условие"
+        },
+        {
+          "text": "print(ip)",
+          "why": "Внутри условия — действие"
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Читаем и запускаем\n\n```flow\ncat hello.py | Сначала прочитать\nПредсказать | Что она напечатает?\npython3 hello.py | Проверить себя\n```\n\n**Честно об имитации:** терминал на сайте не выполняет Python. Он показывает вывод, который эти программы дали в настоящем Python. Изменить программу и увидеть новый ответ можно в вашей Kali.\n\n## Задача\n\nВ папке `py` пять маленьких программ, одна с ошибкой. Перед каждым запуском прочитайте файл и угадайте ответ. Именно так и учатся.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/py",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/py/hello.py": "name = \"Вера\"\ncount = 3\nprint(\"Привет,\", name)\nprint(f\"Тревог: {count}\")\nprint(count + 2)",
+        "/home/kali/py/types.py": "port = \"443\"\nprint(port + \"1\")\nprint(int(port) + 1)",
+        "/home/kali/py/check.py": "failed = 7\nlimit = 5\n\nif failed > limit:\n    print(\"Проверить\")\nelse:\n    print(\"Норма\")",
+        "/home/kali/py/loop.py": "ips = [\"192.168.10.50\", \"203.0.113.80\", \"192.168.10.52\"]\n\nfor ip in ips:\n    if ip.startswith(\"192.168.\"):\n        print(ip, \"свой\")\n    else:\n        print(ip, \"внешний\")",
+        "/home/kali/py/broken.py": "count = \"5\"\nlimit = 3\nif count > limit:\n    print(\"Много\")"
+      },
+      "commands": {
+        "python3 hello.py": "Привет, Вера\nТревог: 3\n5",
+        "python3 types.py": "4431\n444",
+        "python3 check.py": "Проверить",
+        "python3 loop.py": "192.168.10.50 свой\n203.0.113.80 внешний\n192.168.10.52 свой",
+        "python3 broken.py": "4431\n444\nTraceback (most recent call last):\n  File \"/home/kali/py/broken.py\", line 3, in <module>\n    if count > limit:\nTypeError: '>' not supported between instances of 'str' and 'int'"
+      }
+    },
+    "missions": [
+      {
+        "id": "p1-cat",
+        "task": "Прочитайте hello.py.",
+        "hint": "cat hello.py",
+        "solution": "cat hello.py",
+        "check": {
+          "out": "print(f\"Тревог: {count}\")"
+        },
+        "why": "Две переменные, три печати. Какой будет третья строка вывода?"
+      },
+      {
+        "id": "p1-run",
+        "task": "Запустите её.",
+        "hint": "python3 и имя файла.",
+        "solution": "python3 hello.py",
+        "check": {
+          "match": "Тревог: 3\\n5$",
+          "command": "^python3"
+        },
+        "why": "Последняя строка — 5: числа сложились.",
+        "repeat": true
+      },
+      {
+        "id": "p1-types",
+        "task": "Прочитайте types.py и запустите.",
+        "hint": "cat types.py; python3 types.py",
+        "solution": "cat types.py; python3 types.py",
+        "check": {
+          "match": "4431\\n444$"
+        },
+        "why": "Текст склеился, число посчиталось. Самая частая ловушка новичка.",
+        "repeat": true
+      },
+      {
+        "id": "p1-loop",
+        "task": "Запустите loop.py: она отделяет свои адреса от внешних.",
+        "hint": "python3 loop.py",
+        "solution": "python3 loop.py",
+        "check": {
+          "out": "203.0.113.80 внешний"
+        },
+        "why": "Цикл прошёл три адреса, условие отметило чужой."
+      },
+      {
+        "id": "p1-ext",
+        "task": "Передайте её вывод в grep и оставьте только внешние.",
+        "hint": "Через знак |",
+        "solution": "python3 loop.py | grep внешний",
+        "check": {
+          "match": "^203\\.0\\.113\\.80 внешний$"
+        },
+        "why": "Программы Python работают в конвейере наравне с командами Linux.",
+        "repeat": true
+      },
+      {
+        "id": "p1-err",
+        "task": "Запустите broken.py и прочитайте последнюю строку ошибки.",
+        "hint": "python3 broken.py",
+        "solution": "python3 broken.py",
+        "check": {
+          "match": "line 3[\\s\\S]*TypeError: '>' not supported"
+        },
+        "why": "Строка 3: сравнили текст с числом."
+      },
+      {
+        "id": "p1-line",
+        "task": "Покажите строку 1 файла broken.py, где лежит причина.",
+        "hint": "head -n 1",
+        "solution": "head -n 1 broken.py",
+        "check": {
+          "match": "^count = \"5\"$"
+        },
+        "why": "Кавычки сделали пятёрку текстом. Исправление: count = 5 или int(count). Исправьте файл в Kali."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните, чем Python отличается от bash и что такое типы.",
+    "reference": "bash удобен, чтобы соединять готовые команды, а Python — чтобы обрабатывать данные: списки, проверки, отчёты. Блоки в Python отмечают отступом. У значений есть типы: текст в кавычках и числа. Из журнала всё приходит текстом, поэтому перед сравнением пишу int(). Если программа упала, читаю последнюю строку ошибки и номер строки.",
+    "checklist": [
+      "Когда bash, когда Python",
+      "Отступы вместо fi и done",
+      "Текст и число, int()",
+      "Ошибку читают с конца"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "python3 -c \"print(2 + 2)\"",
+        "look": "4. Python в Kali уже установлен."
+      },
+      {
+        "command": "nano hello.py",
+        "look": "Наберите программу из урока руками, не копируя. Потом python3 hello.py"
+      },
+      {
+        "command": "python3",
+        "look": "Режим вопрос-ответ: наберите int(\"443\") + 1 и нажмите Enter. Выход — exit()"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Python: введение",
+      "url": "https://docs.python.org/3/tutorial/introduction.html"
+    },
+    {
+      "title": "Python: ввод и вывод",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

@@ -1341,6 +1341,85 @@
     "id": "10-next",
     "title": "Дальше",
     "about": "Python, CTF",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "01-python",
+        "title": "Python: первые программы",
+        "skill": "Основы Python",
+        "minutes": 50,
+        "linux": {
+          "skill": "Запуск программ Python",
+          "commands": [
+            {
+              "name": "python3 файл.py",
+              "what": "Выполнить программу",
+              "example": "python3 hello.py"
+            },
+            {
+              "name": "python3",
+              "what": "Режим вопрос-ответ, выход — exit()",
+              "example": "python3"
+            },
+            {
+              "name": "python3 -m venv",
+              "what": "Отдельная папка для библиотек",
+              "example": "python3 -m venv ~/venv"
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-python-logs",
+        "title": "Python разбирает журналы",
+        "skill": "Python для журналов",
+        "minutes": 55,
+        "linux": {
+          "skill": "Свои программы для журналов",
+          "commands": [
+            {
+              "name": "python3 top.py",
+              "what": "Программа для журнала вместо длинного конвейера",
+              "example": "python3 top.py"
+            },
+            {
+              "name": "python3 x.py > отчёт",
+              "what": "Сохранить вывод программы",
+              "example": "python3 alert.py > alerts.txt"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-ctf",
+        "title": "CTF и план на полгода",
+        "skill": "CTF и план",
+        "minutes": 60,
+        "linux": {
+          "skill": "Мини-CTF: все команды курса",
+          "commands": [
+            {
+              "name": "ls -la",
+              "what": "Показать скрытое",
+              "example": "ls -la"
+            },
+            {
+              "name": "find . -name",
+              "what": "Искать в глубине",
+              "example": "find . -name \"*.key\""
+            },
+            {
+              "name": "base64 -d",
+              "what": "Раскодировать",
+              "example": "base64 -d note.txt"
+            },
+            {
+              "name": "strings",
+              "what": "Текст внутри двоичного файла (в Kali)",
+              "example": "strings program | grep SOC"
+            }
+          ]
+        }
+      }
+    ]
   }
 ]

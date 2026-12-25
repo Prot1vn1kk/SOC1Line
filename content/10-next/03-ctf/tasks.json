@@ -1,0 +1,464 @@
+{
+  "quiz": [
+    {
+      "id": "ct-first",
+      "question": "С чего новичку SOC лучше начать?",
+      "options": [
+        {
+          "text": "Bandit и задачи Forensics",
+          "why": "Терминал и журналы — ежедневная работа L1"
+        },
+        {
+          "text": "Взлом сайтов знакомых для тренировки",
+          "why": "Без разрешения это незаконно"
+        },
+        {
+          "text": "Самые трудные задачи Pwn",
+          "why": "Они нужны другой профессии"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ct-perm",
+      "question": "Друг попросил проверить на прочность сайт своей работы. Что ответить?",
+      "options": [
+        {
+          "text": "Нужно письменное разрешение владельца",
+          "why": "Друг не владелец сайта"
+        },
+        {
+          "text": "Можно, раз друг там работает",
+          "why": "Он не вправе это разрешить"
+        },
+        {
+          "text": "Можно, если ничего не ломать",
+          "why": "Закон смотрит на разрешение, а не на ущерб"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ct-stuck",
+      "question": "Вы два часа сидите над задачей. Что полезнее?",
+      "options": [
+        {
+          "text": "Взять подсказку, потом решить заново самому",
+          "why": "Учит повторение с пониманием"
+        },
+        {
+          "text": "Сидеть до победы, даже если уйдёт неделя",
+          "why": "Время уйдёт, а нового не узнаете"
+        },
+        {
+          "text": "Скопировать флаг и перейти к следующей",
+          "why": "Очки будут, а навыка нет"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ct-mal",
+      "question": "Скачали дело с трафиком и файлами. Где открывать?",
+      "options": [
+        {
+          "text": "В виртуальной машине",
+          "why": "Внутри может быть настоящий вирус"
+        },
+        {
+          "text": "На рабочем ноутбуке",
+          "why": "Там чужие данные и рабочая сеть"
+        },
+        {
+          "text": "На телефоне: он не заразится",
+          "why": "Телефон тоже не место для таких файлов"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "ct-what",
+      "title": "Какой инструмент взять",
+      "intro": "Соедините задачу CTF и первый шаг.",
+      "pairs": [
+        {
+          "left": "Строка с == в конце",
+          "right": "base64 -d",
+          "hint": "Знаки равенства.",
+          "why": "частая метка Base64"
+        },
+        {
+          "left": "Файл .pcap",
+          "right": "tshark",
+          "hint": "Запись трафика.",
+          "why": "начните с conv,ip"
+        },
+        {
+          "left": "Папка кажется пустой",
+          "right": "ls -la",
+          "hint": "Точка в начале имени.",
+          "why": "покажет скрытые файлы"
+        },
+        {
+          "left": "Файл logo.png не открывается",
+          "right": "file",
+          "hint": "Первые байты.",
+          "why": "назовёт настоящий формат"
+        },
+        {
+          "left": "События Windows в JSON",
+          "right": "jq",
+          "hint": "Модуль 6.",
+          "why": "select отберёт нужные"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "ct-ethics",
+      "title": "Можно или нельзя",
+      "intro": "Решите, законно ли это.",
+      "questions": [
+        {
+          "id": "ct-c-own",
+          "situation": "Вы запускаете nmap против своей виртуалки в домашней сети.",
+          "question": "Можно?",
+          "options": [
+            {
+              "text": "Да, это своя машина",
+              "why": "Хозяин и проверяющий — один человек"
+            },
+            {
+              "text": "Нет, сканировать нельзя никогда",
+              "why": "Своё — можно"
+            },
+            {
+              "text": "Только с разрешения интернет-провайдера",
+              "why": "Трафик не выходит из домашней сети"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ct-c-shop",
+          "situation": "В форме магазина вы заметили странную ошибку и хотите попробовать «ещё пару кавычек».",
+          "question": "Можно?",
+          "options": [
+            {
+              "text": "Нет, разрешения нет",
+              "why": "Даже безобидная проверка — чужая система"
+            },
+            {
+              "text": "Да, если потом сообщить владельцу",
+              "why": "Разрешение берут до, а не после"
+            },
+            {
+              "text": "Да, ведь форма открыта для всех",
+              "why": "Открытая форма — не приглашение"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Мини-CTF\n\nСемь флагов вида `SOC{...}`. На каждый — одно умение из курса:\n\n```flow\nФайлы | Скрытое и глубокое\nКодировки | Base64\nЖурналы | grep, awk, jq\nТрафик | tshark\n```\n\nСначала попробуйте без подсказки. Подсказка снижает оценку, но не прогресс.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/ctf",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/ctf/readme.txt": "Флаги ищите сами. Первый совсем рядом.",
+        "/home/kali/ctf/.flag": "SOC{tochka_pryachet_fail}",
+        "/home/kali/ctf/note.txt": "U09De2Jhc2U2NF9uZV9zaGlmcn0K",
+        "/home/kali/ctf/box/a/b/c/secret.key": "SOC{find_nahodit_vsyo}",
+        "/home/kali/ctf/box/a/readme.md": "пусто",
+        "/home/kali/ctf/box/d/old.log": "пусто",
+        "/home/kali/ctf/access.log": "192.0.2.1 - - [22/Dec/2026:10:01:00 +0300] \"GET /catalog HTTP/1.1\" 200 5120 \"Mozilla/5.0\"\n192.0.2.2 - - [22/Dec/2026:10:02:00 +0300] \"GET /catalog HTTP/1.1\" 200 5120 \"Mozilla/5.0\"\n192.0.2.3 - - [22/Dec/2026:10:03:00 +0300] \"GET /catalog HTTP/1.1\" 200 5120 \"Mozilla/5.0\"\n192.0.2.4 - - [22/Dec/2026:10:04:00 +0300] \"GET /catalog HTTP/1.1\" 200 5120 \"Mozilla/5.0\"\n192.0.2.5 - - [22/Dec/2026:10:05:00 +0300] \"GET /catalog HTTP/1.1\" 200 5120 \"Mozilla/5.0\"\n192.0.2.6 - - [22/Dec/2026:10:06:00 +0300] \"GET /catalog HTTP/1.1\" 200 5120 \"Mozilla/5.0\"\n198.51.100.23 - - [22/Dec/2026:11:00:00 +0300] \"GET /admin0 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:01:00 +0300] \"GET /admin1 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:02:00 +0300] \"GET /admin2 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:03:00 +0300] \"GET /admin3 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:04:00 +0300] \"GET /admin4 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:05:00 +0300] \"GET /admin5 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:06:00 +0300] \"GET /admin6 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:07:00 +0300] \"GET /admin7 HTTP/1.1\" 404 210 \"SOC{404_vydaet_skaner}\"\n198.51.100.23 - - [22/Dec/2026:11:08:00 +0300] \"GET /admin8 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:09:00 +0300] \"GET /admin9 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:10:00 +0300] \"GET /admin10 HTTP/1.1\" 404 210 \"scan/1.0\"\n198.51.100.23 - - [22/Dec/2026:11:11:00 +0300] \"GET /admin11 HTTP/1.1\" 404 210 \"scan/1.0\"",
+        "/home/kali/ctf/events.json": "{\"EventID\":4624,\"Computer\":\"WS-05\",\"TargetUserName\":\"orlova\",\"LogonType\":2}\n{\"EventID\":4624,\"Computer\":\"WS-07\",\"TargetUserName\":\"gromov\",\"LogonType\":2}\n{\"EventID\":4624,\"Computer\":\"SRV-FILES\",\"TargetUserName\":\"orlova\",\"LogonType\":3}\n{\"EventID\":4624,\"Computer\":\"DC-01\",\"TargetUserName\":\"SOC{rdp_eto_tip_10}\",\"LogonType\":10}\n{\"EventID\":4625,\"Computer\":\"WS-07\",\"TargetUserName\":\"gromov\",\"LogonType\":7}",
+        "/home/kali/ctf/day.pcap": "pcap (двоичный файл, читайте через tshark -r)",
+        "/home/kali/ctf/locked.sh": "#!/bin/bash\necho \"SOC{prava_reshayut}\""
+      },
+      "access": {
+        "/home/kali/ctf/locked.sh": "600 kali kali"
+      },
+      "captures": {
+        "/home/kali/ctf/day.pcap": [
+          {
+            "frame.time_relative": "0.000000",
+            "frame.len": "70",
+            "frame.protocols": "eth:ethertype:ip:udp:dns",
+            "ip.src": "192.168.10.50",
+            "ip.dst": "192.168.10.1",
+            "_ws.col.protocol": "DNS",
+            "_ws.col.info": "Standard query 0x1a2b A tea.example",
+            "udp.srcport": "50000",
+            "udp.dstport": "53",
+            "dns.qry.name": "tea.example"
+          },
+          {
+            "frame.time_relative": "0.020000",
+            "frame.len": "90",
+            "frame.protocols": "eth:ethertype:ip:udp:dns",
+            "ip.src": "192.168.10.1",
+            "ip.dst": "192.168.10.50",
+            "_ws.col.protocol": "DNS",
+            "_ws.col.info": "Standard query response 0x1a2b A tea.example A 192.168.20.10",
+            "udp.srcport": "53",
+            "udp.dstport": "50000",
+            "dns.qry.name": "tea.example",
+            "dns.a": "192.168.20.10"
+          },
+          {
+            "frame.time_relative": "1.000000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.50",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "50001 → 80 [SYN] Len=0",
+            "tcp.srcport": "50001",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "1.010000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.50",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "80 → 50001 [SYN, ACK] Len=0",
+            "tcp.srcport": "80",
+            "tcp.dstport": "50001",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "1.020000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.50",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "50001 → 80 [ACK] Len=0",
+            "tcp.srcport": "50001",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "1.100000",
+            "frame.len": "300",
+            "frame.protocols": "eth:ethertype:ip:tcp:http",
+            "ip.src": "192.168.10.50",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "HTTP",
+            "_ws.col.info": "GET / HTTP/1.1",
+            "tcp.srcport": "50001",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1",
+            "http.request.method": "GET",
+            "http.request.uri": "/",
+            "http.host": "tea.example",
+            "http.user_agent": "Mozilla/5.0"
+          },
+          {
+            "frame.time_relative": "3.000000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.50",
+            "ip.dst": "203.0.113.80",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "50002 → 80 [SYN] Len=0",
+            "tcp.srcport": "50002",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "3.010000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "203.0.113.80",
+            "ip.dst": "192.168.10.50",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "80 → 50002 [SYN, ACK] Len=0",
+            "tcp.srcport": "80",
+            "tcp.dstport": "50002",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "3.020000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.50",
+            "ip.dst": "203.0.113.80",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "50002 → 80 [ACK] Len=0",
+            "tcp.srcport": "50002",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "3.100000",
+            "frame.len": "300",
+            "frame.protocols": "eth:ethertype:ip:tcp:http",
+            "ip.src": "192.168.10.50",
+            "ip.dst": "203.0.113.80",
+            "_ws.col.protocol": "HTTP",
+            "_ws.col.info": "POST /gate HTTP/1.1",
+            "tcp.srcport": "50002",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1",
+            "http.request.method": "POST",
+            "http.request.uri": "/gate",
+            "http.host": "cdn-tea.example",
+            "http.user_agent": "U09De21heWFrX25haWRlbn0K"
+          }
+        ]
+      }
+    },
+    "missions": [
+      {
+        "id": "c-hidden",
+        "task": "Флаг 1. Он в этой папке, но обычный ls его не видит.",
+        "hint": "ls -a, потом cat.",
+        "solution": "ls -a; cat .flag",
+        "check": {
+          "out": "SOC{tochka_pryachet_fail}"
+        },
+        "why": "Точка в начале имени прячет файл. Урок 0.3."
+      },
+      {
+        "id": "c-b64",
+        "task": "Флаг 2. В note.txt странные буквы.",
+        "hint": "base64 -d",
+        "solution": "base64 -d note.txt",
+        "check": {
+          "out": "SOC{base64_ne_shifr}",
+          "command": "base64"
+        },
+        "why": "Запись, а не шифр: ключ не нужен. Урок 2.4.",
+        "repeat": true
+      },
+      {
+        "id": "c-find",
+        "task": "Флаг 3. Где-то в папке box лежит файл .key.",
+        "hint": "find box -name \"*.key\", потом cat с этим путём.",
+        "solution": "cat $(find box -name \"*.key\")",
+        "check": {
+          "out": "SOC{find_nahodit_vsyo}"
+        },
+        "why": "Подстановка $( ) передала путь прямо в cat. Урок 5.4.",
+        "repeat": true
+      },
+      {
+        "id": "c-exec",
+        "task": "Флаг 4. Программа locked.sh не запускается. Исправьте и запустите.",
+        "hint": "chmod +x, потом ./locked.sh",
+        "solution": "chmod +x locked.sh && ./locked.sh",
+        "check": {
+          "out": "SOC{prava_reshayut}",
+          "command": "locked"
+        },
+        "why": "Не хватало буквы x. Скрипт перед запуском вы, конечно, прочитали. Урок 0.5."
+      },
+      {
+        "id": "c-log",
+        "task": "Флаг 5. В access.log один адрес получил много ответов 404. Флаг в одной из его строк.",
+        "hint": "grep 404 access.log | grep SOC",
+        "solution": "grep 404 access.log | grep -o \"SOC{[^\\\"]*}\"",
+        "check": {
+          "out": "SOC{404_vydaet_skaner}"
+        },
+        "why": "Много 404 подряд — перебор адресов сайта. Модуль 3.",
+        "repeat": true
+      },
+      {
+        "id": "c-jq",
+        "task": "Флаг 6. В events.json найдите вход по RDP.",
+        "hint": "LogonType равен 10.",
+        "solution": "jq -r 'select(.LogonType == 10) | .TargetUserName' events.json",
+        "check": {
+          "out": "SOC{rdp_eto_tip_10}"
+        },
+        "why": "Тип 10 — удалённый рабочий стол. Урок 6.2.",
+        "repeat": true
+      },
+      {
+        "id": "c-pcap",
+        "task": "Флаг 7. В day.pcap кто-то отправил запрос POST со странным User-Agent. Раскодируйте его.",
+        "hint": "-Y \"http.request.method == POST\" -T fields -e http.user_agent, потом | base64 -d",
+        "solution": "tshark -r day.pcap -Y \"http.request.method == POST\" -T fields -e http.user_agent | base64 -d",
+        "check": {
+          "out": "SOC{mayak_naiden}"
+        },
+        "why": "Семь из семи. Вы прошли курс: от первого ls до разбора трафика.",
+        "repeat": true
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Расскажите, как вы учитесь дальше после курса.",
+    "reference": "Каждый день полчаса практики. Сначала Bandit, чтобы терминал был привычным. Потом расследования для защитников и свой разбор каждого дела. Дома ставлю Wazuh и пишу правила обнаружения. Если застрял, беру одну подсказку, а после решения повторяю сам. Проверяю только свои машины и учебные площадки. Лучшие разборы — на GitHub.",
+    "checklist": [
+      "Регулярная практика",
+      "Конкретные площадки",
+      "Следующий шаг — SIEM",
+      "Только с разрешением"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "ssh -p 2220 -l bandit0 bandit.labs.overthewire.org",
+        "look": "Первый уровень Bandit. Пароль указан на странице игры overthewire.org/wargames/bandit."
+      },
+      {
+        "command": "sudo apt install -y wireshark jq gawk",
+        "look": "Всё, чем вы пользовались в курсе. Обычно в Kali это уже стоит."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "OverTheWire: Bandit",
+      "url": "https://overthewire.org/wargames/bandit/"
+    },
+    {
+      "title": "TryHackMe",
+      "url": "https://tryhackme.com/"
+    },
+    {
+      "title": "Blue Team Labs Online",
+      "url": "https://blueteamlabs.online/"
+    },
+    {
+      "title": "CyberDefenders",
+      "url": "https://cyberdefenders.org/"
+    },
+    {
+      "title": "Wazuh: документация",
+      "url": "https://documentation.wazuh.com/current/index.html"
+    },
+    {
+      "title": "Sigma: правила",
+      "url": "https://sigmahq.io/docs/basics/rules.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}
