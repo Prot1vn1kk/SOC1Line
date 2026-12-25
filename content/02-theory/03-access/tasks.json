@@ -1,0 +1,309 @@
+{
+  "quiz": [
+    {
+      "id": "acc-diff",
+      "question": "Сотрудник верно ввёл пароль, но система не дала открыть папку директора. Что сработало?",
+      "options": [
+        {
+          "text": "Авторизация",
+          "why": "Личность подтверждена, а прав на папку нет"
+        },
+        {
+          "text": "Аутентификация",
+          "why": "Она уже прошла успешно: пароль верный"
+        },
+        {
+          "text": "Идентификация пользователя по имени",
+          "why": "Имя система узнала ещё до пароля"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "acc-mfa",
+      "question": "Где здесь два разных фактора?",
+      "options": [
+        {
+          "text": "Пароль и код из приложения",
+          "why": "«Знаю» и «есть»: украсть нужно и то и другое"
+        },
+        {
+          "text": "Пароль и девичья фамилия матери",
+          "why": "Оба фактора — «знаю»"
+        },
+        {
+          "text": "Отпечаток пальца и скан лица",
+          "why": "Оба фактора — «кто я есть»"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "acc-nist",
+      "question": "Что советует сейчас NIST?",
+      "options": [
+        {
+          "text": "Проверять пароль по списку утёкших",
+          "why": "Популярный или утёкший пароль подбирают первым"
+        },
+        {
+          "text": "Менять пароль каждые 90 дней",
+          "why": "Менять требуют только при признаках утечки"
+        },
+        {
+          "text": "Требовать цифру, заглавную букву и значок",
+          "why": "Такие правила NIST вводить не советует: люди выбирают предсказуемые пароли"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "acc-least",
+      "question": "Стажёру нужно читать журналы. Как выдать права правильно?",
+      "options": [
+        {
+          "text": "Добавить в группу с чтением журналов",
+          "why": "Ровно то, что нужно, и легко забрать"
+        },
+        {
+          "text": "Дать sudo на всё, чтобы не отвлекал",
+          "why": "Ошибка или кража его пароля отдаст весь сервер"
+        },
+        {
+          "text": "Дать ему пароль коллеги",
+          "why": "В журнале будет не разобрать, кто что делал"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "acc-terms",
+      "title": "Кто, что и можно ли",
+      "intro": "Соедините термин с описанием.",
+      "pairs": [
+        {
+          "left": "Идентификация",
+          "right": "Человек называет имя",
+          "hint": "Самый первый шаг.",
+          "why": "имя ещё ничего не доказывает"
+        },
+        {
+          "left": "Аутентификация",
+          "right": "Проверка, что это он",
+          "hint": "Пароль, код, отпечаток.",
+          "why": "доказывает личность"
+        },
+        {
+          "left": "Авторизация",
+          "right": "Проверка прав",
+          "hint": "Можно или нельзя?",
+          "why": "идёт после входа"
+        },
+        {
+          "left": "MFA",
+          "right": "Два разных фактора",
+          "hint": "Не два пароля.",
+          "why": "украденного пароля уже мало"
+        },
+        {
+          "left": "Наименьшие привилегии",
+          "right": "Только нужные права",
+          "hint": "Не больше, чем требуется.",
+          "why": "уменьшает вред от взлома одной записи"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "acc-cases",
+      "title": "Разбор ситуаций",
+      "intro": "Решите, что произошло.",
+      "questions": [
+        {
+          "id": "acc-case-push",
+          "situation": "В 03:10 сотруднику пришло 14 запросов «Подтвердите вход». Он спал и ничего не вводил.",
+          "question": "Что это и что советовать сотруднику?",
+          "options": [
+            {
+              "text": "Атака усталостью от MFA: не подтверждать и сменить пароль",
+              "why": "Раз запросы приходят, пароль уже знает кто-то ещё"
+            },
+            {
+              "text": "Сбой приложения: подтвердить один раз, чтобы прекратилось",
+              "why": "Именно этого и ждёт злоумышленник"
+            },
+            {
+              "text": "Обычная проверка: она бывает ночью",
+              "why": "Запрос появляется, только когда кто-то вводит пароль"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "acc-case-shared",
+          "situation": "С учётной записи sklad удалили накладные. Её паролем пользуются пятеро сотрудников склада.",
+          "question": "Почему это проблема для расследования?",
+          "options": [
+            {
+              "text": "Непонятно, кто именно это сделал",
+              "why": "Действие привязано к записи, а за ней пять человек"
+            },
+            {
+              "text": "Пять человек не могут войти одновременно",
+              "why": "Обычно могут, но беда не в этом"
+            },
+            {
+              "text": "Общая запись всегда работает медленнее",
+              "why": "Скорость от этого не зависит"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Где Linux хранит учётные записи\n\nФайл `/etc/passwd` открыт для чтения всем. Паролей в нём нет, они хешированы и лежат в `/etc/shadow`. Столбцы разделены двоеточием:\n\n`titov:x:1002:1002:Титов:/home/titov:/bin/bash`\n\n```flow\nСтолбец 1 | Имя\nСтолбец 3 | UID — номер пользователя. 0 — это всегда root\nСтолбец 7 | Оболочка. nologin — войти нельзя, это запись для службы\n```\n\nСистема смотрит на **номер**, а не на имя. Любая запись с UID 0 имеет полные права, как бы её ни назвали.\n\nВ `/etc/group` видно, кто в какой группе. Участники `sudo` могут выполнять команды от root.\n\n`last` показывает последние входы, а `sudo -l` — что разрешено вам.\n\nЗадача: на srv-web появилась незнакомая учётная запись. Копии файлов сервера лежат на вашей машине.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/etc/passwd": "root:x:0:0:root:/root:/usr/bin/zsh\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nkali:x:1000:1000:Kali:/home/kali:/usr/bin/zsh\norlova:x:1001:1001:Орлова:/home/orlova:/bin/bash\ntitov:x:1002:1002:Титов:/home/titov:/bin/bash\nsupport2:x:0:1003::/home/support2:/bin/bash",
+        "/etc/group": "root:x:0:\nadm:x:4:kali\nsudo:x:27:kali,titov\nwww-data:x:33:\nbuh:x:1010:orlova",
+        "/var/log/auth.log": "2026-12-14T08:58:11 srv-web sshd[1204]: Accepted publickey for titov from 192.168.10.31 port 50212 ssh2\n2026-12-14T09:03:40 srv-web sudo: titov : TTY=pts/0 ; PWD=/home/titov ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx\n2026-12-14T11:20:05 srv-web sshd[1410]: Accepted password for orlova from 192.168.10.25 port 50620 ssh2\n2026-12-14T11:21:17 srv-web sudo: orlova : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/orlova ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow\n2026-12-14T11:21:49 srv-web sudo: orlova : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/orlova ; USER=root ; COMMAND=/usr/bin/cat /root/keys.txt\n2026-12-14T11:40:02 srv-web useradd[1533]: new user: name=support2, UID=0, GID=1003, home=/home/support2"
+      },
+      "access": {
+        "/var/log/auth.log": "640 root adm"
+      },
+      "commands": {
+        "last": "titov    pts/0        192.168.10.31    Mon Dec 14 08:58   still logged in\norlova   pts/1        192.168.10.25    Mon Dec 14 11:20 - 11:44  (00:24)\ntitov    pts/0        192.168.10.31    Fri Dec 11 09:02 - 17:55  (08:53)",
+        "sudo -l": "Matching Defaults entries for kali on kali:\n    env_reset, mail_badpass\nUser kali may run the following commands on kali:\n    (ALL : ALL) ALL"
+      }
+    },
+    "missions": [
+      {
+        "id": "t3-cut",
+        "task": "Покажите имя, UID и оболочку всех учётных записей.",
+        "hint": "cut: разделитель \":\", столбцы 1,3,7, файл /etc/passwd.",
+        "solution": "cut -d \":\" -f 1,3,7 /etc/passwd",
+        "check": {
+          "out": "orlova:1001:/bin/bash",
+          "match": "^root:0:"
+        },
+        "why": "Две записи с UID 0: root и support2. Второй быть не должно.",
+        "repeat": true
+      },
+      {
+        "id": "t3-uid0",
+        "task": "Выведите только записи, у которых UID равен 0. После имени стоит :x:0:",
+        "hint": "grep по тексту \":x:0:\".",
+        "solution": "grep \":x:0:\" /etc/passwd",
+        "check": {
+          "match": "^root:.*\\nsupport2:.*$"
+        },
+        "why": "support2 — второй root под скромным именем. Такую запись оставляют, чтобы вернуться.",
+        "repeat": true
+      },
+      {
+        "id": "t3-sudo",
+        "task": "Кто состоит в группе sudo?",
+        "hint": "Строка файла /etc/group начинается со слова sudo. Начало строки — это ^.",
+        "solution": "grep \"^sudo\" /etc/group",
+        "check": {
+          "match": "^sudo:x:27:kali,titov$"
+        },
+        "why": "kali и titov. Орловой здесь нет: запомним."
+      },
+      {
+        "id": "t3-new",
+        "task": "Когда создали support2? Ищите в /var/log/auth.log.",
+        "hint": "grep по имени. Файл закрыт: sudo.",
+        "solution": "sudo grep support2 /var/log/auth.log",
+        "check": {
+          "match": "^2026-12-14T11:40:02.*support2"
+        },
+        "why": "11:40:02. Теперь нужно понять, кто был на сервере в это время."
+      },
+      {
+        "id": "t3-last",
+        "task": "Кто был на сервере в 11:40?",
+        "hint": "Команда показывает последние входы.",
+        "solution": "last",
+        "check": {
+          "command": "^last",
+          "out": "orlova"
+        },
+        "why": "Титов (весь день) и Орлова (11:20–11:44). Подозрение пока на обоих."
+      },
+      {
+        "id": "t3-denied",
+        "task": "Что делала Орлова через sudo?",
+        "hint": "grep по слову orlova, потом ещё раз по слову sudo.",
+        "solution": "sudo grep orlova /var/log/auth.log | grep sudo",
+        "check": {
+          "command": "orlova",
+          "match": "^[^\\n]*NOT in sudoers[^\\n]*shadow\\n[^\\n]*NOT in sudoers[^\\n]*keys\\.txt$"
+        },
+        "why": "Бухгалтер дважды пыталась прочесть секретные файлы. Она или кто-то с её паролем? Это вопрос для L2 и для самой Орловой."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните другу разницу между аутентификацией и авторизацией и зачем нужен второй фактор.",
+    "reference": "Аутентификация отвечает на вопрос «кто ты?»: я ввожу пароль и доказываю, что это я. Авторизация отвечает на вопрос «что тебе можно?»: система узнала меня, но папку директора не открывает. Второй фактор должен быть другого рода: не ещё один пароль, а то, что у меня есть, например телефон с кодом. Тогда украденного пароля недостаточно. А права дают минимальные, чтобы взлом одной записи не отдал всё.",
+    "checklist": [
+      "Аутентификация — кто ты",
+      "Авторизация — что можно",
+      "Факторы должны быть разными",
+      "Минимум прав уменьшает ущерб"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "cut -d \":\" -f 1,3 /etc/passwd | sort -t \":\" -k 2 -n | tail -n 5",
+        "look": "Записи с самыми большими номерами. Обычно там и ваш пользователь."
+      },
+      {
+        "command": "grep \":x:0:\" /etc/passwd",
+        "look": "Должна быть одна строка: root."
+      },
+      {
+        "command": "sudo -l",
+        "look": "Что вам разрешено выполнять от root."
+      }
+    ],
+    "ubuntu": "В новых версиях Kali и Ubuntu команды last может не быть. Входы по SSH тогда покажет sudo journalctl -u ssh."
+  },
+  "sources": [
+    {
+      "title": "NIST: authentication",
+      "url": "https://csrc.nist.gov/glossary/term/authentication"
+    },
+    {
+      "title": "NIST: authorization",
+      "url": "https://csrc.nist.gov/glossary/term/authorization"
+    },
+    {
+      "title": "NIST SP 800-63B-4: пароли и факторы",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html"
+    },
+    {
+      "title": "Linux man: passwd",
+      "url": "https://man7.org/linux/man-pages/man5/passwd.5.html"
+    },
+    {
+      "title": "Linux man: group",
+      "url": "https://man7.org/linux/man-pages/man5/group.5.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

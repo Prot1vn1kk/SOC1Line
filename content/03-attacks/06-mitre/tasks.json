@@ -1,0 +1,309 @@
+{
+  "quiz": [
+    {
+      "id": "mi-tactic",
+      "question": "Чем тактика отличается от техники?",
+      "options": [
+        {
+          "text": "Тактика — зачем, техника — как",
+          "why": "«Закрепиться» — тактика, «через cron» — техника"
+        },
+        {
+          "text": "Тактика — для защиты, техника — для атаки",
+          "why": "Обе описывают действия злоумышленника"
+        },
+        {
+          "text": "Ничем: это перевод одного слова",
+          "why": "В ATT&CK это разные уровни таблицы"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mi-next",
+      "question": "На компьютере заметили whoami, ip a и чтение списка пользователей. Что это за тактика?",
+      "options": [
+        {
+          "text": "Discovery: осматриваются",
+          "why": "Злоумышленник уже внутри и выясняет, куда попал"
+        },
+        {
+          "text": "Initial Access: пытаются войти",
+          "why": "Команды выполняются, значит, вход состоялся"
+        },
+        {
+          "text": "Impact: наносят вред",
+          "why": "Пока только смотрят"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mi-early",
+      "question": "На каком этапе Kill Chain остановить атаку дешевле всего из перечисленных?",
+      "options": [
+        {
+          "text": "Доставка",
+          "why": "Удалили письмо — ничего не случилось"
+        },
+        {
+          "text": "Управление",
+          "why": "Программа уже работает внутри"
+        },
+        {
+          "text": "Действия",
+          "why": "Ущерб уже нанесён"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mi-order",
+      "question": "Нужно ли атаке пройти все 15 тактик ATT&CK по порядку?",
+      "options": [
+        {
+          "text": "Нет: что-то пропускают, что-то повторяют",
+          "why": "ATT&CK — справочник, а не сценарий"
+        },
+        {
+          "text": "Да, иначе она не удастся",
+          "why": "Порядок обязателен скорее в Kill Chain"
+        },
+        {
+          "text": "Да, но начать можно с любой",
+          "why": "Проходить все не нужно"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "mi-map",
+      "title": "Назовите тактику",
+      "intro": "Соедините действие с тактикой ATT&CK.",
+      "pairs": [
+        {
+          "left": "Initial Access",
+          "right": "Сотрудник получил письмо с вредоносной ссылкой",
+          "hint": "Попасть внутрь.",
+          "why": "T1566"
+        },
+        {
+          "left": "Persistence",
+          "right": "Программа добавила себя в cron с @reboot",
+          "hint": "Пережить перезагрузку.",
+          "why": "T1053.003"
+        },
+        {
+          "left": "Credential Access",
+          "right": "Подбирают пароль к почте",
+          "hint": "Пароли.",
+          "why": "T1110"
+        },
+        {
+          "left": "Lateral Movement",
+          "right": "С ноутбука менеджера вошли по SSH на файловый сервер",
+          "hint": "Вбок, на другой компьютер.",
+          "why": "T1021.004"
+        },
+        {
+          "left": "Command and Control",
+          "right": "Каждую минуту запрос к одному серверу",
+          "hint": "Связь с хозяином.",
+          "why": "T1071"
+        },
+        {
+          "left": "Exfiltration",
+          "right": "700 МБ ушли на неизвестный адрес",
+          "hint": "Вынести данные.",
+          "why": "T1041"
+        },
+        {
+          "left": "Impact",
+          "right": "Файлы зашифрованы",
+          "hint": "Вред.",
+          "why": "T1486"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "mi-cases",
+      "title": "Где мы сейчас",
+      "intro": "Определите этап.",
+      "questions": [
+        {
+          "id": "mi-case-stage",
+          "situation": "Ноутбук раз в минуту обращается к одному внешнему адресу и получает короткие ответы. Файлы целы, жалоб нет.",
+          "question": "Какой это этап Kill Chain?",
+          "options": [
+            {
+              "text": "Управление (C2)",
+              "why": "Программа уже установлена и ждёт команд"
+            },
+            {
+              "text": "Доставка",
+              "why": "Она была раньше: программа уже внутри"
+            },
+            {
+              "text": "Разведка",
+              "why": "Разведку проводят снаружи, до атаки"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "mi-case-back",
+          "situation": "С ноутбука отдела продаж ночью вошли по SSH на файловый сервер под именем Лапиной. Сама Лапина спала.",
+          "question": "Что искать теперь?",
+          "options": [
+            {
+              "text": "Как получили пароль и что делали до этого",
+              "why": "Движение вбок — середина истории, начало было раньше"
+            },
+            {
+              "text": "Только новые входы в будущем",
+              "why": "Нужно и прошлое: иначе дыра останется"
+            },
+            {
+              "text": "Ничего: вход выполнен с верным паролем",
+              "why": "Верным паролем пользуются и воры"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Собрать фильм из кадров\n\nКаждый журнал видит свой кусок: почта — доставку, компьютер — запуск, сеть — соединения. Вместе они дают **хронологию (timeline)**. Это главный результат расследования.\n\nЕсли строки начинаются с даты вида `2026-12-17T09:20:11`, порядок по алфавиту совпадает с порядком по времени. Поэтому хватает `sort`:\n\n```flow\nsort mail.log host.log net.log | Прочитать три файла и сложить по времени\n> timeline.txt | Сохранить результат\ngrep sales-04 timeline.txt | Смотреть нужное\n```\n\n`grep -h` ищет в нескольких файлах и не печатает их имена. `*.log` — все файлы с таким окончанием.\n\nЗадача: алерт «С srv-files ушло 700 МБ на внешний адрес». Восстановите историю.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/case",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/case/mail.log": "2026-12-17T09:12:40 mail to=lapina@corp.example subject=\"Счёт на оплату\" attachment=invoice.zip\n2026-12-17T10:05:00 mail to=gromov@corp.example subject=\"Обед\" attachment=none",
+        "/home/kali/case/host.log": "2026-12-17T09:20:11 host sales-04 lapina process /home/lapina/Downloads/invoice.sh\n2026-12-17T09:20:15 host sales-04 lapina cron \"@reboot /tmp/.upd\"\n2026-12-17T09:41:30 host sales-04 lapina process /usr/bin/whoami\n2026-12-17T09:41:52 host sales-04 lapina process /usr/bin/cat /etc/passwd\n2026-12-17T10:02:07 host srv-files lapina login ssh from sales-04\n2026-12-17T10:15:44 host srv-files lapina process /usr/bin/tar czf /tmp/docs.tgz /srv/docs",
+        "/home/kali/case/net.log": "2026-12-17T09:20:14 net sales-04 -> 203.0.113.71:443 bytes=812\n2026-12-17T09:21:14 net sales-04 -> 203.0.113.71:443 bytes=640\n2026-12-17T09:22:14 net sales-04 -> 203.0.113.71:443 bytes=644\n2026-12-17T10:18:20 net srv-files -> 203.0.113.71:443 bytes=734003200"
+      }
+    },
+    "missions": [
+      {
+        "id": "a6-alert",
+        "task": "Начните с алерта: найдите в net.log запись про srv-files.",
+        "hint": "grep по имени сервера.",
+        "solution": "grep srv-files net.log",
+        "check": {
+          "match": "^2026-12-17T10:18:20[^\\n]*bytes=734003200$"
+        },
+        "why": "10:18:20, 734 003 200 байт — это 700 МБ. Адрес 203.0.113.71. Exfiltration. Что было раньше?"
+      },
+      {
+        "id": "a6-same",
+        "task": "Кто ещё соединялся с 203.0.113.71? Ищите во всех журналах без имён файлов.",
+        "hint": "grep -h, адрес, *.log.",
+        "solution": "grep -h 203.0.113.71 *.log",
+        "check": {
+          "match": "^2026[^\\n]*sales-04[\\s\\S]*srv-files[^\\n]*$"
+        },
+        "why": "sales-04 начал ещё в 09:20 и ходил ровно раз в минуту. Это маячок C2, а заражение началось там.",
+        "repeat": true
+      },
+      {
+        "id": "a6-line",
+        "task": "Соберите три журнала в один timeline.txt по времени.",
+        "hint": "sort, три файла, >.",
+        "solution": "sort mail.log host.log net.log > timeline.txt",
+        "check": {
+          "file": {
+            "path": "/home/kali/case/timeline.txt",
+            "has": "invoice.zip"
+          }
+        },
+        "why": "Хронология готова.",
+        "repeat": true
+      },
+      {
+        "id": "a6-first",
+        "task": "С чего всё началось? Покажите первые 4 строки хронологии.",
+        "hint": "head -n 4.",
+        "solution": "head -n 4 timeline.txt",
+        "check": {
+          "match": "^[^\\n]*invoice\\.zip\\n[^\\n]*invoice\\.sh\\n[^\\n]*bytes=812\\n[^\\n]*@reboot[^\\n]*$"
+        },
+        "why": "Письмо → запуск → связь → автозапуск. Initial Access, Execution, C2, Persistence. На всё ушло 8 минут, а последние три шага — 4 секунды."
+      },
+      {
+        "id": "a6-disc",
+        "task": "Найдите в хронологии шаг «осматривается»: команды whoami и чтение passwd.",
+        "hint": "grep -E с двумя словами через |.",
+        "solution": "grep -E \"whoami|passwd\" timeline.txt",
+        "check": {
+          "match": "^[^\\n]*whoami\\n[^\\n]*/etc/passwd$"
+        },
+        "why": "Discovery, 09:41. До кражи оставалось 37 минут: успели бы остановить."
+      },
+      {
+        "id": "a6-lateral",
+        "task": "Как попали на srv-files? Найдите вход.",
+        "hint": "grep по слову login.",
+        "solution": "grep login timeline.txt",
+        "check": {
+          "match": "^2026-12-17T10:02:07[^\\n]*srv-files lapina login ssh from sales-04$"
+        },
+        "why": "Lateral Movement: с sales-04 под именем Лапиной. Затем сбор архива (Collection) и вынос (Exfiltration). История полная."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните, что такое MITRE ATT&CK и Kill Chain и зачем они аналитику первой линии.",
+    "reference": "Kill Chain описывает атаку как семь шагов подряд: от разведки и доставки до управления и действий. По ней понятно, насколько далеко всё зашло. ATT&CK — справочник: тактика говорит, зачем злоумышленник что-то делает, техника — как именно, у каждой есть номер. Если в алерте стоит T1566, я сразу знаю, что это фишинг, что дальше ждать запуска файла и закрепления. Строгого порядка в ATT&CK нет, шаги можно пропускать и повторять.",
+    "checklist": [
+      "Kill Chain — 7 шагов по порядку",
+      "Тактика — зачем, техника — как",
+      "Есть пример номера техники",
+      "Помогает понять, что было до и что будет после"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "sudo journalctl --since \"1 hour ago\" -o short-iso | head -n 20",
+        "look": "Ваш собственный журнал за час, время в удобном для сортировки виде."
+      },
+      {
+        "command": "xdg-open https://attack.mitre.org/techniques/T1566/",
+        "look": "Откроется страница техники. Найдите на ней разделы Mitigations и Detection."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "MITRE ATT&CK: тактики Enterprise",
+      "url": "https://attack.mitre.org/tactics/enterprise/"
+    },
+    {
+      "title": "Lockheed Martin: Cyber Kill Chain",
+      "url": "https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html"
+    },
+    {
+      "title": "MITRE ATT&CK T1021.004: SSH",
+      "url": "https://attack.mitre.org/techniques/T1021/004/"
+    },
+    {
+      "title": "MITRE ATT&CK T1041: Exfiltration Over C2 Channel",
+      "url": "https://attack.mitre.org/techniques/T1041/"
+    },
+    {
+      "title": "Linux man: sort",
+      "url": "https://man7.org/linux/man-pages/man1/sort.1.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

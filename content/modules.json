@@ -450,19 +450,376 @@
     "id": "02-theory",
     "title": "Теория ИБ",
     "about": "Конфиденциальность, целостность, доступность, риск, аутентификация и авторизация, хеш и шифрование",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "01-cia",
+        "title": "Конфиденциальность, целостность, доступность",
+        "skill": "Свойства информации",
+        "minutes": 40,
+        "linux": {
+          "skill": "Сравнить файлы и найти по правам",
+          "commands": [
+            {
+              "name": "find -perm",
+              "what": "Найти файлы с такими правами",
+              "example": "find /srv -perm 666"
+            },
+            {
+              "name": "find -name",
+              "what": "Найти файлы по имени",
+              "example": "find /srv -name \"*.csv\""
+            },
+            {
+              "name": "diff",
+              "what": "Показать разницу двух файлов",
+              "example": "diff old.ini new.ini"
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-risk",
+        "title": "Угроза, уязвимость и риск",
+        "skill": "Оценка риска",
+        "minutes": 40,
+        "linux": {
+          "skill": "Обновления и сортировка по столбцу",
+          "commands": [
+            {
+              "name": "apt list --upgradable",
+              "what": "Какие программы ждут обновления",
+              "example": "apt list --upgradable"
+            },
+            {
+              "name": "sort -t -k",
+              "what": "Сортировка по нужному столбцу",
+              "example": "sort -t \",\" -k 5 -rn risks.csv"
+            },
+            {
+              "name": "systemctl list-units",
+              "what": "Какие службы запущены",
+              "example": "systemctl list-units --type=service"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-access",
+        "title": "Аутентификация и авторизация",
+        "skill": "Вход и права",
+        "minutes": 45,
+        "linux": {
+          "skill": "Учётные записи и права",
+          "commands": [
+            {
+              "name": "/etc/passwd",
+              "what": "Список учётных записей",
+              "example": "cut -d \":\" -f 1,3,7 /etc/passwd"
+            },
+            {
+              "name": "/etc/group",
+              "what": "Кто в какой группе",
+              "example": "grep \"^sudo\" /etc/group"
+            },
+            {
+              "name": "last",
+              "what": "Кто и когда входил",
+              "example": "last"
+            },
+            {
+              "name": "sudo -l",
+              "what": "Что мне разрешено от root",
+              "example": "sudo -l"
+            }
+          ]
+        }
+      },
+      {
+        "id": "04-crypto",
+        "title": "Хеш, шифрование и подпись",
+        "skill": "Хеш и шифрование",
+        "minutes": 45,
+        "linux": {
+          "skill": "Хеши и Base64",
+          "commands": [
+            {
+              "name": "sha256sum",
+              "what": "Посчитать хеш файла",
+              "example": "sha256sum report.sh"
+            },
+            {
+              "name": "sha256sum -c",
+              "what": "Сверить файлы со списком",
+              "example": "sha256sum -c SHA256SUMS"
+            },
+            {
+              "name": "base64 -d",
+              "what": "Прочитать текст в Base64",
+              "example": "base64 -d note.b64"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "03-attacks",
     "title": "Атаки",
     "about": "Фишинг, перебор паролей, DDoS, MITM, SQL-инъекция, XSS, вредоносы, MITRE ATT&CK, Kill Chain",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "01-phishing",
+        "title": "Фишинг",
+        "skill": "Фишинг",
+        "minutes": 45,
+        "linux": {
+          "skill": "Разбор письма",
+          "commands": [
+            {
+              "name": "grep -E",
+              "what": "Найти любое из нескольких слов",
+              "example": "grep -E \"^(From|Reply-To)\" letter.eml"
+            },
+            {
+              "name": "grep -o",
+              "what": "Показать только совпавшую часть",
+              "example": "grep -o \"to=[^ ]*\" mail.log"
+            },
+            {
+              "name": "grep -oE https?",
+              "what": "Вытащить все ссылки",
+              "example": "grep -oE 'https?://[^\"<> ]+' letter.eml"
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-passwords",
+        "title": "Перебор паролей",
+        "skill": "Атаки на пароли",
+        "minutes": 45,
+        "linux": {
+          "skill": "Журнал входов",
+          "commands": [
+            {
+              "name": "grep -oE \"from [0-9.]+\"",
+              "what": "Вынуть адреса из журнала",
+              "example": "grep -oE \"from [0-9.]+\" auth.log"
+            },
+            {
+              "name": "grep | sort | uniq -c",
+              "what": "Посчитать, кто повторяется",
+              "example": "grep -oE \"from [0-9.]+\" auth.log | sort | uniq -c"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-malware",
+        "title": "Вредоносные программы",
+        "skill": "Вредоносные программы",
+        "minutes": 50,
+        "linux": {
+          "skill": "Поиск вредоноса на компьютере",
+          "commands": [
+            {
+              "name": "ps aux",
+              "what": "Процессы с нагрузкой",
+              "example": "ps aux"
+            },
+            {
+              "name": "crontab -l",
+              "what": "Задания по расписанию",
+              "example": "crontab -l"
+            },
+            {
+              "name": "ls -la /tmp",
+              "what": "Скрытые файлы во временной папке",
+              "example": "ls -la /tmp"
+            },
+            {
+              "name": "grep -f",
+              "what": "Искать всё из списка",
+              "example": "grep -f iocs.txt hashes.txt"
+            }
+          ]
+        }
+      },
+      {
+        "id": "04-network",
+        "title": "DDoS и MITM",
+        "skill": "Сетевые атаки",
+        "minutes": 45,
+        "linux": {
+          "skill": "Счёт по минутам и подмена ARP",
+          "commands": [
+            {
+              "name": "cut -c",
+              "what": "Вырезать символы по номерам",
+              "example": "cut -c 1-16 arp.log"
+            },
+            {
+              "name": "grep -o \":14:[0-9]*\"",
+              "what": "Вынуть час и минуту",
+              "example": "grep -o \":14:[0-9]*\" access.log"
+            },
+            {
+              "name": "ss -s",
+              "what": "Сводка по соединениям",
+              "example": "ss -s"
+            }
+          ]
+        }
+      },
+      {
+        "id": "05-web",
+        "title": "SQL-инъекция и XSS",
+        "skill": "Веб-атаки",
+        "minutes": 45,
+        "linux": {
+          "skill": "Атаки в журнале сайта",
+          "commands": [
+            {
+              "name": "grep -iE \"a|b\"",
+              "what": "Любое из слов, регистр неважен",
+              "example": "grep -iE \"union|script\" access.log"
+            },
+            {
+              "name": "cut -d '\"'",
+              "what": "Разделитель — кавычка",
+              "example": "cut -d '\"' -f 2 access.log"
+            }
+          ]
+        }
+      },
+      {
+        "id": "06-mitre",
+        "title": "Kill Chain и MITRE ATT&CK",
+        "skill": "Этапы атаки",
+        "minutes": 50,
+        "linux": {
+          "skill": "Хронология из нескольких журналов",
+          "commands": [
+            {
+              "name": "sort файл файл",
+              "what": "Сложить журналы в один по времени",
+              "example": "sort mail.log host.log net.log"
+            },
+            {
+              "name": "grep -h",
+              "what": "Искать в нескольких файлах без имён",
+              "example": "grep -h sales-04 *.log"
+            },
+            {
+              "name": ">",
+              "what": "Сохранить хронологию",
+              "example": "sort *.log > timeline.txt"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "04-soc",
     "title": "Работа SOC",
     "about": "Событие, алерт, инцидент, SIEM, IRP, плейбук, эскалация, agent harness, prompt injection",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "01-siem",
+        "title": "SIEM и правила",
+        "skill": "SIEM и правила",
+        "minutes": 45,
+        "linux": {
+          "skill": "Журнал systemd",
+          "commands": [
+            {
+              "name": "journalctl -u",
+              "what": "Журнал одной службы",
+              "example": "journalctl -u ssh"
+            },
+            {
+              "name": "journalctl -p err",
+              "what": "Только ошибки",
+              "example": "journalctl -p err"
+            },
+            {
+              "name": "journalctl --since",
+              "what": "Записи с нужного времени",
+              "example": "journalctl --since \"1 hour ago\""
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-triage",
+        "title": "Разбор алерта",
+        "skill": "Разбор алерта",
+        "minutes": 45,
+        "linux": {
+          "skill": "Очередь алертов в терминале",
+          "commands": [
+            {
+              "name": "grep ФАЙЛ ФАЙЛ",
+              "what": "Искать сразу в нескольких файлах",
+              "example": "grep srv-buh alerts.csv assets.csv"
+            },
+            {
+              "name": "cut -d \",\"",
+              "what": "Поля файла CSV",
+              "example": "cut -d \",\" -f 1,4 alerts.csv"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-irp",
+        "title": "Инцидент, плейбук и эскалация",
+        "skill": "Реагирование и эскалация",
+        "minutes": 50,
+        "linux": {
+          "skill": "Сохранить улики",
+          "commands": [
+            {
+              "name": "mkdir -p",
+              "what": "Создать папку вместе с родительскими",
+              "example": "mkdir -p cases/IR-7"
+            },
+            {
+              "name": "cp + sha256sum",
+              "what": "Копия улики и её хеш",
+              "example": "sha256sum auth.log > SHA256SUMS"
+            },
+            {
+              "name": "chmod 400",
+              "what": "Файл только для чтения",
+              "example": "chmod 400 auth.log"
+            }
+          ]
+        }
+      },
+      {
+        "id": "04-ai",
+        "title": "ИИ-агенты и prompt injection",
+        "skill": "ИИ-агенты в SOC",
+        "minutes": 40,
+        "linux": {
+          "skill": "Журнал действий агента",
+          "commands": [
+            {
+              "name": "grep -v -E",
+              "what": "Всё, кроме разрешённого",
+              "example": "grep -v -E \"search_logs|read_mail\" agent.log"
+            },
+            {
+              "name": "grep -f СПИСОК -v",
+              "what": "Всё, чего нет в списке",
+              "example": "grep -v -f allowed.txt agent.log"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "05-linux",

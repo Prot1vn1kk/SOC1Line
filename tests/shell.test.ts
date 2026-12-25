@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { lessonSchema, modulesSchema } from '../src/engine/schema'
+import { sha256 } from '../src/engine/sha256'
 import { cleanInput, complete, createShell, passed, prompt, run, type Scenario, type Shell } from '../src/engine/shell'
 import { makeSubnetTask, subnet, toNumber } from '../src/engine/subnet'
 
@@ -47,6 +49,11 @@ describe('имитация терминала', () => {
     expect(after('rm a.txt').nodes['/home/kali/a.txt']).toBeUndefined()
     expect(run(start, 'rm docs').err).toContain('Is a directory')
   })
+  it('копия принадлежит тому, кто копирует', () => {
+    expect(out('ls -l h', after('cp /etc/shadow h'))).toBe('')
+    expect(after('sudo cp /etc/shadow h').nodes['/home/kali/h']!.owner).toBe('root')
+    expect(after('touch /tmp/t', 'cp /tmp/t t2').nodes['/home/kali/t2']!.owner).toBe('kali')
+  })
   it('команда с ошибкой не меняет исходную машину', () => {
     after('rm a.txt')
     expect(out('ls')).toContain('a.txt')
@@ -85,6 +92,41 @@ describe('имитация терминала', () => {
     expect(complete(start, 'cat a')).toBe('cat a.txt ')
     expect(complete(start, 'cd d')).toBe('cd docs/')
     expect(complete(start, '')).toBeNull()
+  })
+})
+
+describe('хеш, поиск и сравнение', () => {
+  it('sha256sum совпадает с настоящим', () => {
+    for (const text of ['', 'a', 'пароль', 'x'.repeat(55), 'x'.repeat(56), 'x'.repeat(200)]) {
+      expect(sha256(text)).toBe(createHash('sha256').update(text).digest('hex'))
+    }
+    expect(out('echo test | sha256sum')).toBe('f2ca1bb6c7e907d06dafe4687e579fce76b37e4e93b7605022da52e6ccc26fd2  -')
+  })
+  it('sha256sum -c замечает изменение', () => {
+    const list = after('sha256sum a.txt > sums.txt')
+    expect(out('sha256sum -c sums.txt', list)).toBe('a.txt: OK')
+    expect(out('sha256sum -c sums.txt', run(list, 'echo 1 >> a.txt').shell)).toContain('a.txt: FAILED')
+  })
+  it('base64 туда и обратно', () => {
+    expect(out('echo привет | base64')).toBe('0L/RgNC40LLQtdGCCg==')
+    expect(out('echo 0L/RgNC40LLQtdGCCg== | base64 -d')).toBe('привет')
+    expect(run(start, 'echo привет | base64 -d').err).toContain('invalid input')
+  })
+  it('find по имени, типу и правам', () => {
+    expect(out("find /home/kali -name '*.txt'")).toBe('/home/kali/a.txt')
+    expect(out('find . -type d')).toBe('.\n./docs')
+    expect(out('find /etc -perm 640')).toBe('/etc/shadow')
+  })
+  it('diff', () => {
+    const two = after('echo 1 > x', 'echo 2 >> x', 'echo 3 >> x', 'echo 1 > y', 'echo 9 >> y', 'echo 3 >> y', 'echo 4 >> y')
+    expect(out('diff x y', two)).toBe('2c2\n< 2\n---\n> 9\n3a4\n> 4')
+    expect(out('diff y x', two)).toBe('2c2\n< 9\n---\n> 2\n4d3\n< 4')
+    expect(out('diff x x', two)).toBe('')
+  })
+  it('grep -o и cut -c', () => {
+    expect(out("grep -oE '[0-9]+' a.txt")).toBe('2\n1\n2')
+    expect(out('cut -c 1 a.txt')).toBe('b\na\nb')
+    expect(out('cut -c 3- a.txt')).toBe('2\n1\n2')
   })
 })
 

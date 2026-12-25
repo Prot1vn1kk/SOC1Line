@@ -1,0 +1,303 @@
+{
+  "quiz": [
+    {
+      "id": "si-norm",
+      "question": "Зачем SIEM приводит журналы к общим полям?",
+      "options": [
+        {
+          "text": "Чтобы искать одинаково во всех источниках",
+          "why": "Адрес лежит в одном поле, откуда бы он ни пришёл"
+        },
+        {
+          "text": "Чтобы журналы занимали меньше места",
+          "why": "Места может стать даже больше, цель не в этом"
+        },
+        {
+          "text": "Чтобы скрыть имена сотрудников",
+          "why": "Имена как раз сохраняют: они нужны"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "si-corr",
+      "question": "Что из этого корреляция?",
+      "options": [
+        {
+          "text": "Связать неудачные входы с удачным, который был потом",
+          "why": "Смысл появляется, только когда события рядом"
+        },
+        {
+          "text": "Сохранить журнал на год",
+          "why": "Это хранение"
+        },
+        {
+          "text": "Показать график загрузки процессора",
+          "why": "Это наблюдение за одним показателем"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "si-fn",
+      "question": "Злоумышленник месяц был внутри, ни одно правило не сработало. Как это называется?",
+      "options": [
+        {
+          "text": "Пропуск, false negative",
+          "why": "Атака была, алерта не было"
+        },
+        {
+          "text": "Ложное срабатывание, false positive",
+          "why": "Там наоборот: алерт есть, атаки нет"
+        },
+        {
+          "text": "Истинное срабатывание, true positive",
+          "why": "Для него нужен алерт"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "si-thr",
+      "question": "Порог правила снизили с 10 ошибок до 2. Что случится?",
+      "options": [
+        {
+          "text": "Вырастет число ложных срабатываний",
+          "why": "Дважды ошибиться может любой"
+        },
+        {
+          "text": "Пропусков станет больше",
+          "why": "Наоборот, меньше: правило стало чувствительнее"
+        },
+        {
+          "text": "Ничего: порог влияет только на уровень",
+          "why": "Он решает, появится ли алерт вообще"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "si-terms",
+      "title": "Слова про SIEM",
+      "intro": "Соедините термин с описанием.",
+      "pairs": [
+        {
+          "left": "Нормализация",
+          "right": "Разные форматы приводят к одним полям",
+          "hint": "До поиска.",
+          "why": "без неё пришлось бы искать в каждом журнале по-своему"
+        },
+        {
+          "left": "Корреляция",
+          "right": "Связь нескольких событий по правилу",
+          "hint": "Вместе они значат больше.",
+          "why": "главная польза SIEM"
+        },
+        {
+          "left": "Порог",
+          "right": "Сколько раз должно случиться",
+          "hint": "Число в правиле.",
+          "why": "слишком низкий засыпает ложными"
+        },
+        {
+          "left": "Пропуск",
+          "right": "Атака была, алерта нет",
+          "hint": "Самый опасный исход.",
+          "why": "о нём узнают слишком поздно"
+        },
+        {
+          "left": "Sigma",
+          "right": "Общий язык правил",
+          "hint": "Пишут один раз.",
+          "why": "переводится в формат разных SIEM"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "si-cases",
+      "title": "Почему так вышло",
+      "intro": "Найдите причину.",
+      "questions": [
+        {
+          "id": "si-case-blind",
+          "situation": "Новый сервер взломали перебором. На других серверах такое правило срабатывает, а здесь за неделю нет ни одного события.",
+          "question": "Почему SIEM промолчала?",
+          "options": [
+            {
+              "text": "С этого сервера не собирали журналы",
+              "why": "Нет событий — не с чем сравнивать правило"
+            },
+            {
+              "text": "Правило было слишком чувствительным",
+              "why": "Тогда алертов было бы больше, а не ноль"
+            },
+            {
+              "text": "Атака шла ночью, SIEM не работала",
+              "why": "SIEM работает круглосуточно"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "si-case-tune",
+          "situation": "Каждую ночь правило «Сканирование портов» срабатывает на 192.168.10.5. Это сканер вашей же службы безопасности, работает по расписанию.",
+          "question": "Что предложить?",
+          "options": [
+            {
+              "text": "Исключение для адреса сканера в этом правиле",
+              "why": "Остальные адреса правило продолжит проверять"
+            },
+            {
+              "text": "Выключить правило совсем",
+              "why": "Настоящий перебор тоже перестанут замечать"
+            },
+            {
+              "text": "Закрывать эти алерты не глядя",
+              "why": "Так однажды закроют настоящий"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## journalctl: журнал всей системы\n\nВ современных Linux службы пишут в общий журнал **systemd**. Читает его `journalctl`. Без ключей он покажет всё подряд, поэтому сразу уточняют:\n\n```flow\n-u ssh | Только одна служба (unit)\n-p err | Только ошибки и хуже\n--since \"1 hour ago\" | Только за последний час\n```\n\nКлючи можно сочетать, а вывод — передать дальше через `|`.\n\n## Станьте SIEM на десять минут\n\nВы вручную сделаете то, что делает правило: отберёте события, посчитаете, сравните с порогом и проверите, был ли успех.\n\nПравило: «больше 5 неудачных входов одного пользователя — алерт. Если после этого вход удался — высокий уровень».",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": ""
+      },
+      "commands": {
+        "journalctl -u ssh": "Dec 18 01:58:02 srv-web sshd[901]: Accepted publickey for titov from 192.168.10.31 port 50110 ssh2\nDec 18 02:10:00 srv-web sshd[930]: Failed password for lapina from 203.0.113.18 port 41200 ssh2\nDec 18 02:11:01 srv-web sshd[931]: Failed password for lapina from 203.0.113.18 port 41201 ssh2\nDec 18 02:12:02 srv-web sshd[932]: Failed password for lapina from 203.0.113.18 port 41202 ssh2\nDec 18 02:13:03 srv-web sshd[933]: Failed password for lapina from 203.0.113.18 port 41203 ssh2\nDec 18 02:14:04 srv-web sshd[934]: Failed password for lapina from 203.0.113.18 port 41204 ssh2\nDec 18 02:15:05 srv-web sshd[935]: Failed password for lapina from 203.0.113.18 port 41205 ssh2\nDec 18 02:16:06 srv-web sshd[936]: Failed password for lapina from 203.0.113.18 port 41206 ssh2\nDec 18 02:17:20 srv-web sshd[940]: Accepted password for lapina from 203.0.113.18 port 41219 ssh2\nDec 18 08:50:30 srv-web sshd[960]: Failed password for gromov from 192.168.10.52 port 55200 ssh2\nDec 18 08:51:30 srv-web sshd[961]: Failed password for gromov from 192.168.10.52 port 55201 ssh2\nDec 18 08:52:30 srv-web sshd[962]: Failed password for gromov from 192.168.10.52 port 55202 ssh2\nDec 18 08:53:10 srv-web sshd[964]: Accepted password for gromov from 192.168.10.52 port 55210 ssh2",
+        "journalctl -u ssh.service": "@journalctl -u ssh",
+        "sudo journalctl -u ssh": "@journalctl -u ssh",
+        "journalctl -u ssh --since today": "@journalctl -u ssh",
+        "sudo journalctl -u ssh --since today": "@journalctl -u ssh",
+        "journalctl -p err": "Dec 18 02:21:44 srv-web rsyslogd[512]: file '/var/log/auth.log': open error: Permission denied\nDec 18 07:00:01 srv-web cron[688]: (backup) ERROR (failed to change user)",
+        "sudo journalctl -p err": "@journalctl -p err"
+      }
+    },
+    "missions": [
+      {
+        "id": "s1-ssh",
+        "task": "Покажите журнал службы ssh.",
+        "hint": "journalctl, ключ -u и имя службы.",
+        "solution": "journalctl -u ssh",
+        "check": {
+          "command": "journalctl",
+          "match": "^Dec 18 01:58:02[\\s\\S]*gromov"
+        },
+        "why": "13 строк. SIEM сделала бы то же самое, только со всех серверов сразу.",
+        "repeat": true
+      },
+      {
+        "id": "s1-failed",
+        "task": "Отберите события: только неудачные входы.",
+        "hint": "Передайте вывод в grep по слову Failed.",
+        "solution": "journalctl -u ssh | grep Failed",
+        "check": {
+          "match": "^([^\\n]*Failed[^\\n]*\\n){9}[^\\n]*Failed[^\\n]*$"
+        },
+        "why": "Десять событий. Первая часть правила выполнена."
+      },
+      {
+        "id": "s1-count",
+        "task": "Посчитайте их по пользователям.",
+        "hint": "Дальше grep -o \"for [a-z]*\", sort, uniq -c.",
+        "solution": "journalctl -u ssh | grep Failed | grep -o \"for [a-z]*\" | sort | uniq -c",
+        "check": {
+          "match": "^\\s*3 for gromov\\n\\s*7 for lapina$"
+        },
+        "why": "lapina: 7 — больше 5, алерт. gromov: 3, порог не достигнут, правило молчит.",
+        "repeat": true
+      },
+      {
+        "id": "s1-corr",
+        "task": "Корреляция: был ли потом успешный вход у lapina?",
+        "hint": "grep по lapina и grep по Accepted.",
+        "solution": "journalctl -u ssh | grep lapina | grep Accepted",
+        "check": {
+          "match": "^[^\\n]*02:17:20[^\\n]*Accepted password for lapina from 203\\.0\\.113\\.18[^\\n]*$"
+        },
+        "why": "Вход в 02:17:20 с того же внешнего адреса. Уровень поднимается до высокого.",
+        "repeat": true
+      },
+      {
+        "id": "s1-gromov",
+        "task": "А Громов? Посмотрите все его записи.",
+        "hint": "grep по имени.",
+        "solution": "journalctl -u ssh | grep gromov",
+        "check": {
+          "match": "^([^\\n]*Failed password for gromov from 192\\.168\\.10\\.52[^\\n]*\\n){3}[^\\n]*Accepted password for gromov from 192\\.168\\.10\\.52[^\\n]*$"
+        },
+        "why": "Три ошибки утром со своего компьютера, потом вход. Человек вспоминал пароль. Правило верно промолчало."
+      },
+      {
+        "id": "s1-err",
+        "task": "Проверьте, всё ли в порядке с самим журналом: покажите ошибки системы.",
+        "hint": "journalctl и ключ -p err.",
+        "solution": "journalctl -p err",
+        "check": {
+          "command": "journalctl",
+          "out": "auth.log"
+        },
+        "why": "В 02:21, через 4 минуты после входа, файл журнала перестал записываться. Похоже, следы пытались спрятать. Это тоже в отчёт!"
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните другу, что делает SIEM и почему она не заменяет аналитика.",
+    "reference": "SIEM собирает журналы со всех компьютеров, приводит их к общему виду и ищет по правилам связи между событиями. Если семь неудачных входов заканчиваются успешным, она создаёт алерт. Но она видит только то, что ей прислали, и не знает, что сегодня по плану проверяли серверы. Слишком чувствительное правило завалит ложными срабатываниями, слишком строгое пропустит атаку. Поэтому решение принимает человек.",
+    "checklist": [
+      "Сбор и нормализация",
+      "Корреляция по правилам",
+      "Ложное срабатывание и пропуск",
+      "Человек знает контекст"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "sudo journalctl -p err --since today",
+        "look": "Ошибки за сегодня. Одна-две безобидные есть почти всегда."
+      },
+      {
+        "command": "sudo journalctl -u NetworkManager --since \"1 hour ago\" | tail",
+        "look": "Что происходило с сетью за последний час."
+      },
+      {
+        "command": "timedatectl",
+        "look": "Строка System clock synchronized: yes значит, что часы сверены по сети."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "NIST: SIEM",
+      "url": "https://csrc.nist.gov/glossary/term/security_information_and_event_management_tool"
+    },
+    {
+      "title": "NIST: event",
+      "url": "https://csrc.nist.gov/glossary/term/event"
+    },
+    {
+      "title": "Sigma: устройство правил",
+      "url": "https://sigmahq.io/docs/basics/rules.html"
+    },
+    {
+      "title": "Linux man: journalctl",
+      "url": "https://man7.org/linux/man-pages/man1/journalctl.1.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

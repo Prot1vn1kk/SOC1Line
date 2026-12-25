@@ -1,3 +1,5 @@
+import { sha256 } from './sha256'
+
 /**
  * Имитация терминала Linux для уроков. Ничего не запускает: файлы живут в памяти страницы,
  * а вывод системных и сетевых команд задан в файле урока.
@@ -50,18 +52,21 @@ class ShellError extends Error {
 }
 
 const BUILTIN = [
-  'cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'echo', 'grep', 'head', 'help', 'kill', 'ls', 'man', 'mkdir', 'mv',
-  'ps', 'pwd', 'rm', 'rmdir', 'sort', 'sudo', 'tail', 'touch', 'uniq', 'wc', 'whoami',
+  'base64', 'cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'diff', 'echo', 'find', 'grep', 'head', 'help', 'kill', 'ls',
+  'man', 'mkdir', 'mv', 'ps', 'pwd', 'rm', 'rmdir', 'sha256sum', 'sort', 'sudo', 'tail', 'touch', 'uniq', 'wc', 'whoami',
 ]
 
 const HELP: Record<string, string> = {
+  base64: 'base64 ФАЙЛ — записать содержимое буквами и цифрами; base64 -d ФАЙЛ — вернуть обратно',
   cat: 'cat ФАЙЛ — показать файл целиком',
   cd: 'cd ПАПКА — перейти в папку; cd .. — на уровень выше; cd — в личную папку',
   chmod: 'chmod ПРАВА ФАЙЛ — изменить права, например chmod 600 key.txt',
   cp: 'cp ОТКУДА КУДА — скопировать файл; -r — вместе с папкой',
-  cut: "cut -d ' ' -f 1 — взять из каждой строки первое поле, разделитель — пробел",
+  cut: "cut -d ' ' -f 1 — взять из каждой строки первое поле, разделитель — пробел; cut -c 1-5 — символы с 1 по 5",
+  diff: 'diff СТАРЫЙ НОВЫЙ — показать разные строки: < есть только в первом файле, > только во втором',
   echo: 'echo ТЕКСТ — напечатать текст; echo ТЕКСТ > ФАЙЛ — записать в файл',
-  grep: 'grep СЛОВО ФАЙЛ — строки со словом; -i без учёта регистра, -v строки без слова, -c посчитать, -n номера строк',
+  find: "find ПАПКА -name '*.log' — найти файлы по имени; -type f — только файлы; -perm 777 — по правам; -user ИМЯ — по владельцу",
+  grep: 'grep ТЕКСТ ФАЙЛ — строки, где есть этот текст; -i без учёта регистра, -c посчитать, -v строки без него, -n с номерами, -o только совпавшая часть, -E сложный шаблон, -f СПИСОК искать всё из файла',
   head: 'head -n 5 ФАЙЛ — первые 5 строк',
   kill: 'kill PID — попросить процесс завершиться',
   ls: 'ls ПАПКА — список файлов; -l подробно, -a вместе со скрытыми',
@@ -72,8 +77,9 @@ const HELP: Record<string, string> = {
   pwd: 'pwd — показать, в какой вы папке',
   rm: 'rm ФАЙЛ — удалить файл без корзины; -r — папку с содержимым',
   rmdir: 'rmdir ПАПКА — удалить пустую папку',
-  sort: 'sort — отсортировать строки; -n как числа, -r в обратном порядке',
+  sort: "sort — отсортировать строки; -n как числа, -r в обратном порядке, -u без повторов; -t ',' -k 3 — по третьему столбцу",
   sudo: 'sudo КОМАНДА — выполнить одну команду с правами root',
+  sha256sum: 'sha256sum ФАЙЛ — посчитать хеш SHA-256; sha256sum -c СПИСОК — сверить файлы со списком хешей',
   tail: 'tail -n 5 ФАЙЛ — последние 5 строк',
   touch: 'touch ФАЙЛ — создать пустой файл',
   uniq: 'uniq -c — схлопнуть одинаковые соседние строки и посчитать их; сначала нужен sort',
@@ -407,7 +413,10 @@ function transfer(name: 'cp' | 'mv'): Command {
     const nodes = { ...shell.nodes }
     for (const p of Object.keys(shell.nodes)) {
       if (p !== a && !p.startsWith(`${a}/`)) continue
-      nodes[b + p.slice(a.length)] = shell.nodes[p]!
+      const old = shell.nodes[p]!
+      // Копия принадлежит тому, кто копирует, а перенос владельца не меняет.
+      const me = ctx.root ? 'root' : shell.scenario.user
+      nodes[b + p.slice(a.length)] = name === 'cp' ? { ...old, owner: me, group: me } : old
       if (name === 'mv') delete nodes[p]
     }
     return { shell: { ...shell, nodes }, out: '' }
@@ -423,6 +432,34 @@ function edge(name: 'head' | 'tail'): Command {
     const all = lines(source(ctx, name, rest, stdin))
     return { shell: ctx.shell, out: (name === 'head' ? all.slice(0, n) : n ? all.slice(-n) : []).join('\n') }
   }
+}
+
+/** Разные строки двух файлов в обычном виде diff: «2c2», «<», «---», «>». */
+function diffLines(a: string[], b: string[]): string {
+  const common = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--)
+      common[i]![j] = a[i] === b[j] ? common[i + 1]![j + 1]! + 1 : Math.max(common[i + 1]![j]!, common[i]![j + 1]!)
+  const range = (from: number, to: number) => (to - from > 1 ? `${from + 1},${to}` : `${to > from ? from + 1 : from}`)
+  const out: string[] = []
+  let i = 0
+  let j = 0
+  while (i < a.length || j < b.length) {
+    if (i < a.length && a[i] === b[j]) (i++, j++)
+    else {
+      const [i0, j0] = [i, j]
+      while (i < a.length || j < b.length) {
+        if (i < a.length && j < b.length && a[i] === b[j]) break
+        if (j >= b.length || (i < a.length && common[i + 1]![j]! >= common[i]![j + 1]!)) i++
+        else j++
+      }
+      out.push(`${range(i0, i)}${i === i0 ? 'a' : j === j0 ? 'd' : 'c'}${range(j0, j)}`)
+      out.push(...a.slice(i0, i).map((l) => `< ${l}`))
+      if (i > i0 && j > j0) out.push('---')
+      out.push(...b.slice(j0, j).map((l) => `> ${l}`))
+    }
+  }
+  return out.join('\n')
 }
 
 const COMMANDS: Record<string, Command> = {
@@ -566,14 +603,16 @@ const COMMANDS: Record<string, Command> = {
     return { shell, out: '' }
   },
   grep: (ctx, args, stdin) => {
-    const { flags, values, rest } = parse(args, 'e')
-    only('grep', flags, 'ivcnEw')
-    const pattern = values.e ?? rest.shift()
+    const { flags, values, rest } = parse(args, 'ef')
+    only('grep', flags, 'ivcnEwoh')
+    // -f: каждая строка файла — отдельный шаблон.
+    const list = values.f === undefined ? undefined : lines(readFile(ctx, 'grep', values.f)).join('\n')
+    const pattern = list ?? values.e ?? rest.shift()
     if (pattern === undefined) throw new ShellError('Usage: grep [OPTION]... PATTERNS [FILE]...', HELP.grep)
-    const wide = flags.has('E') ? pattern : pattern.replace(/[+?(){}|]/g, '\\$&')
+    const wide = (flags.has('E') ? pattern : pattern.replace(/[+?(){}|]/g, '\\$&')).split('\n').join('|')
     let re: RegExp
     try {
-      re = new RegExp(flags.has('w') ? `\\b(?:${wide})\\b` : wide, flags.has('i') ? 'i' : '')
+      re = new RegExp(flags.has('w') ? `\\b(?:${wide})\\b` : wide, flags.has('i') ? 'gi' : 'g')
     } catch {
       throw new ShellError('grep: Invalid regular expression', 'Возьмите шаблон в кавычки и проверьте скобки.')
     }
@@ -582,9 +621,10 @@ const COMMANDS: Record<string, Command> = {
     const out = texts.flatMap(([file, text]) => {
       const found = lines(text)
         .map((l, i) => [l, i + 1] as const)
-        .filter(([l]) => re.test(l) !== flags.has('v'))
-      const prefix = texts.length > 1 ? `${file}:` : ''
+        .filter(([l]) => l.search(re) !== -1 !== flags.has('v'))
+      const prefix = texts.length > 1 && !flags.has('h') ? `${file}:` : ''
       if (flags.has('c')) return [prefix + found.length]
+      if (flags.has('o')) return found.flatMap(([l, n]) => (l.match(re) ?? []).filter(Boolean).map((x) => prefix + (flags.has('n') ? `${n}:` : '') + x))
       return found.map(([l, n]) => prefix + (flags.has('n') ? `${n}:` : '') + l)
     })
     return { shell: ctx.shell, out: out.join('\n') }
@@ -598,12 +638,14 @@ const COMMANDS: Record<string, Command> = {
     return { shell: ctx.shell, out: [...picked, ...rest].join(' ') }
   },
   sort: (ctx, args, stdin) => {
-    const { flags, rest } = parse(args)
+    const { flags, values, rest } = parse(args, 'tk')
     only('sort', flags, 'nru')
+    /** Часть строки, по которой сравниваем: с нужного столбца и до конца, как в настоящем sort. */
+    const key = (l: string) => (values.k ? l.split(values.t ?? /\s+/).slice(Number.parseInt(values.k) - 1).join(values.t ?? ' ') : l)
     let all = lines(source(ctx, 'sort', rest, stdin))
     const number = (s: string) => Number.parseFloat(s.trim()) || 0
     const plain = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
-    all = [...all].sort((a, b) => (flags.has('n') ? number(a) - number(b) || plain(a, b) : plain(a, b)))
+    all = [...all].sort((a, b) => (flags.has('n') ? number(key(a)) - number(key(b)) : plain(key(a), key(b))) || plain(a, b))
     if (flags.has('u')) all = all.filter((l, i) => l !== all[i - 1])
     if (flags.has('r')) all.reverse()
     return { shell: ctx.shell, out: all.join('\n') }
@@ -620,8 +662,12 @@ const COMMANDS: Record<string, Command> = {
     return { shell: ctx.shell, out: groups.map(([l, n]) => (flags.has('c') ? `${String(n).padStart(7)} ${l}` : l)).join('\n') }
   },
   cut: (ctx, args, stdin) => {
-    const { flags, values, rest } = parse(args, 'df')
+    const { flags, values, rest } = parse(args, 'dfc')
     only('cut', flags, '')
+    if (values.c) {
+      const [from = 1, to = values.c.includes('-') ? Infinity : from] = values.c.split('-').filter(Boolean).map(Number)
+      return { shell: ctx.shell, out: lines(source(ctx, 'cut', rest, stdin)).map((l) => l.slice(from - 1, to)).join('\n') }
+    }
     if (!values.f) throw new ShellError('cut: you must specify a list of fields', HELP.cut)
     const d = values.d || '\t'
     if (d.length !== 1) throw new ShellError('cut: the delimiter must be a single character', "Разделитель — один символ. Пробел берут в кавычки: -d ' '")
@@ -634,6 +680,71 @@ const COMMANDS: Record<string, Command> = {
       return parts.length === 1 ? l : wanted.map((n) => parts[n - 1]).filter((x) => x !== undefined).join(d)
     })
     return { shell: ctx.shell, out: out.join('\n') }
+  },
+  sha256sum: (ctx, args, stdin) => {
+    const { flags, rest } = parse(args)
+    only('sha256sum', flags, 'c')
+    // В настоящем файле последняя строка заканчивается переводом строки, поэтому хеш совпадёт с Kali.
+    const hash = (text: string) => sha256(text === '' ? '' : `${text}\n`)
+    if (!flags.has('c')) {
+      if (!rest.length) return { shell: ctx.shell, out: `${hash(source(ctx, 'sha256sum', rest, stdin))}  -` }
+      return { shell: ctx.shell, out: rest.map((f) => `${hash(readFile(ctx, 'sha256sum', f))}  ${f}`).join('\n') }
+    }
+    let bad = 0
+    const out = lines(source(ctx, 'sha256sum', rest, stdin)).map((l) => {
+      const m = /^([0-9a-f]{64}) [ *](.+)$/.exec(l)
+      if (!m) throw new ShellError('sha256sum: no properly formatted SHA256 checksum lines found', 'В списке должны быть строки вида «хеш, два пробела, имя файла».')
+      const ok = hash(readFile(ctx, 'sha256sum', m[2]!)) === m[1]
+      if (!ok) bad++
+      return `${m[2]}: ${ok ? 'OK' : 'FAILED'}`
+    })
+    if (bad) out.push(`sha256sum: WARNING: ${bad} computed checksum${bad > 1 ? 's' : ''} did NOT match`)
+    return { shell: ctx.shell, out: out.join('\n') }
+  },
+  base64: (ctx, args, stdin) => {
+    const { flags, rest } = parse(args)
+    only('base64', flags, 'd')
+    const text = source(ctx, 'base64', rest, stdin)
+    if (!flags.has('d')) {
+      const bytes = new TextEncoder().encode(text === '' ? '' : `${text}\n`)
+      return { shell: ctx.shell, out: btoa(String.fromCharCode(...bytes)).replace(/(.{76})(?=.)/g, '$1\n') }
+    }
+    try {
+      const bytes = Uint8Array.from(atob(text.replace(/\s/g, '')), (c) => c.charCodeAt(0))
+      return { shell: ctx.shell, out: new TextDecoder().decode(bytes).replace(/\n$/, '') }
+    } catch {
+      throw new ShellError('base64: invalid input', 'Это не Base64: в нём бывают только буквы A–Z, a–z, цифры, + / и = в конце.')
+    }
+  },
+  diff: (ctx, args) => {
+    need('diff', args, 2, HELP.diff!)
+    const [a = [], b = []] = args.slice(0, 2).map((f) => lines(readFile(ctx, 'diff', f)))
+    return { shell: ctx.shell, out: diffLines(a, b) }
+  },
+  find: (ctx, args) => {
+    const { shell } = ctx
+    const start = args[0] && !args[0].startsWith('-') ? args[0] : '.'
+    const rules = args[0] && !args[0].startsWith('-') ? args.slice(1) : args
+    const root = resolvePath(shell, start)
+    if (!shell.nodes[root]) throw new ShellError(`find: '${start}': No such file or directory`, 'Папки, в которой вы ищете, нет.')
+    const tests: ((path: string, n: Node) => boolean)[] = []
+    for (let i = 0; i < rules.length; i += 2) {
+      const [key = '', value] = [rules[i], rules[i + 1]]
+      if (value === undefined) throw new ShellError(`find: missing argument to '${key}'`, HELP.find)
+      if (key === '-name') {
+        const mask = new RegExp(`^${value.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)
+        tests.push((p) => mask.test(base(p)))
+      } else if (key === '-type') tests.push((_, n) => n.dir === (value === 'd'))
+      else if (key === '-perm') tests.push((_, n) => n.mode === value)
+      else if (key === '-user') tests.push((_, n) => n.owner === value)
+      else throw new ShellError(`find: unknown predicate '${key}'`, 'В имитации есть -name, -type, -perm и -user.')
+    }
+    const prefix = root === '/' ? '/' : `${root}/`
+    const found = Object.keys(shell.nodes)
+      .filter((p) => p === root || p.startsWith(prefix))
+      .filter((p) => tests.every((t) => t(p, shell.nodes[p]!)))
+      .sort()
+    return { shell, out: found.map((p) => (p === root ? start : `${start.replace(/\/$/, '')}/${p.slice(prefix.length)}`)).join('\n') }
   },
   ps: ({ shell }, args) => {
     const kind = args.join(' ')

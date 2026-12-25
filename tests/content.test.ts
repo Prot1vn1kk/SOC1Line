@@ -85,7 +85,10 @@ describe('правила контента', () => {
     }
   })
 
-  it('нет адресов электронной почты', () => {
-    for (const file of allFiles) expect(readFileSync(file, 'utf8'), file).not.toMatch(/[\w.+-]+@[\w-]+\.\w+/)
+  it('адреса электронной почты только выдуманные, в зоне .example', () => {
+    for (const file of allFiles) {
+      const found = readFileSync(file, 'utf8').match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? []
+      expect(found.filter((a) => !a.endsWith('.example')), file).toEqual([])
+    }
   })
 })

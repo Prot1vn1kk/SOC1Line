@@ -1,0 +1,295 @@
+{
+  "quiz": [
+    {
+      "id": "pw-spray",
+      "question": "С одного адреса по одной ошибке у 60 разных сотрудников. Что это?",
+      "options": [
+        {
+          "text": "Распыление пароля",
+          "why": "Один пароль пробуют на многих, чтобы не сработала блокировка"
+        },
+        {
+          "text": "60 сотрудников забыли пароль",
+          "why": "У них были бы разные адреса, а не один"
+        },
+        {
+          "text": "Подбор пароля к одной записи",
+          "why": "Тогда ошибки копились бы у одного человека"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "pw-success",
+      "question": "Что проверить первым, если с внешнего адреса 500 неудачных входов?",
+      "options": [
+        {
+          "text": "Был ли с него успешный вход",
+          "why": "От этого зависит, фон это или инцидент"
+        },
+        {
+          "text": "В какой стране находится адрес",
+          "why": "Интересно, но на срочность почти не влияет"
+        },
+        {
+          "text": "Какие именно пароли пробовали",
+          "why": "Пароли в журнал не пишут, и это правильно"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "pw-script",
+      "question": "Ошибки входа под именем backup ровно каждые 15 минут, адрес внутренний, началось вчера после смены пароля. Что вероятнее?",
+      "options": [
+        {
+          "text": "Скрипт со старым паролем",
+          "why": "Ровный промежуток и совпадение со сменой пароля это объясняют. Проверяем у владельца"
+        },
+        {
+          "text": "Распыление пароля по сотрудникам",
+          "why": "Учётная запись всего одна"
+        },
+        {
+          "text": "Подбор пароля из интернета",
+          "why": "Адрес внутренний, и попытки слишком редкие"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "pw-stuff",
+      "question": "Почему опасно использовать один пароль на разных сайтах?",
+      "options": [
+        {
+          "text": "Утечка с одного сайта откроет остальные",
+          "why": "Готовые пары логин и пароль проверяют повсюду"
+        },
+        {
+          "text": "Пароль быстрее устаревает",
+          "why": "Возраст пароля здесь ни при чём"
+        },
+        {
+          "text": "Сайты видят пароли друг друга",
+          "why": "Не видят. Виной именно утечки"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "pw-terms",
+      "title": "Узнайте по журналу",
+      "intro": "Соедините атаку с её следом.",
+      "pairs": [
+        {
+          "left": "Подбор",
+          "right": "300 ошибок у admin с одного адреса",
+          "hint": "Одна запись, много паролей.",
+          "why": "T1110.001"
+        },
+        {
+          "left": "Распыление",
+          "right": "По одной ошибке у 80 сотрудников",
+          "hint": "Много записей, один пароль.",
+          "why": "T1110.003"
+        },
+        {
+          "left": "Подстановка",
+          "right": "Тысячи разных логинов, часть даже не существует",
+          "hint": "Пары из чужой утечки.",
+          "why": "T1110.004"
+        },
+        {
+          "left": "Забытый пароль",
+          "right": "3 ошибки и вход с рабочего компьютера",
+          "hint": "Обычный человек утром.",
+          "why": "ложное срабатывание"
+        },
+        {
+          "left": "Старый пароль в скрипте",
+          "right": "Ошибка каждые 10 минут, день и ночь",
+          "hint": "Слишком ровно для человека.",
+          "why": "проверяют у владельца скрипта"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "pw-cases",
+      "title": "Решение первой линии",
+      "intro": "Оцените алерт.",
+      "questions": [
+        {
+          "id": "pw-case-hit",
+          "situation": "С 203.0.113.9 было 412 ошибок входа под именем manager. В 04:17 — Accepted password, после этого ошибок нет.",
+          "question": "Что делать?",
+          "options": [
+            {
+              "text": "Передать на L2 немедленно",
+              "why": "Перебор закончился входом: пароль известен чужому"
+            },
+            {
+              "text": "Закрыть: атака прекратилась сама",
+              "why": "Она прекратилась, потому что удалась"
+            },
+            {
+              "text": "Заблокировать адрес и закрыть",
+              "why": "Адрес сменят за минуту, а пароль уже украден"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "pw-case-noise",
+          "situation": "200 ошибок с внешнего адреса под именем oracle. Такой записи на сервере нет, вход по паролю отключён, успешных входов ноль.",
+          "question": "Что делать?",
+          "options": [
+            {
+              "text": "Записать и закрыть по плейбуку",
+              "why": "Входа не было, такой записи нет, по паролю войти нельзя"
+            },
+            {
+              "text": "Срочно будить руководителя SOC",
+              "why": "Такой перебор идёт постоянно, вреда пока нет"
+            },
+            {
+              "text": "Отключить сервер от сети",
+              "why": "Вы сами остановите работающий сервис"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Строка журнала входов\n\n`2026-12-15T02:10:00 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 50122 ssh2`\n\n- `Failed` или `Accepted` — чем закончилось;\n- `invalid user` — такой учётной записи нет вообще;\n- `from` — откуда пришли.\n\nСтолбцы здесь «плавают»: слова `invalid user` то есть, то нет, и `cut` возьмёт не то поле. Поэтому адрес вынимают шаблоном:\n\n```flow\ngrep -oE \"from [0-9.]+\" | Слово from и цифры с точками после него\nsort, затем uniq -c | Посчитать одинаковые\nsort -rn | Больше всего — сверху\n```\n\nЗадача: ночью сработал алерт «Много неудачных входов на srv-web». Журнал уже у вас.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/auth.log": "2026-12-15T02:10:00 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 50611 ssh2\n2026-12-15T02:10:03 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 44943 ssh2\n2026-12-15T02:10:06 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 52937 ssh2\n2026-12-15T02:10:09 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 41582 ssh2\n2026-12-15T02:10:12 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 42373 ssh2\n2026-12-15T02:10:15 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 57559 ssh2\n2026-12-15T02:10:18 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 43084 ssh2\n2026-12-15T02:10:21 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 51982 ssh2\n2026-12-15T02:10:24 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 59096 ssh2\n2026-12-15T02:10:27 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 41900 ssh2\n2026-12-15T02:10:30 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 56627 ssh2\n2026-12-15T02:10:33 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 47035 ssh2\n2026-12-15T02:10:36 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 41228 ssh2\n2026-12-15T02:10:39 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 42816 ssh2\n2026-12-15T02:10:42 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 54209 ssh2\n2026-12-15T02:10:45 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 53702 ssh2\n2026-12-15T02:10:48 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 42289 ssh2\n2026-12-15T02:10:51 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 47886 ssh2\n2026-12-15T02:10:54 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 42972 ssh2\n2026-12-15T02:10:57 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 58056 ssh2\n2026-12-15T02:11:00 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 53910 ssh2\n2026-12-15T02:11:03 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 41936 ssh2\n2026-12-15T02:11:06 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 58528 ssh2\n2026-12-15T02:11:09 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 44056 ssh2\n2026-12-15T02:11:12 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 47315 ssh2\n2026-12-15T02:11:15 srv-web sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 59103 ssh2\n2026-12-15T03:00:10 srv-web sshd[2201]: Failed password for orlova from 198.51.100.23 port 42027 ssh2\n2026-12-15T03:05:11 srv-web sshd[2201]: Failed password for lapina from 198.51.100.23 port 58910 ssh2\n2026-12-15T03:10:12 srv-web sshd[2201]: Failed password for gromov from 198.51.100.23 port 59187 ssh2\n2026-12-15T03:15:13 srv-web sshd[2201]: Failed password for titov from 198.51.100.23 port 52998 ssh2\n2026-12-15T03:20:14 srv-web sshd[2201]: Failed password for kuzmin from 198.51.100.23 port 41624 ssh2\n2026-12-15T03:25:15 srv-web sshd[2201]: Failed password for belova from 198.51.100.23 port 47244 ssh2\n2026-12-15T03:30:16 srv-web sshd[2201]: Failed password for sidorov from 198.51.100.23 port 41526 ssh2\n2026-12-15T03:35:17 srv-web sshd[2201]: Failed password for volkov from 198.51.100.23 port 58240 ssh2\n2026-12-15T03:40:18 srv-web sshd[2290]: Accepted password for belova from 198.51.100.23 port 51144 ssh2\n2026-12-15T08:57:30 srv-web sshd[2201]: Failed password for titov from 192.168.10.31 port 44363 ssh2\n2026-12-15T08:57:41 srv-web sshd[2301]: Accepted password for titov from 192.168.10.31 port 50010 ssh2\n2026-12-15T09:01:05 srv-web sshd[2310]: Accepted publickey for gromov from 192.168.10.52 port 50233 ssh2"
+      }
+    },
+    "missions": [
+      {
+        "id": "a2-count",
+        "task": "Сколько было неудачных входов?",
+        "hint": "grep -c и слово Failed.",
+        "solution": "grep -c Failed auth.log",
+        "check": {
+          "match": "^35$"
+        },
+        "why": "35. Много это или мало, пока непонятно: нужно узнать, откуда."
+      },
+      {
+        "id": "a2-top",
+        "task": "С каких адресов ошибались? Посчитайте, самый активный сверху.",
+        "hint": "grep Failed, потом grep -oE \"from [0-9.]+\", sort, uniq -c, sort -rn.",
+        "solution": "grep Failed auth.log | grep -oE \"from [0-9.]+\" | sort | uniq -c | sort -rn",
+        "check": {
+          "match": "^\\s*26 from 203\\.0\\.113\\.50\\n\\s*8 from 198\\.51\\.100\\.23\\n\\s*1 from 192\\.168\\.10\\.31$"
+        },
+        "why": "Три источника. Первый шумный, второй тихий, третий — рабочее место.",
+        "repeat": true
+      },
+      {
+        "id": "a2-users",
+        "task": "Под какими именами пробовал входить 203.0.113.50? Без повторов.",
+        "hint": "grep по адресу, grep -oE \"user [a-z]+\", sort -u.",
+        "solution": "grep 203.0.113.50 auth.log | grep -oE \"user [a-z]+\" | sort -u",
+        "check": {
+          "match": "^user admin$"
+        },
+        "why": "Только admin, и такой записи нет. Обычный подбор, скорее всего безрезультатный."
+      },
+      {
+        "id": "a2-spray",
+        "task": "А под какими именами пробовал 198.51.100.23? Покажите только неудачные попытки.",
+        "hint": "grep по адресу и grep Failed.",
+        "solution": "grep 198.51.100.23 auth.log | grep Failed",
+        "check": {
+          "match": "^([^\\n]*Failed[^\\n]*198\\.51\\.100\\.23[^\\n]*\\n){7}[^\\n]*198\\.51\\.100\\.23[^\\n]*$"
+        },
+        "why": "Восемь сотрудников, по одной попытке каждые пять минут. Это распыление."
+      },
+      {
+        "id": "a2-accepted",
+        "task": "Удался ли вход с подозрительных адресов? Покажите успешные входы.",
+        "hint": "Ищите слово Accepted.",
+        "solution": "grep Accepted auth.log",
+        "check": {
+          "match": "Accepted password for belova from 198\\.51\\.100\\.23"
+        },
+        "why": "belova, 03:40:18, адрес 198.51.100.23. Перебор удался! Титов и Громов вошли со своих мест.",
+        "repeat": true
+      },
+      {
+        "id": "a2-belova",
+        "task": "Соберите всё про belova в файл belova.txt.",
+        "hint": "grep по имени и >.",
+        "solution": "grep belova auth.log > belova.txt",
+        "check": {
+          "file": {
+            "path": "/home/kali/belova.txt",
+            "has": "Accepted password for belova"
+          }
+        },
+        "why": "Шумный адрес отвлекал, а опасным оказался тихий. Передаём на L2: сбросить пароль, проверить, что делали после 03:40."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Объясните, чем распыление пароля отличается от обычного подбора и почему его труднее заметить.",
+    "reference": "При подборе к одной учётной записи пробуют много паролей, поэтому ошибки копятся у одного человека, запись блокируется, и правило срабатывает. При распылении берут один популярный пароль и пробуют его по разу на многих. У каждого всего одна ошибка, это похоже на опечатку. Заметить можно, если считать не по сотруднику, а по адресу: один адрес ошибся у многих. В обоих случаях главное — был ли потом успешный вход.",
+    "checklist": [
+      "Подбор: одна запись, много паролей",
+      "Распыление: много записей, один пароль",
+      "Считать нужно и по адресу",
+      "Проверить успешный вход"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "sudo journalctl -u ssh --since today | grep -E \"Failed|Accepted\" | tail",
+        "look": "Входы по SSH за сегодня. Если служба ssh выключена, вывода не будет, и это нормально."
+      },
+      {
+        "command": "sudo journalctl --since today | grep \"authentication failure\" | tail",
+        "look": "Неудачные проверки пароля. Ошибитесь один раз в sudo и посмотрите, что появится."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "MITRE ATT&CK T1110: Brute Force",
+      "url": "https://attack.mitre.org/techniques/T1110/"
+    },
+    {
+      "title": "MITRE ATT&CK T1110.003: Password Spraying",
+      "url": "https://attack.mitre.org/techniques/T1110/003/"
+    },
+    {
+      "title": "MITRE ATT&CK T1110.004: Credential Stuffing",
+      "url": "https://attack.mitre.org/techniques/T1110/004/"
+    },
+    {
+      "title": "MITRE ATT&CK T1078: Valid Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/"
+    },
+    {
+      "title": "Linux man: grep",
+      "url": "https://man7.org/linux/man-pages/man1/grep.1.html"
+    }
+  ],
+  "checked": "2026-12-25"
+}

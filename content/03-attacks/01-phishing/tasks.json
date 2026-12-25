@@ -1,0 +1,314 @@
+{
+  "quiz": [
+    {
+      "id": "ph-from",
+      "question": "В поле From стоит адрес вашего ИТ-отдела. Что это доказывает?",
+      "options": [
+        {
+          "text": "Ничего: это поле пишет отправитель",
+          "why": "Смотрят на результат SPF, DKIM и DMARC"
+        },
+        {
+          "text": "Письмо точно отправил ИТ-отдел",
+          "why": "Имя и адрес в From легко подделать"
+        },
+        {
+          "text": "Почту ИТ-отдела взломали",
+          "why": "Возможно, но чаще адрес просто вписан в поле"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph-link",
+      "question": "Текст ссылки portal.corp.example, а адрес внутри c0rp-login.example. Куда она ведёт?",
+      "options": [
+        {
+          "text": "На c0rp-login.example",
+          "why": "Работает адрес внутри ссылки, а текст — только надпись"
+        },
+        {
+          "text": "На portal.corp.example",
+          "why": "Это лишь видимый текст, написать там можно что угодно"
+        },
+        {
+          "text": "Сначала на первый, потом на второй",
+          "why": "Браузер откроет только адрес из ссылки"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph-post",
+      "question": "В журнале веб-доступа GET, а через минуту POST на поддельную страницу. Что вероятнее всего?",
+      "options": [
+        {
+          "text": "Человек открыл страницу и отправил форму",
+          "why": "POST отправляет данные, скорее всего пароль"
+        },
+        {
+          "text": "Страница загрузилась дважды",
+          "why": "Повторная загрузка тоже была бы GET"
+        },
+        {
+          "text": "Антивирус заблокировал страницу",
+          "why": "Тогда POST не появился бы"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph-pass",
+      "question": "У письма spf=pass, dkim=pass, dmarc=pass. Что можно сказать?",
+      "options": [
+        {
+          "text": "Домен настоящий, но намерения неизвестны",
+          "why": "Проверки подтверждают отправителя, а не его честность"
+        },
+        {
+          "text": "Письмо безопасно, алерт можно закрыть",
+          "why": "Злоумышленник мог настроить почту для своего домена"
+        },
+        {
+          "text": "Письмо подделано",
+          "why": "Подделка чужого домена дала бы fail"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "ph-terms",
+      "title": "Слова про фишинг",
+      "intro": "Соедините термин с описанием.",
+      "pairs": [
+        {
+          "left": "SPF",
+          "right": "Список серверов, которым можно слать почту домена",
+          "hint": "Про сервер.",
+          "why": "fail значит, что сервер чужой"
+        },
+        {
+          "left": "DKIM",
+          "right": "Подпись домена под письмом",
+          "hint": "Про подпись.",
+          "why": "заодно видно, меняли ли письмо"
+        },
+        {
+          "left": "DMARC",
+          "right": "Сверяет проверенный домен с адресом в From",
+          "hint": "Про то, что видит человек.",
+          "why": "опирается на SPF и DKIM"
+        },
+        {
+          "left": "Reply-To",
+          "right": "Куда уйдёт ответ",
+          "hint": "Поле заголовка.",
+          "why": "если отличается от From, это подозрительно"
+        },
+        {
+          "left": "Целевой фишинг",
+          "right": "Письмо одному человеку с деталями о нём",
+          "hint": "Не тысячам.",
+          "why": "распознать его труднее"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "ph-cases",
+      "title": "Что делать",
+      "intro": "Выберите действие первой линии.",
+      "questions": [
+        {
+          "id": "ph-case-entered",
+          "situation": "Орлова говорит: «Я ввела пароль на той странице, а она просто перезагрузилась».",
+          "question": "Ваши действия?",
+          "options": [
+            {
+              "text": "Передать на L2 срочно: пароль мог утечь",
+              "why": "Нужны сброс пароля, завершение сеансов и проверка входов. Это решают быстро"
+            },
+            {
+              "text": "Попросить сотрудника больше так не делать и закрыть",
+              "why": "Пароль уже у злоумышленника, он может войти прямо сейчас"
+            },
+            {
+              "text": "Открыть ссылку самому и посмотреть, что там",
+              "why": "Опасно, и к делу ничего не добавит: факт ввода уже известен"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ph-case-news",
+          "situation": "Письмо партнёра со скидками пришло 40 сотрудникам. SPF, DKIM и DMARC — pass, все ссылки ведут на partner.example, компания работает с ним пять лет.",
+          "question": "Что это?",
+          "options": [
+            {
+              "text": "Ложное срабатывание: обычная рассылка",
+              "why": "Проверки пройдены, ссылки ведут на домен партнёра, сотрудник подписан"
+            },
+            {
+              "text": "Фишинг: в письме есть ссылки",
+              "why": "Ссылки есть почти в каждом письме"
+            },
+            {
+              "text": "Фишинг: пришло сразу многим",
+              "why": "Рассылки и приходят многим"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Письмо — это обычный текст\n\nФайл `.eml` содержит письмо целиком: заголовки, пустую строку и тело. Читать его командой безопаснее, чем открывать: картинки не загрузятся, ссылки не нажмутся.\n\n## Два новых ключа grep\n\n`-E` включает сложные шаблоны. Скобки и черта значат «любое из», `^` — начало строки:\n\n`grep -E \"^(From|Reply-To)\" letter.eml`\n\n`-o` печатает не всю строку, а только совпавший кусок. Так из журнала вынимают нужное поле:\n\n```flow\nto=[^ ]* | Текст to= и всё до ближайшего пробела\nhttps?://[^\"<> ]+ | http или https и всё до кавычки, скобки или пробела\n```\n\nЕсли внутри шаблона есть двойная кавычка, сам шаблон берут в одинарные: `'https?://[^\"<> ]+'`.\n\n`[^ ]` читается как «любой символ, кроме пробела».\n\nЗадача: Орлова переслала подозрительное письмо. Журналы почты и веб-доступа уже выгружены в вашу папку.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/letter.eml": "Return-Path: <bounce@mail-sender.example>\nReceived: from mx9.mail-sender.example (mx9.mail-sender.example [203.0.113.88]) by mx1.corp.example; Mon, 14 Dec 2026 09:12:40 +0300\nAuthentication-Results: mx1.corp.example; spf=fail smtp.mailfrom=mail-sender.example; dkim=none; dmarc=fail header.from=corp.example\nFrom: \"ИТ-отдел\" <support@corp.example>\nReply-To: <help-desk@mail-sender.example>\nTo: orlova@corp.example\nSubject: СРОЧНО: пароль истекает сегодня\nDate: Mon, 14 Dec 2026 09:12:38 +0300\nContent-Type: text/html; charset=utf-8\n\n<p>Ваш пароль истекает через 2 часа. Доступ будет закрыт!</p>\n<p>Подтвердите пароль: <a href=\"https://c0rp-login.example/reset?u=orlova\">https://portal.corp.example</a></p>\n<p>Инструкция: https://c0rp-login.example/help.zip</p>",
+        "/home/kali/mail.log": "2026-12-14T09:02:11 mx1 from=news@partner.example to=lapina@corp.example subject=\"Каталог\" status=delivered\n2026-12-14T09:12:40 mx1 from=bounce@mail-sender.example to=orlova@corp.example subject=\"СРОЧНО: пароль истекает сегодня\" status=delivered\n2026-12-14T09:12:41 mx1 from=bounce@mail-sender.example to=titov@corp.example subject=\"СРОЧНО: пароль истекает сегодня\" status=delivered\n2026-12-14T09:12:42 mx1 from=bounce@mail-sender.example to=lapina@corp.example subject=\"СРОЧНО: пароль истекает сегодня\" status=delivered\n2026-12-14T09:12:43 mx1 from=bounce@mail-sender.example to=gromov@corp.example subject=\"СРОЧНО: пароль истекает сегодня\" status=delivered\n2026-12-14T09:12:44 mx1 from=bounce@mail-sender.example to=sidorov@corp.example subject=\"СРОЧНО: пароль истекает сегодня\" status=delivered\n2026-12-14T09:20:05 mx1 from=orders@partner.example to=gromov@corp.example subject=\"Заказ 118\" status=delivered",
+        "/home/kali/proxy.log": "2026-12-14T09:03:10 192.168.10.31 titov GET https://portal.corp.example/ 200\n2026-12-14T09:14:02 192.168.10.25 orlova GET https://c0rp-login.example/reset 200\n2026-12-14T09:14:55 192.168.10.25 orlova POST https://c0rp-login.example/reset 302\n2026-12-14T09:15:20 192.168.10.44 lapina GET https://partner.example/catalog 200\n2026-12-14T09:18:41 192.168.10.52 gromov GET https://c0rp-login.example/reset 200\n2026-12-14T09:21:09 192.168.10.31 titov GET https://news.example/ 200"
+      }
+    },
+    "missions": [
+      {
+        "id": "a1-from",
+        "task": "Покажите из letter.eml поля From и Reply-To одной командой.",
+        "hint": "grep -E, в скобках два слова через |, в начале ^.",
+        "solution": "grep -E \"^(From|Reply-To)\" letter.eml",
+        "check": {
+          "match": "^From: [^\\n]*support@corp\\.example>\\nReply-To: [^\\n]*mail-sender\\.example>$"
+        },
+        "why": "From — ИТ-отдел, а ответ уйдёт на mail-sender.example. Не сходится.",
+        "repeat": true
+      },
+      {
+        "id": "a1-auth",
+        "task": "Прошло ли письмо проверки SPF, DKIM и DMARC?",
+        "hint": "Нужная строка начинается с Authentication-Results.",
+        "solution": "grep Authentication-Results letter.eml",
+        "check": {
+          "command": "letter",
+          "match": "^Authentication-Results[^\\n]*spf=fail[^\\n]*dmarc=fail[^\\n]*$"
+        },
+        "why": "spf=fail, подписи нет, dmarc=fail. Настоящий ИТ-отдел это письмо не отправлял."
+      },
+      {
+        "id": "a1-links",
+        "task": "Вытащите из письма все ссылки, ничего не открывая.",
+        "hint": "grep -oE и шаблон ссылки из теории.",
+        "solution": "grep -oE 'https?://[^\"<> ]+' letter.eml",
+        "check": {
+          "command": "-[a-zA-Z]*o",
+          "match": "c0rp-login\\.example/reset[\\s\\S]*c0rp-login\\.example/help\\.zip"
+        },
+        "why": "Рядом с текстом portal.corp.example стоит настоящая ссылка на c0rp-login.example."
+      },
+      {
+        "id": "a1-who",
+        "task": "Кому ещё пришло такое письмо? Покажите только адресатов из mail.log.",
+        "hint": "Сначала grep по отправителю mail-sender, потом grep -o \"to=[^ ]*\".",
+        "solution": "grep mail-sender mail.log | grep -o \"to=[^ ]*\"",
+        "check": {
+          "match": "^(to=[a-z]+@corp\\.example\\n){4}to=[a-z]+@corp\\.example$"
+        },
+        "why": "Пять человек. Каждому нужно сказать: не открывать и не вводить пароль.",
+        "repeat": true
+      },
+      {
+        "id": "a1-click",
+        "task": "Кто открывал поддельную страницу? Ищите в proxy.log.",
+        "hint": "grep по домену c0rp-login.",
+        "solution": "grep c0rp-login proxy.log",
+        "check": {
+          "match": "^[^\\n]*orlova GET[^\\n]*\\n[^\\n]*orlova POST[^\\n]*\\n[^\\n]*gromov GET[^\\n]*$"
+        },
+        "why": "Орлова и Громов. Орлова сама сообщила о письме, а Громов промолчал."
+      },
+      {
+        "id": "a1-post",
+        "task": "Кто отправил данные на эту страницу? Оставьте только такие записи.",
+        "hint": "К прошлой команде добавьте ещё один grep по слову POST.",
+        "solution": "grep c0rp-login proxy.log | grep POST",
+        "check": {
+          "match": "^[^\\n]*orlova POST[^\\n]*$"
+        },
+        "why": "Только Орлова, 09:14:55. Её паролю больше доверять нельзя.",
+        "repeat": true
+      },
+      {
+        "id": "a1-save",
+        "task": "Сохраните записи о поддельной странице в phishing.txt для второй линии.",
+        "hint": "grep и >.",
+        "solution": "grep c0rp-login proxy.log > phishing.txt",
+        "check": {
+          "file": {
+            "path": "/home/kali/phishing.txt",
+            "has": "orlova POST"
+          }
+        },
+        "why": "Для L2 есть всё: домен, адресаты, кто открыл, кто ввёл пароль и когда."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Коллега спрашивает: «Мне пришло письмо от ИТ-отдела, как понять, что оно настоящее?» Объясните.",
+    "reference": "Имя отправителя ничего не доказывает: поле From можно подделать. Смотрим, совпадает ли адрес для ответа, куда на самом деле ведёт ссылка и нет ли в домене подменённых букв. В заголовках письма есть результат проверок SPF, DKIM и DMARC: fail при знакомом домене — плохой знак. Спешка и угрозы тоже подозрительны. Ничего не нажимать, переслать письмо в службу безопасности. Если пароль уже введён, сообщить сразу: счёт идёт на минуты.",
+    "checklist": [
+      "From можно подделать",
+      "Проверить настоящий адрес ссылки",
+      "Есть SPF, DKIM, DMARC",
+      "Не нажимать и сообщить"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "dig +short TXT kali.org | grep spf",
+        "look": "Запись SPF: каким серверам разрешено отправлять почту домена."
+      },
+      {
+        "command": "dig +short TXT _dmarc.kali.org",
+        "look": "Правило DMARC, если домен его опубликовал: p=none, quarantine или reject."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "MITRE ATT&CK T1566: Phishing",
+      "url": "https://attack.mitre.org/techniques/T1566/"
+    },
+    {
+      "title": "CISA: как распознать фишинг",
+      "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"
+    },
+    {
+      "title": "RFC 7208: SPF",
+      "url": "https://www.rfc-editor.org/rfc/rfc7208"
+    },
+    {
+      "title": "RFC 6376: DKIM",
+      "url": "https://www.rfc-editor.org/rfc/rfc6376"
+    },
+    {
+      "title": "RFC 7489: DMARC",
+      "url": "https://www.rfc-editor.org/rfc/rfc7489"
+    },
+    {
+      "title": "RFC 8601: Authentication-Results",
+      "url": "https://www.rfc-editor.org/rfc/rfc8601"
+    }
+  ],
+  "checked": "2026-12-25"
+}
