@@ -1,0 +1,746 @@
+{
+  "quiz": [
+    {
+      "id": "wi-first",
+      "question": "Вам дали запись на 80 000 пакетов. С чего начать?",
+      "options": [
+        {
+          "text": "Посмотреть, кто с кем говорил",
+          "why": "conv,ip сразу покажет лишние адреса и объёмы"
+        },
+        {
+          "text": "Читать пакеты по порядку с первого",
+          "why": "Так не хватит и недели"
+        },
+        {
+          "text": "Искать слово virus",
+          "why": "Вредоносный трафик так себя не подписывает"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "wi-addr",
+      "question": "Что покажет фильтр ip.addr == 192.168.10.77?",
+      "options": [
+        {
+          "text": "Пакеты от этого адреса и к нему",
+          "why": "ip.addr смотрит на обе стороны"
+        },
+        {
+          "text": "Только пакеты, которые он отправил сам",
+          "why": "Для них есть ip.src"
+        },
+        {
+          "text": "Только ответы сервера",
+          "why": "Для них нужен ip.dst"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "wi-scan",
+      "question": "За 0,1 секунды один адрес отправил SYN на 12 портов сервера. Что это?",
+      "options": [
+        {
+          "text": "Сканирование портов",
+          "why": "Ищут, какие службы открыты, T1046"
+        },
+        {
+          "text": "Обычная загрузка сайта",
+          "why": "Сайту хватает одного-двух портов"
+        },
+        {
+          "text": "Обрыв кабеля",
+          "why": "При обрыве пакетов не было бы"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "wi-tls",
+      "question": "Трафик зашифрован TLS. Что всё равно видно?",
+      "options": [
+        {
+          "text": "Адреса, время, объём и часто имя сайта",
+          "why": "Шифруется содержимое, а не адрес на конверте"
+        },
+        {
+          "text": "Пароли пользователей и текст страниц сайта",
+          "why": "Они внутри зашифрованной части"
+        },
+        {
+          "text": "Совсем ничего",
+          "why": "Адреса видны всегда, иначе пакет не дойдёт"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "wi-filters",
+      "title": "Какой фильтр взять",
+      "intro": "Соедините задачу и фильтр.",
+      "pairs": [
+        {
+          "left": "dns",
+          "right": "Какие имена спрашивали",
+          "hint": "Телефонная книга.",
+          "why": "первый шаг после общего вида"
+        },
+        {
+          "left": "http.request",
+          "right": "Какие страницы запрашивали",
+          "hint": "Только запросы.",
+          "why": "видно адрес страницы и программу"
+        },
+        {
+          "left": "tcp.port == 22",
+          "right": "Соединения SSH",
+          "hint": "Порт из урока 1.4.",
+          "why": "смотрит на обе стороны"
+        },
+        {
+          "left": "ip.dst == 203.0.113.80",
+          "right": "Что отправляли на этот адрес",
+          "hint": "Только одно направление.",
+          "why": "dst — destination, назначение"
+        },
+        {
+          "left": "tcp.flags.syn == 1",
+          "right": "Начало соединений",
+          "hint": "Рукопожатие.",
+          "why": "много SYN подряд — признак сканера"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "wi-cases",
+      "title": "Прочитайте пакеты",
+      "intro": "По строкам tshark решите, что происходит.",
+      "questions": [
+        {
+          "id": "wi-case-rst",
+          "situation": "192.168.20.10 → 192.168.10.77 TCP 22 → 40001 [SYN, ACK]\n192.168.20.10 → 192.168.10.77 TCP 23 → 40002 [RST, ACK]",
+          "question": "Что можно сказать о портах сервера?",
+          "options": [
+            {
+              "text": "22 открыт, 23 закрыт",
+              "why": "SYN, ACK — согласие, RST — отказ"
+            },
+            {
+              "text": "Оба открыты",
+              "why": "RST значит, что порт не принимает соединений"
+            },
+            {
+              "text": "Оба закрыты",
+              "why": "На порту 22 сервер ответил согласием"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "wi-case-dns",
+          "situation": "За минуту один компьютер спросил 400 имён вида a9f3c1e07b24.cdn-tea.example, и все разные.",
+          "question": "Что настораживает?",
+          "options": [
+            {
+              "text": "Длинные случайные имена и их поток",
+              "why": "Так прячут данные в DNS: T1071.004"
+            },
+            {
+              "text": "Сам факт запросов DNS",
+              "why": "Их делает каждый компьютер"
+            },
+            {
+              "text": "Порт 53",
+              "why": "Это обычный порт DNS"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## tshark по шагам\n\n```flow\ntshark -r файл | Все пакеты\n-Y \"фильтр\" | Только нужные\n-T fields -e поле | Только нужные столбцы\nsort ❘ uniq -c | Дальше — знакомый конвейер\n```\n\nЗдесь работает имитация: она читает маленькие учебные записи и понимает те же фильтры. Пробуйте свои — ошибка ничего не сломает.\n\n## Ситуация\n\nТитов заметил, что `srv-web` (192.168.20.10) получает странные соединения из своей же сети. Он прислал запись `office.pcap`. Найдите, кто это и чего хочет.",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/case",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/case/office.pcap": "pcap (двоичный файл, читайте через tshark -r)"
+      },
+      "captures": {
+        "/home/kali/case/office.pcap": [
+          {
+            "frame.time_relative": "0.000000",
+            "frame.len": "70",
+            "frame.protocols": "eth:ethertype:ip:udp:dns",
+            "ip.src": "192.168.10.52",
+            "ip.dst": "192.168.10.1",
+            "_ws.col.protocol": "DNS",
+            "_ws.col.info": "Standard query 0x1a2b A tea.example",
+            "udp.srcport": "50000",
+            "udp.dstport": "53",
+            "dns.qry.name": "tea.example"
+          },
+          {
+            "frame.time_relative": "0.020000",
+            "frame.len": "90",
+            "frame.protocols": "eth:ethertype:ip:udp:dns",
+            "ip.src": "192.168.10.1",
+            "ip.dst": "192.168.10.52",
+            "_ws.col.protocol": "DNS",
+            "_ws.col.info": "Standard query response 0x1a2b A tea.example A 192.168.20.10",
+            "udp.srcport": "53",
+            "udp.dstport": "50000",
+            "dns.qry.name": "tea.example",
+            "dns.a": "192.168.20.10"
+          },
+          {
+            "frame.time_relative": "0.100000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.52",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "50110 → 80 [SYN] Len=0",
+            "tcp.srcport": "50110",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "0.110000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.52",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "80 → 50110 [SYN, ACK] Len=0",
+            "tcp.srcport": "80",
+            "tcp.dstport": "50110",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "0.120000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.52",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "50110 → 80 [ACK] Len=0",
+            "tcp.srcport": "50110",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "0.200000",
+            "frame.len": "300",
+            "frame.protocols": "eth:ethertype:ip:tcp:http",
+            "ip.src": "192.168.10.52",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "HTTP",
+            "_ws.col.info": "GET /catalog HTTP/1.1",
+            "tcp.srcport": "50110",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1",
+            "http.request.method": "GET",
+            "http.request.uri": "/catalog",
+            "http.host": "tea.example",
+            "http.user_agent": "Mozilla/5.0"
+          },
+          {
+            "frame.time_relative": "0.300000",
+            "frame.len": "1514",
+            "frame.protocols": "eth:ethertype:ip:tcp:http",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.52",
+            "_ws.col.protocol": "HTTP",
+            "_ws.col.info": "HTTP/1.1 200 OK  (text/html)",
+            "tcp.srcport": "80",
+            "tcp.dstport": "50110",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1",
+            "http.content_type": "text/html",
+            "http.file_data": "3c21444f4354595045",
+            "http.request.uri": "/catalog"
+          },
+          {
+            "frame.time_relative": "3.000000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.31",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "50200 → 22 [SYN] Len=0",
+            "tcp.srcport": "50200",
+            "tcp.dstport": "22",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "3.010000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.31",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "22 → 50200 [SYN, ACK] Len=0",
+            "tcp.srcport": "22",
+            "tcp.dstport": "50200",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "3.020000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.31",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "50200 → 22 [ACK] Len=0",
+            "tcp.srcport": "50200",
+            "tcp.dstport": "22",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.000000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40000 → 21 [SYN] Len=0",
+            "tcp.srcport": "40000",
+            "tcp.dstport": "21",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.002000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "21 → 40000 [RST, ACK] Len=0",
+            "tcp.srcport": "21",
+            "tcp.dstport": "40000",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.010000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40001 → 22 [SYN] Len=0",
+            "tcp.srcport": "40001",
+            "tcp.dstport": "22",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.012000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "22 → 40001 [SYN, ACK] Len=0",
+            "tcp.srcport": "22",
+            "tcp.dstport": "40001",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.020000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40002 → 23 [SYN] Len=0",
+            "tcp.srcport": "40002",
+            "tcp.dstport": "23",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.022000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "23 → 40002 [RST, ACK] Len=0",
+            "tcp.srcport": "23",
+            "tcp.dstport": "40002",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.030000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40003 → 25 [SYN] Len=0",
+            "tcp.srcport": "40003",
+            "tcp.dstport": "25",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.032000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "25 → 40003 [RST, ACK] Len=0",
+            "tcp.srcport": "25",
+            "tcp.dstport": "40003",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.040000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40004 → 80 [SYN] Len=0",
+            "tcp.srcport": "40004",
+            "tcp.dstport": "80",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.042000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "80 → 40004 [SYN, ACK] Len=0",
+            "tcp.srcport": "80",
+            "tcp.dstport": "40004",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.050000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40005 → 110 [SYN] Len=0",
+            "tcp.srcport": "40005",
+            "tcp.dstport": "110",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.052000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "110 → 40005 [RST, ACK] Len=0",
+            "tcp.srcport": "110",
+            "tcp.dstport": "40005",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.060000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40006 → 135 [SYN] Len=0",
+            "tcp.srcport": "40006",
+            "tcp.dstport": "135",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.062000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "135 → 40006 [RST, ACK] Len=0",
+            "tcp.srcport": "135",
+            "tcp.dstport": "40006",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.070000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40007 → 139 [SYN] Len=0",
+            "tcp.srcport": "40007",
+            "tcp.dstport": "139",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.072000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "139 → 40007 [RST, ACK] Len=0",
+            "tcp.srcport": "139",
+            "tcp.dstport": "40007",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.080000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40008 → 443 [SYN] Len=0",
+            "tcp.srcport": "40008",
+            "tcp.dstport": "443",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.082000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "443 → 40008 [SYN, ACK] Len=0",
+            "tcp.srcport": "443",
+            "tcp.dstport": "40008",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.090000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40009 → 445 [SYN] Len=0",
+            "tcp.srcport": "40009",
+            "tcp.dstport": "445",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.092000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "445 → 40009 [RST, ACK] Len=0",
+            "tcp.srcport": "445",
+            "tcp.dstport": "40009",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.100000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40010 → 3306 [SYN] Len=0",
+            "tcp.srcport": "40010",
+            "tcp.dstport": "3306",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.102000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "3306 → 40010 [RST, ACK] Len=0",
+            "tcp.srcport": "3306",
+            "tcp.dstport": "40010",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          },
+          {
+            "frame.time_relative": "6.110000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.10.77",
+            "ip.dst": "192.168.20.10",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "40011 → 3389 [SYN] Len=0",
+            "tcp.srcport": "40011",
+            "tcp.dstport": "3389",
+            "tcp.flags.syn": "1",
+            "tcp.flags.ack": "0"
+          },
+          {
+            "frame.time_relative": "6.112000",
+            "frame.len": "54",
+            "frame.protocols": "eth:ethertype:ip:tcp",
+            "ip.src": "192.168.20.10",
+            "ip.dst": "192.168.10.77",
+            "_ws.col.protocol": "TCP",
+            "_ws.col.info": "3389 → 40011 [RST, ACK] Len=0",
+            "tcp.srcport": "3389",
+            "tcp.dstport": "40011",
+            "tcp.flags.syn": "0",
+            "tcp.flags.ack": "1"
+          }
+        ]
+      }
+    },
+    "missions": [
+      {
+        "id": "i2-conv",
+        "task": "Кто с кем говорил? Покажите беседы по IP.",
+        "hint": "tshark -r office.pcap -q -z conv,ip",
+        "solution": "tshark -r office.pcap -q -z conv,ip",
+        "check": {
+          "out": "IPv4 Conversations"
+        },
+        "why": "Больше всего пакетов между 192.168.10.77 и сервером, но они крошечные. Странно.",
+        "repeat": true
+      },
+      {
+        "id": "i2-dns",
+        "task": "Какие имена спрашивали? Отфильтруйте dns.",
+        "hint": "-Y dns",
+        "solution": "tshark -r office.pcap -Y dns",
+        "check": {
+          "match": "^\\s+1 [^\\n]*DNS[^\\n]*tea\\.example\\n[^\\n]*response[^\\n]*$"
+        },
+        "why": "Один обычный запрос: свой сайт. Тут чисто."
+      },
+      {
+        "id": "i2-scan",
+        "task": "Посмотрите на пакеты адреса 192.168.10.77.",
+        "hint": "-Y \"ip.addr == 192.168.10.77\"",
+        "solution": "tshark -r office.pcap -Y \"ip.addr == 192.168.10.77\"",
+        "check": {
+          "match": "40000 → 21 \\[SYN\\][\\s\\S]*RST, ACK"
+        },
+        "why": "SYN на порт 21, 22, 23, 25… Сервер отвечает отказом. Это сканирование портов, T1046.",
+        "repeat": true
+      },
+      {
+        "id": "i2-ports",
+        "task": "Сколько портов он попробовал? Отберите начальные SYN от 192.168.10.77 и посчитайте строки.",
+        "hint": "ip.src == 192.168.10.77 && tcp.flags.syn == 1, потом wc -l",
+        "solution": "tshark -r office.pcap -Y \"ip.src == 192.168.10.77 && tcp.flags.syn == 1\" | wc -l",
+        "check": {
+          "match": "^12$"
+        },
+        "why": "12 портов за десятую долю секунды. Человек так не умеет.",
+        "repeat": true
+      },
+      {
+        "id": "i2-open",
+        "task": "Какие порты ответили согласием? Фильтр: от сервера к 192.168.10.77, SYN и ACK равны 1. Выведите только tcp.srcport.",
+        "hint": "-T fields -e tcp.srcport",
+        "solution": "tshark -r office.pcap -Y \"ip.dst == 192.168.10.77 && tcp.flags.syn == 1 && tcp.flags.ack == 1\" -T fields -e tcp.srcport",
+        "check": {
+          "match": "^22\\n80\\n443$"
+        },
+        "why": "22, 80 и 443. Это теперь знает и тот, кто сканировал.",
+        "repeat": true
+      },
+      {
+        "id": "i2-more",
+        "task": "Говорил ли 192.168.10.77 с кем-то ещё? Исключите сервер.",
+        "hint": "ip.addr == 192.168.10.77 && !(ip.addr == 192.168.20.10)",
+        "solution": "tshark -r office.pcap -Y \"ip.addr == 192.168.10.77 && !(ip.addr == 192.168.20.10)\" | wc -l",
+        "check": {
+          "match": "^0$"
+        },
+        "why": "Нет, только сервер. Вывод: внутреннее сканирование с 192.168.10.77 — телефон Громова или то, что им притворяется. Нужно спросить Титова, плановая ли это проверка."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Вам прислали запись трафика. Опишите свои первые шаги.",
+    "reference": "Сначала смотрю общий вид: tshark с -q -z conv,ip показывает, кто с кем говорил и сколько байт. Затем имена через фильтр dns и запросы через http.request. Когда вижу странный адрес, ставлю фильтр ip.addr и читаю только его пакеты. Много SYN на разные порты без данных — сканирование. Если трафик зашифрован, работаю с тем, что видно: адреса, время, объём, имя сайта. Записывать чужую сеть без разрешения нельзя.",
+    "checklist": [
+      "Сначала общий вид, потом детали",
+      "dns, http.request, ip.addr",
+      "Признак сканирования",
+      "Что видно при шифровании"
+    ]
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "sudo tshark -i eth0 -c 20",
+        "look": "20 живых пакетов вашей виртуалки. Имя сетевой карты посмотрите через ip a. Откройте в это время любой сайт."
+      },
+      {
+        "command": "sudo tshark -i eth0 -c 200 -w /tmp/my.pcap",
+        "look": "Запись в файл. Потом откройте его: wireshark /tmp/my.pcap"
+      },
+      {
+        "command": "tshark -r /tmp/my.pcap -Y dns -T fields -e dns.qry.name | sort | uniq -c",
+        "look": "Какие имена спрашивала ваша система. Файл уже ваш — sudo может понадобиться для чтения."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wireshark: справка tshark",
+      "url": "https://www.wireshark.org/docs/man-pages/tshark.html"
+    },
+    {
+      "title": "Wireshark: как писать фильтры",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html"
+    },
+    {
+      "title": "MITRE ATT&CK T1046: Network Service Discovery",
+      "url": "https://attack.mitre.org/techniques/T1046/"
+    },
+    {
+      "title": "MITRE ATT&CK T1071.004: DNS",
+      "url": "https://attack.mitre.org/techniques/T1071/004/"
+    }
+  ],
+  "checked": "2026-12-25"
+}

@@ -14,8 +14,16 @@ const start = () =>
       '/home/kali/size.csv': 'host,bytes\nws-1,120\nws-2,5000\nws-3,80',
       '/home/kali/check.sh': '#!/bin/bash\n# Проверяет адрес\nn=$(grep -c "$1" auth.log)\nif [ "$n" -gt 1 ]; then\n  echo "$1: $n, проверить"\nelse\n  echo "$1: $n"\nfi',
       '/home/kali/events.json': '{"id":4625,"user":"lapina","ip":"203.0.113.9"}\n{"id":4624,"user":"lapina","ip":"203.0.113.9"}\n{"id":4624,"user":"titov","ip":null}',
+      '/home/kali/c.pcap': 'pcap',
       '/home/kali/work/README.md': '# Разборы',
       '/home/kali/work/.env': 'KEY=1',
+    },
+    captures: {
+      '/home/kali/c.pcap': [
+        { 'frame.time_relative': '0', 'frame.len': '74', 'frame.protocols': 'eth:ethertype:ip:udp:dns', 'ip.src': '192.168.10.50', 'ip.dst': '192.168.10.1', 'dns.qry.name': 'tea.example', '_ws.col.protocol': 'DNS', '_ws.col.info': 'Standard query' },
+        { 'frame.time_relative': '1.5', 'frame.len': '500', 'frame.protocols': 'eth:ethertype:ip:tcp:http', 'ip.src': '192.168.10.50', 'ip.dst': '203.0.113.80', 'tcp.dstport': '80', 'http.request.method': 'GET', '_ws.col.protocol': 'HTTP', '_ws.col.info': 'GET /' },
+        { 'frame.time_relative': '2', 'frame.len': '1500', 'frame.protocols': 'eth:ethertype:ip:tcp:http', 'ip.src': '203.0.113.80', 'ip.dst': '192.168.10.50', 'tcp.srcport': '80', '_ws.col.protocol': 'HTTP', '_ws.col.info': '200 OK' },
+      ],
     },
     remotes: { 'https://git.example/notes.git': { files: { 'README.md': 'Заметки' }, message: 'Начало', author: 'Vera <vera@tea.example>' } },
   })
@@ -78,6 +86,24 @@ describe('awk и jq', () => {
     expect(out(`jq -c '{user, n: .id}' events.json | head -1`)).toBe('{"user":"lapina","n":4625}')
     expect(out(`jq -r 'select(.ip != null and (.ip | contains("203"))) | .id' events.json`)).toBe('4625\n4624')
     expect(session('jq .user auth.log').hint).toContain('не JSON')
+  })
+})
+
+describe('tshark и date', () => {
+  it('фильтры, поля и беседы', () => {
+    expect(out('tshark -r c.pcap -Y dns')).toBe('    1     0.000000 192.168.10.50 → 192.168.10.1 DNS 74 Standard query')
+    expect(out('tshark -r c.pcap -Y "ip.addr == 203.0.113.80 && !(http.request.method == GET)" -T fields -e frame.number -e ip.src')).toBe('3\t203.0.113.80')
+    expect(out('tshark -r c.pcap -Y "tcp.port == 80 and frame.len > 1000" -T fields -e frame.len')).toBe('1500')
+    expect(out('tshark -r c.pcap -Y "dns || http.request.method"').split('\n')).toHaveLength(2)
+    expect(out('tshark -r c.pcap -q -z conv,ip')).toMatch(/192\.168\.10\.50 +<-> 203\.0\.113\.80 +1 1500 bytes +1 500 bytes +2 2000 bytes +1\.500000000 +0\.5000/)
+    expect(session('tshark -r c.pcap -Y dns.name').hint).toContain('dns.qry.name')
+    expect(session('tshark -r c.pcap -Y "dns &&"').err).toContain('not a valid display filter')
+    expect(session('tshark -r auth.log').hint).toContain('.pcap')
+  })
+  it('время переводится в UTC', () => {
+    expect(out('date -u -d "2026-12-22T09:13:03+03:00" +%FT%TZ')).toBe('2026-12-22T06:13:03Z')
+    expect(out('date -d 2026-12-22T21:30:00Z')).toBe('Wed Dec 23 00:30:00 MSK 2026')
+    expect(out("echo a,b,c | cut -d, -f2-")).toBe('b,c')
   })
 })
 

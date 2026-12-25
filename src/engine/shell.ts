@@ -3,6 +3,7 @@ import { git, type Repo } from './git'
 import { jq } from './jq'
 import { sha256 } from './sha256'
 import { ShellError } from './shellError'
+import { tshark, type Packet } from './tshark'
 
 /**
  * Имитация терминала Linux для уроков. Ничего не запускает: файлы живут в памяти страницы,
@@ -20,6 +21,8 @@ export interface Scenario {
   /** Готовый вывод команд. Значение «@другая команда» — тот же вывод. */
   commands?: Record<string, string>
   /** Удалённые репозитории для git clone: адрес → файлы и первый коммит. */
+  /** Записи трафика для tshark: путь → пакеты. */
+  captures?: Record<string, Packet[]>
   remotes?: Record<string, { files: Record<string, string>; message: string; author: string }>
 }
 
@@ -53,8 +56,8 @@ export interface Result {
 }
 
 const BUILTIN = [
-  '[', 'awk', 'base64', 'bash', 'cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'diff', 'echo', 'find', 'git', 'grep', 'head', 'help', 'iconv', 'jq', 'kill', 'ls',
-  'man', 'mkdir', 'mv', 'ps', 'pwd', 'rm', 'rmdir', 'sha256sum', 'sort', 'sudo', 'tail', 'touch', 'uniq', 'wc', 'whoami',
+  '[', 'awk', 'base64', 'bash', 'cat', 'cd', 'chmod', 'clear', 'cp', 'cut', 'date', 'diff', 'echo', 'find', 'git', 'grep', 'head', 'help', 'iconv', 'jq', 'kill', 'ls',
+  'man', 'mkdir', 'mv', 'ps', 'pwd', 'rm', 'rmdir', 'sha256sum', 'sort', 'sudo', 'tail', 'touch', 'tshark', 'uniq', 'wc', 'whoami',
 ]
 
 const HELP: Record<string, string> = {
@@ -69,6 +72,7 @@ const HELP: Record<string, string> = {
   chmod: 'chmod ПРАВА ФАЙЛ — изменить права, например chmod 600 key.txt',
   cp: 'cp ОТКУДА КУДА — скопировать файл; -r — вместе с папкой',
   cut: "cut -d ' ' -f 1 — взять из каждой строки первое поле, разделитель — пробел; cut -c 1-5 — символы с 1 по 5",
+  date: 'date -u -d ВРЕМЯ +%FT%TZ — перевести время в UTC',
   diff: 'diff СТАРЫЙ НОВЫЙ — показать разные строки: < есть только в первом файле, > только во втором',
   echo: 'echo ТЕКСТ — напечатать текст; echo ТЕКСТ > ФАЙЛ — записать в файл',
   find: "find ПАПКА -name '*.log' — найти файлы по имени; -type f — только файлы; -perm 777 — по правам; -user ИМЯ — по владельцу",
@@ -86,6 +90,7 @@ const HELP: Record<string, string> = {
   sort: "sort — отсортировать строки; -n как числа, -r в обратном порядке, -u без повторов; -t ',' -k 3 — по третьему столбцу",
   sudo: 'sudo КОМАНДА — выполнить одну команду с правами root',
   sha256sum: 'sha256sum ФАЙЛ — посчитать хеш SHA-256; sha256sum -c СПИСОК — сверить файлы со списком хешей',
+  tshark: 'tshark -r ЗАПИСЬ -Y "ФИЛЬТР" — показать пакеты; -T fields -e ПОЛЕ — только поля; -q -z conv,ip — кто с кем говорил',
   tail: 'tail -n 5 ФАЙЛ — последние 5 строк',
   touch: 'touch ФАЙЛ — создать пустой файл',
   uniq: 'uniq -c — схлопнуть одинаковые соседние строки и посчитать их; сначала нужен sort',
@@ -907,7 +912,9 @@ const COMMANDS: Record<string, Command> = {
     const d = values.d || '\t'
     if (d.length !== 1) throw new ShellError('cut: the delimiter must be a single character', "Разделитель — один символ. Пробел берут в кавычки: -d ' '")
     const wanted = values.f.split(',').flatMap((x) => {
-      const [a = 1, b = a] = x.split('-').map(Number)
+      // «2-» — со второго и до конца строки, «-3» — с первого по третий.
+      const [from, to = from] = x.split('-')
+      const [a, b] = [Number(from || 1), Number(to || 99)]
       return Array.from({ length: b - a + 1 }, (_, i) => a + i)
     })
     const out = lines(source(ctx, 'cut', rest, stdin)).map((l) => {
@@ -958,6 +965,30 @@ const COMMANDS: Record<string, Command> = {
     // Латинская буква в UTF-16LE — это сама буква и нулевой байт после неё.
     return { shell: ctx.shell, out: source(ctx, 'iconv', rest, stdin).replaceAll('\0', '') }
   },
+  date: ({ shell }, args) => {
+    const { flags, values, rest } = parse(args, 'd')
+    only('date', flags, 'u')
+    const at = values.d === undefined ? new Date() : new Date(values.d.replace(/^(\S+) (\d)/, '$1T$2').replace(/ UTC$/, 'Z'))
+    if (Number.isNaN(at.getTime())) throw new ShellError(`date: invalid date '${values.d}'`, 'Запишите время так: 2026-12-22T09:13:03+03:00')
+    // Учебная машина живёт по Москве, как и компания в заданиях.
+    const t = new Date(at.getTime() + (flags.has('u') ? 0 : 3 * 3600_000))
+    const iso = t.toISOString()
+    const zone = flags.has('u') ? 'UTC' : 'MSK'
+    const parts: Record<string, string> = { F: iso.slice(0, 10), T: iso.slice(11, 19), Y: iso.slice(0, 4), m: iso.slice(5, 7), d: iso.slice(8, 10), H: iso.slice(11, 13), M: iso.slice(14, 16), S: iso.slice(17, 19), s: String(Math.floor(at.getTime() / 1000)), Z: zone, z: flags.has('u') ? '+0000' : '+0300' }
+    const format = rest.find((a) => a.startsWith('+'))
+    if (format) return { shell, out: format.slice(1).replace(/%(\w)/g, (m, k: string) => parts[k] ?? m) }
+    const [day, d, month] = t.toUTCString().replace(',', '').split(' ')
+    return { shell, out: `${day} ${month} ${String(Number(d)).padStart(2)} ${parts.T} ${zone} ${parts.Y}` }
+  },
+  tshark: (ctx, args) => ({
+    shell: ctx.shell,
+    out: tshark(args, (raw) => {
+      readFile(ctx, 'tshark', raw)
+      const packets = ctx.shell.scenario.captures?.[resolvePath(ctx.shell, raw)]
+      if (!packets) throw new ShellError(`tshark: The file "${raw}" isn't a capture file in a format TShark understands.`, 'Это не запись трафика. Нужен файл .pcap')
+      return packets
+    }),
+  }),
   diff: (ctx, args) => {
     need('diff', args, 2, HELP.diff!)
     const [a = [], b = []] = args.slice(0, 2).map((f) => lines(readFile(ctx, 'diff', f)))

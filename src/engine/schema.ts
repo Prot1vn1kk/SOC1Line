@@ -131,6 +131,7 @@ export const labSchema = z.strictObject({
       .array(z.strictObject({ pid: z.number(), ppid: z.number(), user: text, command: text, cpu: z.string().optional() }))
       .optional(),
     commands: z.record(z.string(), z.string()).optional(),
+    captures: z.record(z.string(), z.array(z.record(z.string(), z.string())).min(1)).optional(),
     remotes: z.record(z.string(), z.strictObject({ files: z.record(z.string(), z.string()), message: text, author: text })).optional(),
   }),
   missions: z

@@ -1104,7 +1104,117 @@
     "id": "07-investigations",
     "title": "Расследования",
     "about": "Связка логов, Wireshark, отчёт об инциденте",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "01-timeline",
+        "title": "Хронология: собрать события в одну ленту",
+        "skill": "Связка журналов",
+        "minutes": 50,
+        "linux": {
+          "skill": "date и общая хронология",
+          "commands": [
+            {
+              "name": "date -u -d",
+              "what": "Перевести время в UTC",
+              "example": "date -u -d \"2026-12-22T09:13:03+03:00\" +%FT%TZ"
+            },
+            {
+              "name": "cat a b | sort",
+              "what": "Слить журналы по времени",
+              "example": "cat fw.csv mail.csv | sort"
+            },
+            {
+              "name": "cut -d, -f2-",
+              "what": "Все столбцы со второго",
+              "example": "cut -d, -f2- fw.csv"
+            }
+          ]
+        }
+      },
+      {
+        "id": "02-wireshark",
+        "title": "Трафик: Wireshark и tshark",
+        "skill": "Анализ трафика",
+        "minutes": 55,
+        "linux": {
+          "skill": "tshark и фильтры",
+          "commands": [
+            {
+              "name": "tshark -r",
+              "what": "Прочитать запись трафика",
+              "example": "tshark -r office.pcap"
+            },
+            {
+              "name": "tshark -Y",
+              "what": "Показать пакеты по фильтру",
+              "example": "tshark -r office.pcap -Y \"dns\""
+            },
+            {
+              "name": "-T fields -e",
+              "what": "Вывести только поля",
+              "example": "tshark -r office.pcap -Y dns -T fields -e dns.qry.name"
+            },
+            {
+              "name": "-q -z conv,ip",
+              "what": "Кто с кем говорил",
+              "example": "tshark -r office.pcap -q -z conv,ip"
+            }
+          ]
+        }
+      },
+      {
+        "id": "03-infection",
+        "title": "Разбор трафика заражения",
+        "skill": "Трафик заражения",
+        "minutes": 55,
+        "linux": {
+          "skill": "tshark: файл, маяк, выгрузка",
+          "commands": [
+            {
+              "name": "http.request",
+              "what": "Что скачивали",
+              "example": "tshark -r infection.pcap -Y http.request -T fields -e http.host -e http.request.uri"
+            },
+            {
+              "name": "http.file_data",
+              "what": "Первые байты файла",
+              "example": "tshark -r infection.pcap -Y http.content_type -T fields -e http.content_type -e http.file_data"
+            },
+            {
+              "name": "awk '{print $1 - p; p = $1}'",
+              "what": "Промежутки между событиями",
+              "example": "awk '{print $1 - p; p = $1}' times.txt"
+            }
+          ]
+        }
+      },
+      {
+        "id": "04-report",
+        "title": "Отчёт об инциденте",
+        "skill": "Отчёт",
+        "minutes": 60,
+        "linux": {
+          "skill": "Сборка отчёта",
+          "commands": [
+            {
+              "name": "sha256sum -c",
+              "what": "Проверить, что улики не менялись",
+              "example": "sha256sum -c SHA256SUMS"
+            },
+            {
+              "name": "grep -ohE",
+              "what": "Достать только совпадения",
+              "example": "grep -ohE \"203\\.0\\.113\\.[0-9]+\" timeline.csv"
+            },
+            {
+              "name": "grep -c '^## '",
+              "what": "Посчитать разделы отчёта",
+              "example": "grep -c '^## ' report.md"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "08-git",
