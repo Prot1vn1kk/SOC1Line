@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>Новый пароль</title>
+</head>
+<body bgcolor="#14181d" style="margin:0;padding:0;background-color:#14181d;">
+<div style="display:none;max-height:0;overflow:hidden;color:#14181d;font-size:1px;line-height:1px;">Нажмите кнопку и задайте новый пароль. Прогресс останется на месте.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#14181d" style="background-color:#14181d;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+<tr><td style="padding:0 4px 20px;font-family:'IBM Plex Mono',Consolas,Menlo,'Courier New',monospace;font-size:20px;line-height:28px;color:#ebe8e1;">SOC<b style="color:#f0b54a;">1</b>Line</td></tr>
+<tr><td bgcolor="#1c222a" style="background-color:#1c222a;border-top:4px solid #f0b54a;border-radius:10px;padding:28px 24px;font-family:'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:27px;color:#ebe8e1;">
+<h1 style="margin:0 0 14px;font-size:25px;line-height:32px;font-weight:600;color:#ebe8e1;">Новый пароль</h1>
+<p style="margin:0 0 14px;color:#ebe8e1;">Для аккаунта <b style="color:#ebe8e1;word-break:break-all;">{{ .Email }}</b> запросили новый пароль.</p>
+<p style="margin:0;color:#ebe8e1;">Нажмите кнопку и придумайте его на сайте. Прогресс курса не изменится.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;">
+<tr><td bgcolor="#f0b54a" style="background-color:#f0b54a;border-radius:8px;"><a href="https://soc1line.vercel.app/?token_hash={{ .TokenHash }}&amp;type=recovery" style="display:inline-block;padding:14px 26px;font-family:'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:22px;font-weight:600;color:#1d1504;text-decoration:none;">Задать новый пароль</a></td></tr>
+</table>
+<p style="margin:0;font-size:14px;line-height:22px;color:#a5afba;">Кнопка не открывается? Скопируйте адрес в браузер:<br><a href="https://soc1line.vercel.app/?token_hash={{ .TokenHash }}&amp;type=recovery" style="color:#8fc0ff;word-break:break-all;">https://soc1line.vercel.app/?token_hash={{ .TokenHash }}&amp;type=recovery</a></p>
+</td></tr>
+<tr><td style="padding:20px 4px 0;font-family:'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#a5afba;">
+<p style="margin:0;">Ссылка одноразовая. Если она устарела, запросите новую: «Войти», затем «Забыли пароль?».</p>
+<p style="margin:12px 0 0;">Не запрашивали пароль? Ничего не нажимайте и никому не пересылайте письмо: прежний пароль продолжит работать.</p>
+<p style="margin:12px 0 0;">SOC1Line — бесплатный курс «SOC L1 с нуля».<br><a href="https://soc1line.vercel.app/" style="color:#8fc0ff;">soc1line.vercel.app</a></p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

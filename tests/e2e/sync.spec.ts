@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 const PASSWORD = 'uchebnyy-parol-1'
@@ -8,7 +9,7 @@ function fakeServer() {
   const table = new Map<string, { data: string; rev: number }>()
   let writes = 0
   let down = false
-  let letter: { email: string; link: URL } | null = null
+  let letter: { email: string; link: URL; type?: string } | null = null
   /** Выполняется один раз перед ближайшей записью: другое устройство успело раньше. */
   let race: (() => void) | null = null
   const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url')
@@ -39,6 +40,12 @@ function fakeServer() {
         letter = { email: body!.email, link: new URL(url.searchParams.get('redirect_to')!) }
         letter.link.searchParams.set('code', 'kod-iz-pisma')
         return reply(200, {})
+      }
+      if (url.pathname === '/auth/v1/verify') {
+        const sent = request.postDataJSON() as { token_hash: string; type: string }
+        if (sent.token_hash !== 'pkce_123' || !letter) return fail(403, 'otp_expired')
+        letter.type = sent.type
+        return reply(200, session(letter.email))
       }
       if (url.pathname === '/auth/v1/user' && request.method() === 'PUT') {
         const user = users.get(letter!.email)!
@@ -83,6 +90,7 @@ function fakeServer() {
     lessons: (email: string) => Object.keys(saved(email)?.lessons ?? {}).sort(),
     writes: () => writes,
     letter: () => letter!.link.href,
+    letterType: () => letter?.type,
     setDown: (value: boolean) => void (down = value),
     /** Перед следующей записью добавляет урок от имени другого устройства. */
     raceWith: (email: string, lesson: string) => {
@@ -256,4 +264,44 @@ test('забытый пароль меняется по ссылке из пис
   await expect(computer.getByText('Почта или пароль не подходят.')).toBeVisible()
   await fill(computer, ME, 'sovsem-novyy-parol', 'Войти')
   await expect(computer.getByText('Прогресс сохранён.')).toBeVisible()
+})
+
+/** Адрес кнопки из настоящего шаблона письма. */
+function mailLink(template: string) {
+  const html = readFileSync(`supabase/templates/${template}.html`, 'utf8')
+  const links = [...html.matchAll(/href="([^"]*token_hash[^"]*)"/g)].map((m) => m[1]!)
+  expect(new Set(links).size).toBe(1)
+  const url = new URL(links[0]!.replaceAll('&amp;', '&').replace('{{ .TokenHash }}', 'pkce_123'))
+  expect(url.origin).toBe('https://soc1line.vercel.app')
+  return url.pathname + url.search
+}
+
+test('кнопки в письмах работают в любом браузере', async ({ browser }) => {
+  const server = fakeServer()
+  const computer = await device(browser, server)
+  await register(computer, ME)
+  await computer.goto('/#/account')
+  await computer.getByRole('button', { name: 'Выйти' }).click()
+  await computer.getByRole('button', { name: 'Забыли пароль?' }).click()
+  await computer.getByLabel('Почта').fill(ME)
+  await computer.getByRole('button', { name: 'Отправить письмо' }).click()
+  await expect(computer.getByText('письмо уже отправлено')).toBeVisible()
+
+  // Письмо открыли на телефоне, где ничего не запрашивали.
+  const phone = await device(browser, server)
+  await phone.goto(mailLink('recovery'))
+  await expect(phone.getByRole('heading', { name: 'Новый пароль' })).toBeVisible()
+  expect(server.letterType()).toBe('recovery')
+  expect(phone.url()).not.toContain('token_hash')
+
+  const tablet = await device(browser, server)
+  await tablet.goto(mailLink('confirmation'))
+  await expect(tablet.getByText('Прогресс сохранён.')).toBeVisible()
+  expect(server.letterType()).toBe('email')
+  await tablet.reload()
+  await expect(tablet.getByText(ME)).toBeVisible()
+
+  const late = await device(browser, fakeServer())
+  await late.goto(mailLink('confirmation'))
+  await expect(late.getByText('она устарела или уже использована')).toBeVisible()
 })

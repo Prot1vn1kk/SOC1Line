@@ -18,7 +18,7 @@ const auth = new AuthClient({
   url: `${SERVER}/auth/v1`,
   headers: { apikey: PUBLIC_KEY },
   storageKey: SESSION_KEY,
-  // Ссылка из письма приносит одноразовый код, а не готовый вход: украденная ссылка на другом устройстве бесполезна.
+  // Готовый вход никогда не попадает в адрес страницы.
   flowType: 'pkce',
 })
 
@@ -53,7 +53,7 @@ const EXPIRED = 'Вход устарел, войдите снова.'
 let state: SyncState = readLink() ? { status: 'busy', email: '' } : { status: 'off' }
 let recovery = false
 /** Страница открыта по ссылке из письма. Смотрим до того, как библиотека очистит адрес. */
-const fromMail = typeof location !== 'undefined' && /[?&#](code|error)=/.test(location.search + location.hash)
+const fromMail = typeof location !== 'undefined' && /[?&#](code|token_hash|error)=/.test(location.search + location.hash)
 let mailFailed = false
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((l) => l())
@@ -317,11 +317,25 @@ export function startSync() {
 }
 
 async function openMailLink() {
-  const { error } = await auth.initialize()
-  const { data } = await auth.getSession()
-  if (!error && data.session) return
+  // Наши письма ведут прямо на сайт (token_hash) и работают в любом браузере. Со ссылкой code справляется сама библиотека.
+  const query = new URLSearchParams(location.search)
+  const token_hash = query.get('token_hash')
+  let { error } = await auth.initialize()
+  if (token_hash) {
+    // Ссылка одноразовая: убираем её из адреса, чтобы обновление страницы не показало ошибку.
+    history.replaceState(null, '', location.pathname + location.hash)
+    const type = query.get('type') === 'recovery' ? 'recovery' : 'email'
+    ;({ error } = await auth.verifyOtp({ token_hash, type }))
+    if (!error) {
+      location.hash = '#/account'
+      return
+    }
+  } else {
+    const { data } = await auth.getSession()
+    if (!error && data.session) return
+    history.replaceState(null, '', location.pathname)
+  }
   mailFailed = true
-  history.replaceState(null, '', location.pathname)
   location.hash = '#/account'
   notify()
 }
