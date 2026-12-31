@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { dueReviews, localDay } from './engine/progress'
+import { AccountPage } from './pages/AccountPage'
 import { CommandsPage } from './pages/CommandsPage'
 import { HomePage } from './pages/HomePage'
 import { LessonPage } from './pages/LessonPage'
@@ -31,7 +32,7 @@ function SyncWarning() {
   if (sync.status !== 'error' || !sync.fatal) return null
   return (
     <p className="banner" role="alert">
-      Прогресс не сохраняется на GitHub. {sync.message} <Link to="/progress">Открыть настройки</Link>
+      Прогресс не сохраняется в аккаунт. {sync.message} <Link to="/account">Открыть вход</Link>
     </p>
   )
 }
@@ -50,6 +51,7 @@ function StorageWarning() {
 
 export function App() {
   useHotkeys()
+  const guest = useSync().status === 'off'
   useEffect(startSync, [])
   const due = dueReviews(useProgress(), localDay()).length
   return (
@@ -59,6 +61,9 @@ export function App() {
       <header className="top">
         <Link to="/" className="brand">
           SOC<b>1</b>Line
+        </Link>
+        <Link to="/account" className="enter">
+          {guest ? 'Войти' : 'Аккаунт'}
         </Link>
         <nav className="tabs" aria-label="Разделы">
           <NavLink to="/" end>
@@ -89,6 +94,7 @@ export function App() {
           <Route path="/shift/:id" element={<ShiftPage />} />
           <Route path="/interview" element={<InterviewPage />} />
           <Route path="/commands" element={<CommandsPage />} />
+          <Route path="/account" element={<AccountPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route
             path="*"

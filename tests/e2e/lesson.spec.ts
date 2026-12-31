@@ -208,13 +208,14 @@ test('экспорт, удаление, импорт и копирование �
   await page.getByRole('button', { name: 'Сохранить в файл' }).click()
   const file = await (await download).path()
 
-  page.on('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'Удалить прогресс' }).click()
+  await page.getByRole('button', { name: 'Удалить навсегда' }).click()
   await expect(page.getByText(`Пройдено уроков: 0 из ${lessonCount}`)).toBeVisible()
 
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
   await expect(page.getByRole('status')).toContainText('не изменён')
   await page.locator('input[type=file]').setInputFiles(file)
+  await page.getByRole('button', { name: 'Заменить' }).click()
   await expect(page.getByText(`Пройдено уроков: 1 из ${lessonCount}`)).toBeVisible()
 })
 
