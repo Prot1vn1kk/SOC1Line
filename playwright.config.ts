@@ -14,6 +14,8 @@ export default defineConfig({
     hasTouch: true,
     isMobile: true,
     locale: 'ru-RU',
+    // Файлы из прошлой сборки не должны подменять свежие. Работу без интернета проверяет offline.spec.ts.
+    serviceWorkers: 'block',
   },
   webServer: site ? undefined : {
     command: 'npm run preview -- --port 4173 --strictPort',

@@ -1,5 +1,6 @@
-import { allLessons, linuxSkill, modules, SHIFT_SKILL } from '../engine/content'
+import { allLessons, linuxSkill, modules, SHIFT_SKILL, SIEM_SKILL } from '../engine/content'
 import { localDay, progressSchema, skillScore, streak, type Progress } from '../engine/progress'
+import { weakSpots } from '../engine/weak'
 
 export function exportFile(p: Progress) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }))
@@ -21,7 +22,7 @@ export function parseProgress(raw: string): Progress {
 /** Текст, который ученик вставляет в чат с Claude. */
 export function chatReport(p: Progress, today = localDay()): string {
   const lines = [`Мой прогресс в курсе «SOC L1 с нуля» на ${today}.`, `Серия: ${streak(p, today).current} дн.`, '', 'Уроки (оценка навыка от 0 до 5):']
-  const weak: string[] = []
+  const weak = weakSpots(p).map((w) => w.title)
   for (const lesson of allLessons) {
     const own = p.lessons[lesson.key]
     if (!own) continue
@@ -31,8 +32,6 @@ export function chatReport(p: Progress, today = localDay()): string {
     lines.push(
       `- ${lesson.number} ${lesson.title}: ${own.done ? 'пройден' : 'начат'}, оценка ${score ?? 'нет'}, Linux (${lesson.linux.skill}) ${linux ?? 'нет'}${self}`,
     )
-    if ((score !== null && score <= 3) || (own.selfRating !== null && own.selfRating <= 3)) weak.push(lesson.skill)
-    if (linux !== null && linux <= 3) weak.push(`Linux: ${lesson.linux.skill}`)
   }
   if (lines.length === 4) lines.push('- пока ничего не начато')
   const tests = modules.filter((m) => p.tests[m.id])
@@ -45,15 +44,16 @@ export function chatReport(p: Progress, today = localDay()): string {
     }
   }
   const shift = skillScore(p, SHIFT_SKILL)
-  if (shift !== null) {
-    lines.push('', `Игра «Смена аналитика», разбор алертов: оценка ${shift} из 5.`)
-    if (shift <= 3) weak.push('Разбор алертов')
-  }
+  if (shift !== null) lines.push('', `Игра «Смена аналитика», разбор алертов: оценка ${shift} из 5.`)
+  const siem = skillScore(p, SIEM_SKILL)
+  if (siem !== null) lines.push('', `Тренажёр SIEM, поиск событий: оценка ${siem} из 5.`)
   const answered = Object.values(p.interview)
   if (answered.length) {
     const share = answered.reduce((n, i) => n + i.share, 0) / answered.length
     lines.push('', `Вопросы собеседования: отвечено на ${answered.length}, в среднем названо ${Math.round(share * 100)}% нужных пунктов.`)
   }
+  const mock = p.mocks.at(-1)
+  if (mock) lines.push('', `Пробное собеседование ${mock.day}: названо ${Math.round(mock.share * 100)}% нужных пунктов.`)
   lines.push('', `Слабые темы: ${weak.length ? weak.join('; ') : 'нет'}.`, '')
   lines.push(
     weak.length

@@ -8,6 +8,9 @@ import '@fontsource/ibm-plex-mono/cyrillic-400.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './styles.css'
 import { App } from './App'
+import { startOffline } from './ui/offline'
+
+startOffline()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,4 +1,5 @@
-import { Link } from 'react-router'
+import { useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { allLessons, loadCommands, modules } from '../engine/content'
 import { useProgress } from '../storage/store'
 import { LoadError, Loading, plural } from '../ui/bits'
@@ -8,7 +9,15 @@ import { useLoaded } from '../ui/useLoaded'
 /** Шпаргалка: собирается из команд, которым учит каждый урок. */
 export function CommandsPage() {
   const p = useProgress()
+  const [params] = useSearchParams()
+  const wanted = params.get('lesson')
+  const name = params.get('name')
   const loaded = useLoaded('commands', loadCommands)
+  const ready = loaded.status === 'ready'
+  // Из поиска приходят за одной командой: открываем её урок и показываем её саму.
+  useEffect(() => {
+    if (ready && wanted) document.querySelector(`[data-command="${CSS.escape(`${wanted}:${name}`)}"]`)?.scrollIntoView({ block: 'center' })
+  }, [ready, wanted, name])
   if (loaded.status === 'loading') return <Loading />
   if (loaded.status === 'error') return <LoadError />
   const commands = loaded.data
@@ -29,7 +38,7 @@ export function CommandsPage() {
             {allLessons
               .filter((l) => l.module === m)
               .map((l) => (
-                <details key={l.key} className="commands">
+                <details key={`${l.key}:${wanted === l.key}`} className="commands" open={wanted === l.key}>
                   <summary>
                     <span>
                       {l.number} {l.linux.skill}
@@ -38,7 +47,7 @@ export function CommandsPage() {
                   </summary>
                   <ul className="cmds">
                     {commands[l.key]?.map((c) => (
-                      <CommandCard key={c.name} command={c} />
+                      <CommandCard key={c.name} command={c} id={`${l.key}:${c.name}`} found={wanted === l.key && name === c.name} />
                     ))}
                   </ul>
                   <p>

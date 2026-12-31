@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react'
-import { allLessons, linuxSkill, modules, SHIFT_SKILL } from '../engine/content'
-import { emptyProgress, skillScore, testPassed, type Progress } from '../engine/progress'
+import { allLessons } from '../engine/content'
+import { emptyProgress, type Progress } from '../engine/progress'
 import { chatReport, exportFile, parseProgress } from '../storage/transfer'
 import { useProgress } from '../storage/store'
 import { replaceProgress, useSync } from '../storage/sync'
-import { Score } from '../ui/bits'
+import { ModuleSkills } from '../ui/ModuleSkills'
 import { StreakPanel } from '../ui/StreakPanel'
 import { AccountCard } from '../ui/AccountCard'
 import { Guard } from '../ui/Guard'
+import { InstallSection } from '../ui/Install'
+import { WeakSpots } from '../ui/WeakSpots'
 
 export function ProgressPage() {
   const p = useProgress()
@@ -54,49 +56,12 @@ export function ProgressPage() {
 
       <div className="halves">
       <section>
-      <h2>Навыки SOC</h2>
-      <ul className="skills">
-        {allLessons.map((l) => (
-          <li key={l.key}>
-            <span>{l.skill}</span>
-            <Score value={skillScore(p, l.key)} />
-          </li>
-        ))}
-        <li>
-          <span>Смена аналитика</span>
-          <Score value={skillScore(p, SHIFT_SKILL)} />
-        </li>
-        {modules
-          .filter((m) => m.lessons.length)
-          .map((m) => {
-            const t = p.tests[m.id]
-            return (
-              <li key={m.id}>
-                <span>Тест модуля «{m.title}»</span>
-                <span className="muted">
-                  {t?.best == null
-                    ? t?.skipped
-                      ? 'пропущен'
-                      : 'не сдавался'
-                    : `${Math.round(t.best * 100)}%${testPassed(t) ? ', сдан' : ''}`}
-                </span>
-              </li>
-            )
-          })}
-      </ul>
-
-      <h2>Навыки Linux</h2>
-      <ul className="skills">
-        {allLessons.map((l) => (
-          <li key={l.key}>
-            <span>{l.linux.skill}</span>
-            <Score value={skillScore(p, linuxSkill(l.key))} />
-          </li>
-        ))}
-      </ul>
+      <WeakSpots progress={p} />
+      <ModuleSkills progress={p} />
       </section>
       <section>
       <AccountCard />
+      <InstallSection />
 
       <h2>Проверка с Claude</h2>
       <p>Кнопка копирует оценки и слабые темы. Вставьте текст в чат, и Claude проверит вас устно.</p>

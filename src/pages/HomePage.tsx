@@ -1,47 +1,36 @@
 import { Link } from 'react-router'
 import { allLessons, extras, modules, readyIds } from '../engine/content'
-import { dueReviews, localDay, moduleOpen, newTest, skillScore, testPassed } from '../engine/progress'
+import { moduleOpen, newTest, skillScore, testPassed } from '../engine/progress'
 import { update, useProgress } from '../storage/store'
-import { plural, Score } from '../ui/bits'
+import { Score } from '../ui/bits'
+import { InstallCard } from '../ui/Install'
 import { StreakPanel } from '../ui/StreakPanel'
-
+import { Today } from '../ui/Today'
 
 export function HomePage() {
   const p = useProgress()
-  const due = dueReviews(p, localDay()).length
   const started = Object.keys(p.lessons).length > 0
-  const todo = allLessons.filter((l) => !p.lessons[l.key]?.done && moduleOpen(p, readyIds, l.module.id))
-  const next = todo.find((l) => p.lessons[l.key]) ?? todo[0]
-  const ready = modules.filter((m) => m.lessons.length > 0)
-  const pendingTest = ready.find((m) => !testPassed(p.tests[m.id]) && !p.tests[m.id]?.skipped)
+  const first = allLessons[0]!
 
   return (
     <>
-      <section className="hero">
-        <h1>SOC L1 с нуля</h1>
-        <p>
-          Курс для тех, кто раньше не занимался безопасностью. В каждом уроке одна тема и команды Linux к ней: сначала
-          теория и вопросы, потом работа в терминале.
-        </p>
-        {due > 0 && (
-          <Link className="button" to="/review">
-            Повторить {plural(due, 'вопрос', 'вопроса', 'вопросов')}
+      {started ? (
+        <Today progress={p} />
+      ) : (
+        <section className="hero">
+          <h1>SOC L1 с нуля</h1>
+          <p>
+            Курс для тех, кто раньше не занимался безопасностью. В каждом уроке одна тема и команды Linux к ней: сначала
+            теория и вопросы, потом работа в терминале.
+          </p>
+          <Link className="button" to={`/lesson/${first.key}`}>
+            Начать: {first.number} {first.title}
           </Link>
-        )}
-        {next ? (
-          <Link className={due > 0 ? 'button second' : 'button'} to={`/lesson/${next.key}`}>
-            {started ? 'Продолжить' : 'Начать'}: {next.number} {next.title}
-          </Link>
-        ) : (
-          pendingTest && (
-            <Link className={due > 0 ? 'button second' : 'button'} to={`/test/${pendingTest.id}`}>
-              Сдать тест: {pendingTest.title}
-            </Link>
-          )
-        )}
-      </section>
+        </section>
+      )}
 
       <StreakPanel progress={p} />
+      {started && <InstallCard />}
 
       <h2>Программа</h2>
       <ol className="modules">
@@ -78,14 +67,7 @@ export function HomePage() {
                           </li>
                         )
                       })}
-                    {extra && (
-                      <li>
-                        <Link to={extra.to}>
-                          <span>{extra.title}</span>
-                          <small>{extra.about}</small>
-                        </Link>
-                      </li>
-                    )}
+                    <Extras list={extra} />
                     <li>
                       <Link to={`/test/${m.id}`}>
                         <span>Тест модуля</span>
@@ -103,12 +85,7 @@ export function HomePage() {
                 {m.lessons.length === 0 &&
                   (extra ? (
                     <ul className="lessons">
-                      <li>
-                        <Link to={extra.to}>
-                          <span>{extra.title}</span>
-                          <small>{extra.about}</small>
-                        </Link>
-                      </li>
+                      <Extras list={extra} />
                     </ul>
                   ) : (
                     <p className="tag">Уроки готовятся</p>
@@ -140,4 +117,15 @@ export function HomePage() {
       </p>
     </>
   )
+}
+
+function Extras({ list = [] }: { list?: (typeof extras)[string] }) {
+  return list.map((x) => (
+    <li key={x.to}>
+      <Link to={x.to}>
+        <span>{x.title}</span>
+        <small>{x.about}</small>
+      </Link>
+    </li>
+  ))
 }

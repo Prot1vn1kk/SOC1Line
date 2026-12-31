@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
 import {
   allLessons,
   findLesson,
@@ -20,9 +20,11 @@ import {
   type LessonProgress,
 } from '../engine/progress'
 import type { LessonTasks, Question } from '../engine/schema'
+import { LAST_STEP as LAST, STEPS } from '../engine/steps'
 import type { CommandInfo } from '../engine/usage'
 import { update, useProgress } from '../storage/store'
 import { CardTrainer } from '../trainers/CardTrainer'
+import { ExplainTrainer } from '../trainers/ExplainTrainer'
 import { EventsTrainer } from '../trainers/EventsTrainer'
 import { LabTrainer } from '../trainers/LabTrainer'
 import { MatchTrainer } from '../trainers/MatchTrainer'
@@ -36,13 +38,11 @@ import { LessonText, TextContents } from '../ui/LessonText'
 import { Life } from '../ui/Life'
 import { useLoaded } from '../ui/useLoaded'
 
-const STEPS = ['Теория', 'Вопросы', 'Практика', 'Linux', 'Своими словами', 'Итог']
-const LAST = STEPS.length - 1
-
 export function LessonPage() {
   const { module = '', lesson = '' } = useParams()
   const ref = findLesson(`${module}/${lesson}`)
   const p = useProgress()
+  const section = useSearchParams()[0].get('section')
   if (!ref) {
     return (
       <>
@@ -53,7 +53,9 @@ export function LessonPage() {
       </>
     )
   }
-  if (!moduleOpen(p, readyIds, ref.module.id)) {
+  const open = moduleOpen(p, readyIds, ref.module.id)
+  if (section !== null) return <Lesson key={ref.key} info={ref} section={Number(section) || 0} closed={!open} />
+  if (!open) {
     return (
       <>
         <h1>Модуль пока закрыт</h1>
@@ -67,11 +69,47 @@ export function LessonPage() {
   return <Lesson key={ref.key} info={ref} />
 }
 
-function Lesson({ info }: { info: LessonRef }) {
+function Lesson({ info, section, closed }: { info: LessonRef; section?: number; closed?: boolean }) {
   const loaded = useLoaded(info.key, () => loadLesson(info.key))
   if (loaded.status === 'loading') return <Loading />
   if (loaded.status === 'error') return <LoadError />
+  if (section !== undefined) return <Reading info={info} {...loaded.data} section={section} closed={Boolean(closed)} />
   return <LessonBody info={info} {...loaded.data} />
+}
+
+/** Только теория: сюда ведут поиск и словарь. Шаг урока при этом не сбивается. */
+function Reading({ info, text, tasks, section, closed }: LessonData & { section: number; closed: boolean }) {
+  const own = useProgress().lessons[info.key]
+  useEffect(() => {
+    const title = section > 0 ? document.querySelectorAll('.prose h2')[section - 1] : null
+    if (title) title.scrollIntoView({ block: 'start' })
+    else window.scrollTo(0, 0)
+  }, [section])
+  const step = own && !own.done && own.step > 0 ? own.step : null
+  return (
+    <article>
+      <p className="crumbs">
+        <Link to="/">Уроки</Link> / {info.module.title}
+      </p>
+      <h1>
+        {info.number} {info.title}
+      </h1>
+      {closed && <p className="muted">Этот модуль ещё закрыт. Теорию можно читать уже сейчас, задания откроются после теста предыдущего модуля.</p>}
+      <div className="reading">
+        <div>
+          <LessonText lesson={info.key}>{text}</LessonText>
+          <Life life={tasks.life} />
+          <Sources tasks={tasks} />
+          <div className="buttons">
+            <Link className="button" to={closed ? '/' : `/lesson/${info.key}`}>
+              {closed ? 'К списку модулей' : step !== null ? `Вернуться к шагу «${STEPS[Math.min(step, LAST)]}»` : own?.done ? 'К итогам урока' : 'Начать урок'}
+            </Link>
+          </div>
+        </div>
+        <TextContents text={text} />
+      </div>
+    </article>
+  )
 }
 
 interface LessonData {
@@ -191,7 +229,7 @@ function LessonBody({ info, text, tasks, commands }: LessonData) {
         <>
           <div className="reading">
             <div>
-              <LessonText>{text}</LessonText>
+              <LessonText lesson={info.key}>{text}</LessonText>
               <Life life={tasks.life} />
               <Sources tasks={tasks} />
               <Buttons next="К вопросам" onNext={() => go(1)} />
@@ -250,7 +288,7 @@ function LessonBody({ info, text, tasks, commands }: LessonData) {
       {step === 3 && (
         <>
           <div className="reading">
-            <LessonText>{tasks.lab.intro}</LessonText>
+            <LessonText lesson={info.key}>{tasks.lab.intro}</LessonText>
           </div>
           <LessonCommands {...commands} />
           <LabTrainer
@@ -265,7 +303,16 @@ function LessonBody({ info, text, tasks, commands }: LessonData) {
         </>
       )}
 
-      {step === 4 && <Explain tasks={tasks} own={own} change={change} onBack={() => go(3)} onFinish={finish} />}
+      {step === 4 && (
+        <ExplainTrainer
+          explain={tasks.explain}
+          own={own}
+          change={(part) => change((l) => ({ ...l, ...part }))}
+          onBack={() => go(3)}
+          onFinish={finish}
+          finish="Завершить урок"
+        />
+      )}
 
       {step === LAST && <Summary info={info} tasks={tasks} own={own} change={change} />}
     </article>
@@ -347,72 +394,6 @@ interface PartProps {
   tasks: LessonTasks
   own: LessonProgress
   change: (fn: (l: LessonProgress) => LessonProgress) => void
-}
-
-function Explain({ tasks, own, change, onBack, onFinish }: PartProps & { onBack: () => void; onFinish: () => void }) {
-  const [shown, setShown] = useState(own.selfRating !== null)
-  const enough = own.note.trim().length >= 20
-  return (
-    <>
-      <section className="card">
-        <h3>{tasks.explain.prompt}</h3>
-        <label htmlFor="note" className="muted small">
-          Пишите так, будто объясняете другу. Ответ хранится в вашем прогрессе, на сайт он не отправляется.
-        </label>
-        <textarea
-          id="note"
-          rows={6}
-          maxLength={3000}
-          value={own.note}
-          onChange={(e) => change((l) => ({ ...l, note: e.target.value }))}
-        />
-        {!shown && (
-          <button onClick={() => setShown(true)} className={enough ? '' : 'second'}>
-            {enough ? 'Сравнить с эталоном' : 'Не могу ответить, показать эталон'}
-          </button>
-        )}
-      </section>
-      {shown && (
-        <section className="card">
-          <p className="label">Эталонный ответ</p>
-          <p>{tasks.explain.reference}</p>
-          <p>
-            <b>Проверьте, что в вашем ответе есть:</b>
-          </p>
-          <ul>
-            {tasks.explain.checklist.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-          <fieldset>
-            <legend>Насколько ваш ответ близок к эталону?</legend>
-            <div className="rating">
-              {[0, 1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  className="chip"
-                  aria-pressed={own.selfRating === n}
-                  onClick={() => change((l) => ({ ...l, selfRating: n }))}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-            <p className="muted small">0 — не смог объяснить, 5 — назвал всё из списка.</p>
-          </fieldset>
-        </section>
-      )}
-      <div className="buttons">
-        <button className="second" onClick={onBack}>
-          Назад
-        </button>
-        <button onClick={onFinish} disabled={own.selfRating === null}>
-          Завершить урок
-        </button>
-        {own.selfRating === null && <p className="muted small">Откройте эталон и поставьте себе оценку.</p>}
-      </div>
-    </>
-  )
 }
 
 function Summary({ info, tasks, own, change }: { info: LessonRef } & PartProps) {

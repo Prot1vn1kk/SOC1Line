@@ -3,6 +3,7 @@ import { allLessons, extras, modules, readyIds } from '../engine/content'
 import { DAILY_GOAL, dueReviews, localDay, moduleOpen, skillScore, streak, testPassed } from '../engine/progress'
 import { useProgress } from '../storage/store'
 import { plural } from './bits'
+import { SearchButton } from './Search'
 
 /** Боковое меню для широкого экрана. На телефоне скрыто, там работает нижняя панель. */
 export function Sidebar() {
@@ -14,6 +15,7 @@ export function Sidebar() {
       <Link to="/" className="brand">
         SOC<b>1</b>Line
       </Link>
+      <SearchButton />
       <p className="side-streak">
         Серия: <b>{plural(days.current, 'день', 'дня', 'дней')}</b>
         <br />
@@ -33,6 +35,9 @@ export function Sidebar() {
           </li>
           <li>
             <NavLink to="/commands">Команды Linux</NavLink>
+          </li>
+          <li>
+            <NavLink to="/terms">Словарь</NavLink>
           </li>
           <li>
             <NavLink to="/interview">Собеседование</NavLink>
@@ -62,13 +67,13 @@ export function Sidebar() {
                       </li>
                     )
                   })}
-                {extras[m.id] && (
-                  <li>
-                    <NavLink to={extras[m.id]!.to}>
-                      <span>{extras[m.id]!.title}</span>
+                {extras[m.id]?.map((x) => (
+                  <li key={x.to}>
+                    <NavLink to={x.to}>
+                      <span>{x.title}</span>
                     </NavLink>
                   </li>
-                )}
+                ))}
                 <li>
                   <NavLink to={`/test/${m.id}`}>
                     <span>Тест модуля</span>
@@ -83,6 +88,8 @@ export function Sidebar() {
         <kbd>1</kbd>–<kbd>5</kbd> выбрать ответ
         <br />
         <kbd>Enter</kbd> перейти дальше
+        <br />
+        <kbd>/</kbd> найти в курсе
       </p>
     </aside>
   )

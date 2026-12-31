@@ -1,5 +1,8 @@
+import { useMemo } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { TermButton } from './TermButton'
+import { markTerms } from './terms'
 
 /** Схема из блока ```flow: одна строка — один шаг, «Название | пояснение». */
 function Flow({ source }: { source: string }) {
@@ -40,11 +43,14 @@ export function TextContents({ text }: { text: string }) {
   )
 }
 
-export function LessonText({ children }: { children: string }) {
+/** Текст урока. lesson — его ключ: термины, которые этот урок объясняет сам, не подчёркиваются. */
+export function LessonText({ children, lesson }: { children: string; lesson: string }) {
+  const plugins = useMemo(() => [markTerms(lesson)], [lesson])
   return (
     <div className="prose">
       <Markdown
         remarkPlugins={[remarkGfm]}
+        rehypePlugins={plugins}
         components={{
           pre: ({ node, children }) => {
             const code = node?.children[0]
@@ -54,11 +60,15 @@ export function LessonText({ children }: { children: string }) {
             }
             return <pre tabIndex={0}>{children}</pre>
           },
-          a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noreferrer">
-              {children}
-            </a>
-          ),
+          button: ({ node, children }) => <TermButton id={String(node?.properties.dataTerm)}>{children}</TermButton>,
+          a: ({ href, children }) =>
+            href?.startsWith('#') ? (
+              <a href={href}>{children}</a>
+            ) : (
+              <a href={href} target="_blank" rel="noreferrer">
+                {children}
+              </a>
+            ),
           table: ({ children }) => (
             <div className="scroll" tabIndex={0}>
               <table>{children}</table>

@@ -1,13 +1,27 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { ANSWER_SECONDS, pickRound, questions, topics, type InterviewQuestion } from '../engine/interview'
-import { localDay, type Progress } from '../engine/progress'
-import { update, useProgress } from '../storage/store'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { ANSWER_SECONDS, MOCK_SIZE, pickRound, questions, topics, type InterviewQuestion } from '../engine/interview'
+import type { Progress } from '../engine/progress'
+import { useProgress } from '../storage/store'
+import { Ask, saveAnswer } from '../ui/Ask'
 import { plural } from '../ui/bits'
 
+/** Из поиска и слабых мест сюда приходят с готовым вопросом или темой: ?question=…, ?topic=… */
 export function InterviewPage() {
+  const [params] = useSearchParams()
+  const topic = params.get('topic')
+  return (
+    <Rounds
+      key={params.toString()}
+      one={questions.find((q) => q.id === params.get('question'))}
+      topic={topic && topics.includes(topic) ? topic : null}
+    />
+  )
+}
+
+function Rounds({ one, topic }: { one?: InterviewQuestion; topic: string | null }) {
   const p = useProgress()
-  const [round, setRound] = useState<InterviewQuestion[] | null>(null)
+  const [round, setRound] = useState<InterviewQuestion[] | null>(one ? [one] : null)
   const [at, setAt] = useState(0)
   const [shares, setShares] = useState<number[]>([])
 
@@ -18,7 +32,7 @@ export function InterviewPage() {
     window.scrollTo(0, 0)
   }
 
-  if (!round) return <Overview p={p} onStart={start} />
+  if (!round) return <Overview p={p} chosen={topic} onStart={start} />
 
   const question = round[at]
   if (!question) {
@@ -59,10 +73,7 @@ export function InterviewPage() {
       question={question}
       number={`Вопрос ${at + 1} из ${round.length}`}
       onDone={(share) => {
-        update((s) => ({
-          ...s,
-          interview: { ...s.interview, [question.id]: { share, tries: (s.interview[question.id]?.tries ?? 0) + 1, day: localDay() } },
-        }))
+        saveAnswer(question.id, share)
         setShares([...shares, share])
         setAt(at + 1)
         window.scrollTo(0, 0)
@@ -72,8 +83,8 @@ export function InterviewPage() {
   )
 }
 
-function Overview({ p, onStart }: { p: Progress; onStart: (list: InterviewQuestion[]) => void }) {
-  const [topic, setTopic] = useState<string | null>(null)
+function Overview({ p, chosen, onStart }: { p: Progress; chosen: string | null; onStart: (list: InterviewQuestion[]) => void }) {
+  const [topic, setTopic] = useState(chosen)
   const answered = questions.filter((q) => q.id in p.interview).length
   const pool = questions.filter((q) => topic === null || q.topic === topic)
   return (
@@ -94,6 +105,9 @@ function Overview({ p, onStart }: { p: Progress; onStart: (list: InterviewQuesti
         <button onClick={() => onStart(pickRound(p, topic, String(Date.now())))}>
           Начать: {plural(Math.min(5, pool.length), 'вопрос', 'вопроса', 'вопросов')}
         </button>
+        <Link className="button second" to="/interview/mock">
+          Пробное собеседование: {MOCK_SIZE} вопросов подряд
+        </Link>
       </div>
       <p className="muted small">
         Отвечено на {answered} из {questions.length}. Сначала приходят новые вопросы, потом те, что дались хуже.
@@ -136,99 +150,5 @@ function Overview({ p, onStart }: { p: Progress; onStart: (list: InterviewQuesti
         })}
       </ul>
     </>
-  )
-}
-
-function Ask(props: { question: InterviewQuestion; number: string; onDone: (share: number) => void; onStop: () => void }) {
-  const { question } = props
-  const [open, setOpen] = useState(false)
-  const [named, setNamed] = useState<Set<number>>(new Set())
-  const heading = useRef<HTMLHeadingElement>(null)
-  const sample = useRef<HTMLHeadingElement>(null)
-  useEffect(() => heading.current?.focus({ preventScroll: true }), [])
-  useEffect(() => {
-    if (open) sample.current?.focus({ preventScroll: true })
-  }, [open])
-  return (
-    <>
-      <p className="crumbs">
-        <button className="link" onClick={props.onStop}>
-          Все вопросы
-        </button>{' '}
-        / {props.number}
-      </p>
-      <section className="card">
-        <p className="label">{question.topic}</p>
-        <h1 ref={heading} tabIndex={-1} className="step-title ask">
-          {question.question}
-        </h1>
-        {!open && (
-          <>
-            <Timer />
-            <button onClick={() => setOpen(true)} data-next>
-              Показать образец
-            </button>
-          </>
-        )}
-      </section>
-      {open && (
-        <section className="card">
-          <h2 ref={sample} tabIndex={-1} className="step-title">
-            Образец ответа
-          </h2>
-          <p>{question.answer}</p>
-          {question.lesson && (
-            <p>
-              <Link to={`/lesson/${question.lesson}`}>Открыть урок по теме</Link>
-            </p>
-          )}
-          <fieldset>
-            <legend>Что прозвучало в вашем ответе?</legend>
-            {question.points.map((point, i) => (
-              <label key={point} className="tick">
-                <input
-                  type="checkbox"
-                  checked={named.has(i)}
-                  onChange={() => {
-                    const next = new Set(named)
-                    if (!next.delete(i)) next.add(i)
-                    setNamed(next)
-                  }}
-                />
-                {point}
-              </label>
-            ))}
-          </fieldset>
-          <div className="buttons">
-            <button onClick={() => props.onDone(named.size / question.points.length)} data-next>
-              {named.size === 0 ? 'Дальше: ничего не прозвучало' : 'Дальше'}
-            </button>
-          </div>
-        </section>
-      )}
-    </>
-  )
-}
-
-function Timer() {
-  const [end] = useState(() => Date.now() + ANSWER_SECONDS * 1000)
-  const [now, setNow] = useState(() => Date.now())
-  const left = Math.max(0, Math.ceil((end - now) / 1000))
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 250)
-    return () => clearInterval(timer)
-  }, [])
-  return (
-    <div className="timer">
-      <p role="timer" aria-label="Осталось времени">
-        <b>
-          {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
-        </b>
-      </p>
-      <progress value={left} max={ANSWER_SECONDS} aria-hidden="true" />
-      <p className="muted small" aria-live="polite">
-        {left === 0 ? 'Время вышло. Закончите мысль и откройте образец.' : 'Говорите вслух.'}
-      </p>
-    </div>
   )
 }

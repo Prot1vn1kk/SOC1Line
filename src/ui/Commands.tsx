@@ -2,9 +2,9 @@ import type { CommandInfo } from '../engine/usage'
 import { plural } from './bits'
 
 /** Одна команда: пример, что делает, разбор по частям и случай с работы. */
-export function CommandCard({ command: c }: { command: CommandInfo }) {
+export function CommandCard({ command: c, id, found }: { command: CommandInfo; id?: string; found?: boolean }) {
   return (
-    <li className="cmd">
+    <li className={found ? 'cmd found' : 'cmd'} data-command={id}>
       <code className="cmd-line">{c.example}</code>
       <p>{c.what}.</p>
       {c.parts && (

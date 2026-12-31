@@ -65,6 +65,12 @@ export const progressSchema = z.object({
       }),
     )
     .default({}),
+  /** Тренажёр SIEM: задания каждого дела, true — выполнено с первой попытки и без подсказки. */
+  siem: z
+    .record(z.string(), z.object({ pass: z.number().int().min(1), done: z.record(z.string(), z.boolean()) }))
+    .default({}),
+  /** Пробные собеседования: день и средняя доля названного, старые первыми. */
+  mocks: z.array(z.object({ day, share: z.number().min(0).max(1) })).default([]),
   /** Тренировка собеседования: доля названных пунктов в последнем ответе. */
   interview: z
     .record(z.string(), z.object({ share: z.number().min(0).max(1), tries: z.number().int().min(1), day }))
@@ -83,6 +89,8 @@ export const emptyProgress = (): Progress => ({
   review: {},
   days: {},
   shifts: {},
+  siem: {},
+  mocks: [],
   interview: {},
 })
 
@@ -149,10 +157,13 @@ export const dueReviews = (p: Progress, today: string) =>
     .filter((k) => p.review[k]!.due <= today)
     .sort()
 
-/** Верный ответ: 1 → 3 → 7 дней, затем вопрос закреплён. Ошибка возвращает на 1 день. */
+/**
+ * Верный ответ: 1 → 3 → 7 дней, затем вопрос закреплён. Ошибка возвращает на 1 день.
+ * Верный ответ раньше срока ничего не меняет: так тренировка слабых мест не сбивает повторение.
+ */
 export function answerReview(p: Progress, key: string, ok: boolean, today: string): Progress {
   const card = p.review[key]
-  if (!card) return p
+  if (!card || (ok && card.due > today)) return p
   const review = { ...p.review }
   if (!ok) review[key] = { stage: 0, due: addDays(today, REVIEW_DAYS[0]) }
   else if (card.stage >= REVIEW_DAYS.length - 1) delete review[key]
@@ -240,6 +251,8 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
       ...further(x, y, (s) => [s.pass, size(s.answers)]),
       best: x.best === null && y.best === null ? null : Math.max(x.best ?? 0, y.best ?? 0),
     })),
+    siem: join(a.siem, b.siem, (x, y) => further(x, y, (s) => [s.pass, size(s.done)])),
+    mocks: b.mocks.length > a.mocks.length ? b.mocks : a.mocks,
     interview: join(a.interview, b.interview, (x, y) => further(x, y, (i) => [Date.parse(i.day), i.tries])),
   }
 }

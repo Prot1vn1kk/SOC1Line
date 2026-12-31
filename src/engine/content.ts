@@ -67,13 +67,15 @@ export const loadTest = (moduleId: string) => load(tests, `/content/${moduleId}/
 export const linuxSkill = (lessonKey: string) => `${lessonKey}:linux`
 
 const LAB = 'lab-'
+/** Имя задания терминала в очереди повторения. */
+export const missionId = (id: string) => LAB + id
 /** Всё, что урок ставит на повторение: вопросы и отмеченные задания терминала. */
 export const reviewIds = (data: LessonTasks): string[] => [
   ...reviewQuestions(data).map((q) => q.id),
-  ...data.lab.missions.filter((m) => m.repeat).map((m) => LAB + m.id),
+  ...data.lab.missions.filter((m) => m.repeat).map((m) => missionId(m.id)),
 ]
 export const findMission = (data: LessonTasks, id: string) =>
-  id.startsWith(LAB) ? data.lab.missions.findIndex((m) => LAB + m.id === id) : -1
+  id.startsWith(LAB) ? data.lab.missions.findIndex((m) => missionId(m.id) === id) : -1
 
 /** Вопросы урока, которые потом приходят на повторение. */
 export const reviewQuestions = (data: LessonTasks): Question[] => [
@@ -81,11 +83,30 @@ export const reviewQuestions = (data: LessonTasks): Question[] => [
   ...data.practice.flatMap((p) => (p.type === 'cases' ? p.questions : [])),
 ]
 
-/** Страницы-практики внутри модулей: игра и тренировка собеседования. */
-export const extras: Record<string, { to: string; title: string; about: string }> = {
-  '04-soc': { to: '/shift', title: 'Смена аналитика', about: 'практика модуля' },
-  '09-interview': { to: '/interview', title: 'Тренировка с таймером', about: 'открыта всегда' },
+/** Страницы-практики внутри модулей: тренажёр SIEM, игра и собеседование. */
+export const extras: Record<string, { to: string; title: string; about: string }[]> = {
+  '04-soc': [
+    { to: '/siem', title: 'Тренажёр SIEM', about: 'поиск по журналам' },
+    { to: '/shift', title: 'Смена аналитика', about: 'разбор алертов' },
+  ],
+  '09-interview': [
+    { to: '/interview', title: 'Тренировка с таймером', about: '5 вопросов' },
+    { to: '/interview/mock', title: 'Пробное собеседование', about: '10 вопросов подряд' },
+  ],
 }
 
 /** Отдельный навык: ответы смены не вытесняют оценки уроков. */
 export const SHIFT_SKILL = '04-soc/shift'
+export const SIEM_SKILL = '04-soc/siem'
+
+/** Темы собеседования по началу id вопроса: сам файл вопросов большой и грузится отдельно. */
+export const INTERVIEW_TOPICS: Record<string, string> = {
+  me: 'О себе',
+  net: 'Сети',
+  lin: 'Linux',
+  th: 'Теория ИБ',
+  at: 'Атаки',
+  soc: 'Работа SOC',
+  win: 'Windows',
+  inv: 'Расследования',
+}
