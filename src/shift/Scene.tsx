@@ -16,13 +16,20 @@ export function Scene({ label, ...state }: SceneState & { label: string }) {
     let frame = 0
     const paint = () => drawScene(c, latest.current, frame)
     paint()
+    // Комнату прокрутили за край экрана — не рисуем, чтобы не тратить батарею.
+    let seen = true
+    const watch = new IntersectionObserver(([e]) => (seen = e!.isIntersecting))
+    watch.observe(c.canvas)
     const timer = setInterval(() => {
-      if (document.hidden) return
+      if (document.hidden || !seen) return
       // Без движения кадр не меняется, но состояние комнаты всё равно обновляется.
       if (!calm.matches) frame++
       paint()
     }, 1000 / FPS)
-    return () => clearInterval(timer)
+    return () => {
+      clearInterval(timer)
+      watch.disconnect()
+    }
   }, [])
   return <canvas ref={canvas} className="scene" width={WIDTH} height={HEIGHT} role="img" aria-label={label} />
 }

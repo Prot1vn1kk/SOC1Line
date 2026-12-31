@@ -23,13 +23,15 @@ export function InstallSection() {
   const saved = useOfflineReady()
   return (
     <section aria-labelledby="install">
-      <h2 id="install">Приложение</h2>
+      <h3 id="install">Приложение</h3>
       <p>{saved ? 'Уроки сохранены на этом устройстве и открываются без интернета.' : 'После установки у курса будет свой значок, а уроки откроются без интернета.'}</p>
       {kind === 'installed' ? (
         <p className="muted">Курс установлен.</p>
       ) : kind === 'ready' ? (
         <div className="buttons">
-          <button onClick={() => void install()}>Установить</button>
+          <button className="second" onClick={() => void install()}>
+            Установить
+          </button>
         </div>
       ) : (
         <How kind={kind} />
@@ -56,9 +58,9 @@ export function InstallCard() {
       <p>Свой значок и уроки без интернета. Место в памяти: около 3 МБ.</p>
       {how && kind !== 'ready' && <How kind={kind} />}
       <div className="buttons">
-        {(!how || kind === 'ready') && <button onClick={() => (kind === 'ready' ? void install() : setHow(true))}>{kind === 'ready' ? 'Установить' : 'Как установить'}</button>}
+        {(!how || kind === 'ready') && <button className="second" onClick={() => (kind === 'ready' ? void install() : setHow(true))}>{kind === 'ready' ? 'Установить' : 'Как установить'}</button>}
         <button
-          className="second"
+          className="link"
           onClick={() => {
             try {
               localStorage.setItem(LATER, 'later')

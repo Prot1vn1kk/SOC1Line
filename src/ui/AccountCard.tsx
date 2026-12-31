@@ -5,14 +5,14 @@ import { syncNow, useSync } from '../storage/sync'
 export function AccountCard() {
   const sync = useSync()
   return (
-    <>
-      <h2 id="account">Аккаунт</h2>
+    <section aria-labelledby="account">
+      <h3 id="account">Аккаунт</h3>
       {sync.status === 'off' ? (
         <>
           <p>
             Сейчас прогресс хранится только в этом браузере. Войдите, и он будет одинаковым на компьютере и телефоне.
           </p>
-          <Link className="button" to="/account">
+          <Link className="button second" to="/account">
             Войти или создать аккаунт
           </Link>
         </>
@@ -37,6 +37,6 @@ export function AccountCard() {
           </div>
         </>
       )}
-    </>
+    </section>
   )
 }

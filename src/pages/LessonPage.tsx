@@ -32,6 +32,7 @@ import { OrderTrainer } from '../trainers/OrderTrainer'
 import { QuestionCard } from '../trainers/QuestionCard'
 import { SubnetTrainer } from '../trainers/SubnetTrainer'
 import { LoadError, Loading, plural, Score, sentence } from '../ui/bits'
+import { CourseStrip } from '../ui/CourseStrip'
 import { LessonCommands } from '../ui/Commands'
 import { CopyButton } from '../ui/CopyButton'
 import { LessonText, TextContents } from '../ui/LessonText'
@@ -92,7 +93,7 @@ function Reading({ info, text, tasks, section, closed }: LessonData & { section:
         <Link to="/">Уроки</Link> / {info.module.title}
       </p>
       <h1>
-        {info.number} {info.title}
+        <span className="no">{info.number}</span> {info.title}
       </h1>
       {closed && <p className="muted">Этот модуль ещё закрыт. Теорию можно читать уже сейчас, задания откроются после теста предыдущего модуля.</p>}
       <div className="reading">
@@ -212,7 +213,7 @@ function LessonBody({ info, text, tasks, commands }: LessonData) {
         <Link to="/">Уроки</Link> / {info.module.title}
       </p>
       <h1>
-        {info.number} {info.title}
+        <span className="no">{info.number}</span> {info.title}
       </h1>
       <ol className="rail" aria-label="Шаги урока">
         {STEPS.map((name, i) => (
@@ -222,7 +223,10 @@ function LessonBody({ info, text, tasks, commands }: LessonData) {
         ))}
       </ol>
       <h2 ref={heading} tabIndex={-1} className="step-title">
-        {STEPS[step]}
+        {STEPS[step]}{' '}
+        <small>
+          {step + 1} из {STEPS.length}
+        </small>
       </h2>
 
       {step === 0 && (
@@ -406,6 +410,8 @@ function Summary({ info, tasks, own, change }: { info: LessonRef } & PartProps) 
     <>
       <section className="card">
         <h3>Урок пройден</h3>
+        <CourseStrip progress={p} fresh={info.key} />
+        <p className="strip-note">Каждая отметка — урок. Чем выше отметка, тем лучше оценка. Янтарная — следующий урок.</p>
         <dl className="facts">
           <div>
             <dt>Верных ответов</dt>

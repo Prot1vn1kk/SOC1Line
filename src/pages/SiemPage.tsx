@@ -47,7 +47,7 @@ function Choose({ p }: { p: Progress }) {
             <li key={c.id}>
               <Link to={`/siem/${c.id}`}>
                 <span>
-                  {c.title}
+                  <b>{c.title}</b>
                   <small className="block">{c.about}</small>
                 </span>
                 <small>{done === c.tasks.length ? 'пройдено' : done ? `${done} из ${c.tasks.length}` : `${c.minutes} мин`}</small>
@@ -113,7 +113,7 @@ function Play({ c }: { c: SiemCase }) {
   return (
     <div className="siem">
       <p className="crumbs">
-        <Link to="/siem">Тренажёр SIEM</Link> / Имитация
+        <Link to="/siem">Тренажёр SIEM</Link> / Имитация / {plural(c.tasks.length, 'задание', 'задания', 'заданий')}
       </p>
       <h1>{c.title}</h1>
       <p className="siem-brief">{c.brief}</p>

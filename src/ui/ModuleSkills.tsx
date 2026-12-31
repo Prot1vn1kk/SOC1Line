@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { allLessons, linuxSkill, modules, SHIFT_SKILL, SIEM_SKILL } from '../engine/content'
 import { skillScore, testPassed, type Progress } from '../engine/progress'
 import { Score } from './bits'
+import { ModuleMarks } from './CourseStrip'
 
 /** Все оценки по модулям: строка модуля показывает итог, внутри уроки. */
 export function ModuleSkills({ progress: p }: { progress: Progress }) {
@@ -27,6 +28,7 @@ export function ModuleSkills({ progress: p }: { progress: Progress }) {
                     {test?.best != null && `, тест ${Math.round(test.best * 100)}%`}
                   </small>
                 </span>
+                <ModuleMarks module={m} progress={p} />
               </summary>
               <ul className="skills">
                 {lessons.map((l) => (

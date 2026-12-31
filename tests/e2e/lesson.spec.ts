@@ -152,6 +152,7 @@ test('весь модуль 0: шесть уроков, тест, повторе
 
 test('весь модуль 1: сети вместе с Linux', async ({ page }) => {
   await page.goto('/')
+  await page.locator('.modules .closed summary').first().click()
   await page.getByRole('button', { name: 'Пропустить проверку' }).first().click()
   for (const { id } of allModules[1]!.lessons) await passLesson(page, id, false, '01-net')
   await page.goto('/#/commands')
