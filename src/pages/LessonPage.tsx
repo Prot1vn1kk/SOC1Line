@@ -20,6 +20,7 @@ import {
   type LessonProgress,
 } from '../engine/progress'
 import type { LessonTasks, Question } from '../engine/schema'
+import type { CommandInfo } from '../engine/usage'
 import { update, useProgress } from '../storage/store'
 import { CardTrainer } from '../trainers/CardTrainer'
 import { EventsTrainer } from '../trainers/EventsTrainer'
@@ -29,8 +30,10 @@ import { OrderTrainer } from '../trainers/OrderTrainer'
 import { QuestionCard } from '../trainers/QuestionCard'
 import { SubnetTrainer } from '../trainers/SubnetTrainer'
 import { LoadError, Loading, plural, Score, sentence } from '../ui/bits'
+import { LessonCommands } from '../ui/Commands'
 import { CopyButton } from '../ui/CopyButton'
 import { LessonText, TextContents } from '../ui/LessonText'
+import { Life } from '../ui/Life'
 import { useLoaded } from '../ui/useLoaded'
 
 const STEPS = ['Теория', 'Вопросы', 'Практика', 'Linux', 'Своими словами', 'Итог']
@@ -68,10 +71,17 @@ function Lesson({ info }: { info: LessonRef }) {
   const loaded = useLoaded(info.key, () => loadLesson(info.key))
   if (loaded.status === 'loading') return <Loading />
   if (loaded.status === 'error') return <LoadError />
-  return <LessonBody info={info} text={loaded.data.text} tasks={loaded.data.tasks} />
+  return <LessonBody info={info} {...loaded.data} />
 }
 
-function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; tasks: LessonTasks }) {
+interface LessonData {
+  info: LessonRef
+  text: string
+  tasks: LessonTasks
+  commands: { own: CommandInfo[]; known: CommandInfo[] }
+}
+
+function LessonBody({ info, text, tasks, commands }: LessonData) {
   const own = useProgress().lessons[info.key] ?? newLesson()
   const step = Math.min(own.step, LAST)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -182,6 +192,7 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
           <div className="reading">
             <div>
               <LessonText>{text}</LessonText>
+              <Life life={tasks.life} />
               <Sources tasks={tasks} />
               <Buttons next="К вопросам" onNext={() => go(1)} />
             </div>
@@ -241,7 +252,14 @@ function LessonBody({ info, text, tasks }: { info: LessonRef; text: string; task
           <div className="reading">
             <LessonText>{tasks.lab.intro}</LessonText>
           </div>
-          <LabTrainer key={own.pass} lab={tasks.lab} solved={own.labs} onSolve={solveMission} />
+          <LessonCommands {...commands} />
+          <LabTrainer
+            key={own.pass}
+            lab={tasks.lab}
+            solved={own.labs}
+            onSolve={solveMission}
+            commands={[...commands.own, ...commands.known]}
+          />
           {tasks.vm && <VmTask vm={tasks.vm} />}
           <Buttons onBack={() => go(2)} next="Дальше" onNext={() => go(4)} left={labLeft} />
         </>
@@ -445,6 +463,10 @@ function Summary({ info, tasks, own, change }: { info: LessonRef } & PartProps) 
           Оценка считается по последним 10 ответам. Вопросы и часть команд вернутся на повторение завтра, затем
           через 3 и 7 дней.
         </p>
+      </section>
+      <section className="card">
+        <h3>Попробуйте сегодня</h3>
+        <p>{tasks.life.today}</p>
       </section>
       {wrong.length > 0 && (
         <section className="card">

@@ -1,5 +1,6 @@
 import modulesJson from '../../content/modules.json'
 import type { LessonTasks, ModuleInfo, ModuleTest, Question } from './schema'
+import { recall, type CommandInfo } from './usage'
 
 export const modules = modulesJson as ModuleInfo[]
 
@@ -45,7 +46,19 @@ export async function loadLesson(key: string) {
     load(texts, `/content/${key}/lesson.md`),
     load(tasks, `/content/${key}/tasks.json`),
   ])
-  return { text, tasks: data }
+  return { text, tasks: data, commands: await lessonCommands(key, data) }
+}
+
+/** Команды всех уроков. Лежат отдельно, чтобы не утяжелять первую загрузку. */
+export const loadCommands = async () =>
+  (await import('../../content/commands.json')).default as unknown as Record<string, CommandInfo[]>
+
+/** Команды для шага «Linux»: новые и те из прошлых уроков, что понадобятся в заданиях. */
+export async function lessonCommands(key: string, data: LessonTasks) {
+  const all = await loadCommands()
+  const own = all[key] ?? []
+  const earlier = allLessons.slice(0, allLessons.findIndex((l) => l.key === key)).flatMap((l) => all[l.key] ?? [])
+  return { own, known: recall(data.lab.missions.map((m) => m.solution), own, earlier) }
 }
 
 export const loadTest = (moduleId: string) => load(tests, `/content/${moduleId}/test.json`)

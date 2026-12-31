@@ -1,0 +1,321 @@
+{
+  "quiz": [
+    {
+      "id": "hd-edr",
+      "question": "Чем EDR отличается от антивируса?",
+      "options": [
+        {
+          "text": "Следит за поведением программ, а не только за файлами",
+          "why": "Поэтому видит цепочку действий"
+        },
+        {
+          "text": "Работает быстрее и занимает меньше места на диске",
+          "why": "Дело не в скорости"
+        },
+        {
+          "text": "Защищает сайт компании от SQL-инъекций",
+          "why": "Это задача WAF"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hd-isolate",
+      "question": "Что происходит с компьютером после изоляции через EDR?",
+      "options": [
+        {
+          "text": "Сеть отключена, но EDR его видит",
+          "why": "Злоумышленник отрезан, наблюдение продолжается"
+        },
+        {
+          "text": "Он выключается",
+          "why": "Выключение стёрло бы память"
+        },
+        {
+          "text": "Все программы и файлы на нём удаляются автоматически",
+          "why": "Изоляция ничего не удаляет"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hd-waf",
+      "question": "Почему обычный фаервол не остановит SQL-инъекцию на сайте?",
+      "options": [
+        {
+          "text": "Он видит адрес и порт, а не смысл запроса",
+          "why": "Порт 443 открыт для всех, атака внутри запроса"
+        },
+        {
+          "text": "SQL-инъекции не передаются по сети",
+          "why": "Они приходят обычным веб-запросом"
+        },
+        {
+          "text": "Фаервол не работает с портом 443",
+          "why": "Работает: он его и разрешил"
+        }
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hd-dlp",
+      "question": "DLP сообщила: сотрудник отправил таблицу клиентов на личную почту. С чего начать?",
+      "options": [
+        {
+          "text": "Узнать, что в файле и кому он ушёл",
+          "why": "От этого зависит, утечка ли это и какие сроки"
+        },
+        {
+          "text": "Сразу обвинить сотрудника в краже данных",
+          "why": "Часто это спешка, а решать не аналитику"
+        },
+        {
+          "text": "Закрыть: почта — обычное дело",
+          "why": "Файл с данными клиентов вышел за пределы компании"
+        }
+      ],
+      "answer": 0
+    }
+  ],
+  "practice": [
+    {
+      "type": "match",
+      "id": "hd-first",
+      "title": "Кто заметит первым",
+      "intro": "Соедините событие со средством.",
+      "pairs": [
+        {
+          "left": "Скачан файл с хешем известного вируса",
+          "right": "Антивирус",
+          "hint": "Файл уже есть в базе.",
+          "why": "сравнивает с известными угрозами"
+        },
+        {
+          "left": "Word запустил PowerShell, тот создал автозапуск",
+          "right": "EDR",
+          "hint": "Важна цепочка действий.",
+          "why": "смотрит на поведение"
+        },
+        {
+          "left": "В адресе страницы UNION SELECT",
+          "right": "WAF",
+          "hint": "Защищает сайт.",
+          "why": "читает содержимое запроса"
+        },
+        {
+          "left": "Файл с паспортами копируют на флешку",
+          "right": "DLP",
+          "hint": "Защищает данные.",
+          "why": "следит, куда уходят документы"
+        },
+        {
+          "left": "Ноутбук подключается к 50 соседям подряд",
+          "right": "IDS",
+          "hint": "Видно по трафику.",
+          "why": "это урок 4.5"
+        }
+      ]
+    },
+    {
+      "type": "cases",
+      "id": "hd-cases",
+      "title": "Прочитайте запись",
+      "intro": "Решите, что она значит.",
+      "questions": [
+        {
+          "id": "hd-c-log",
+          "situation": "WAF: rule=942 score=15 action=log uri=/search status=200",
+          "question": "Что произошло?",
+          "options": [
+            {
+              "text": "Атака дошла до сайта",
+              "why": "action=log: правило сработало, но запрос пропустили"
+            },
+            {
+              "text": "WAF остановил атаку",
+              "why": "Тогда было бы action=block"
+            },
+            {
+              "text": "Правило 942 означает ошибку сервера",
+              "why": "942 — номер группы правил про SQL-инъекции"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "id": "hd-c-av",
+          "situation": "Антивирус: угроз не найдено. EDR: Word → PowerShell → новый файл → автозапуск.",
+          "question": "Можно ли закрыть дело?",
+          "options": [
+            {
+              "text": "Нет: EDR показал опасную цепочку",
+              "why": "Антивирус мог просто не знать этот файл"
+            },
+            {
+              "text": "Да: антивирус проверил и ничего не нашёл",
+              "why": "Отсутствие в базе не доказывает безопасность"
+            },
+            {
+              "text": "Да, если компьютер работает без ошибок",
+              "why": "Вредоносная программа старается не мешать"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "intro": "## Что было рядом\n\nНайти подозрительную строку мало. Важно, что было **до** и **после** неё. У `grep` для этого два ключа:\n\n```flow\ngrep -B 2 слово | before: ещё две строки ДО находки\ngrep -A 2 слово | after: ещё две строки ПОСЛЕ находки\n```\n\n`grep -A 3 WINWORD edr.log` читается так: «найди запуск Word и покажи три следующих события».\n\n## Файлы\n\n```flow\nav.log | Антивирус\nedr.log | EDR: время, компьютер, кто, действие\nwaf.log | WAF: адрес, правило, баллы, решение\ndlp.log | DLP: кто, куда, какой файл, решение\n```\n\n## Ситуация\n\n22 декабря, 09:30. EDR подняла тревогу на `WS-05`, а антивирус спокоен. Кому верить?",
+    "scenario": {
+      "user": "kali",
+      "host": "kali",
+      "cwd": "/home/kali/host",
+      "files": {
+        "/home/kali/Desktop/": "",
+        "/home/kali/Documents/": "",
+        "/home/kali/Downloads/": "",
+        "/home/kali/host/av.log": "2026-12-22T09:00:00 WS-05 базы обновлены: 21.12.2026\n2026-12-22T09:20:00 WS-05 проверка завершена: угроз не найдено",
+        "/home/kali/host/edr.log": "2026-12-22T09:05:40 WS-05 orlova start explorer.exe -> OUTLOOK.EXE\n2026-12-22T09:12:31 WS-05 orlova open Schet_1207.docm\n2026-12-22T09:12:58 WS-05 orlova start WINWORD.EXE -> powershell.exe\n2026-12-22T09:13:03 WS-05 orlova connect powershell.exe -> 203.0.113.80:443\n2026-12-22T09:13:09 WS-05 orlova create C:\\Users\\Public\\teaupd.exe\n2026-12-22T09:13:18 WS-05 orlova autorun TeaUpdate -> C:\\Users\\Public\\teaupd.exe\n2026-12-22T09:20:00 WS-07 gromov start explorer.exe -> firefox.exe\n2026-12-22T09:21:12 WS-07 gromov start explorer.exe -> calc.exe",
+        "/home/kali/host/waf.log": "2026-12-22T08:10:04 192.0.2.66 rule=942 score=15 action=block uri=/search\n2026-12-22T08:10:09 192.0.2.66 rule=942 score=20 action=block uri=/search\n2026-12-22T08:11:30 192.0.2.66 rule=941 score=10 action=block uri=/reviews\n2026-12-22T08:12:02 192.0.2.66 rule=942 score=15 action=log uri=/old/search\n2026-12-22T08:12:40 192.0.2.66 rule=942 score=20 action=block uri=/catalog",
+        "/home/kali/host/dlp.log": "2026-12-22T09:01:15 gromov mail partner.example Catalog_2027.pdf allow\n2026-12-22T09:08:22 belova usb KINGSTON Otpusk.jpg allow\n2026-12-22T09:25:47 lapina mail mail.example Clients_dec.xlsx block"
+      }
+    },
+    "missions": [
+      {
+        "id": "hd-av",
+        "task": "Что говорит антивирус? Откройте av.log.",
+        "hint": "cat и имя файла.",
+        "solution": "cat av.log",
+        "check": {
+          "match": "угроз не найдено"
+        },
+        "why": "Базы от 21 декабря, угроз не найдено. Он сравнил файлы с тем, что знает. Проверим поведение."
+      },
+      {
+        "id": "hd-after",
+        "task": "Найдите в edr.log запуск WINWORD и три события после него.",
+        "hint": "grep -A 3, слово, файл.",
+        "solution": "grep -A 3 WINWORD edr.log",
+        "check": {
+          "match": "WINWORD[^\\n]*\\n[^\\n]*connect[^\\n]*\\n[^\\n]*create[^\\n]*\\n[^\\n]*autorun[^\\n]*$"
+        },
+        "why": "Word → PowerShell → чужой адрес → новый файл → автозапуск. Всё за 20 секунд. Это не чтение документа.",
+        "repeat": true
+      },
+      {
+        "id": "hd-before",
+        "task": "С чего всё началось? Покажите WINWORD и две строки до него.",
+        "hint": "Ключ -B и число 2.",
+        "solution": "grep -B 2 WINWORD edr.log",
+        "check": {
+          "match": "OUTLOOK[^\\n]*\\n[^\\n]*Schet_1207\\.docm\\n[^\\n]*WINWORD[^\\n]*$"
+        },
+        "why": "Почта, затем файл Schet_1207.docm. Буква m на конце — документ с макросами.",
+        "repeat": true
+      },
+      {
+        "id": "hd-waf",
+        "task": "Теперь сайт. Покажите в waf.log записи, где решение НЕ block.",
+        "hint": "grep -v и слово.",
+        "solution": "grep -v block waf.log",
+        "check": {
+          "match": "^[^\\n]*action=log uri=/old/search$"
+        },
+        "why": "Один запрос прошёл: на старой странице /old/search WAF только наблюдает. Её и нужно проверить первой.",
+        "repeat": true
+      },
+      {
+        "id": "hd-dlp",
+        "task": "Что остановила DLP?",
+        "hint": "grep по слову block в dlp.log.",
+        "solution": "grep block dlp.log",
+        "check": {
+          "match": "^[^\\n]*lapina mail mail\\.example Clients_dec\\.xlsx block$"
+        },
+        "why": "Письмо с таблицей клиентов не ушло. Утечки нет, но с Лапиной стоит поговорить: возможно, она просто хотела доделать работу дома."
+      },
+      {
+        "id": "hd-report",
+        "task": "Запишите в verdict.txt, что WS-05 нужно изолировать.",
+        "hint": "echo, текст в кавычках, > verdict.txt.",
+        "solution": "echo \"WS-05: изолировать, Word запустил PowerShell, файл teaupd.exe в автозапуске\" > verdict.txt",
+        "check": {
+          "file": {
+            "path": "/home/kali/host/verdict.txt",
+            "has": "WS-05"
+          }
+        },
+        "why": "Три средства — три разных ответа. Только вместе они дали картину."
+      }
+    ]
+  },
+  "explain": {
+    "prompt": "Антивирус молчит, а EDR поднял тревогу. Объясните, как такое возможно и что вы сделаете.",
+    "reference": "Антивирус в первую очередь сравнивает файлы с базой известных угроз. Новый файл в неё ещё не попал, поэтому угроз не найдено. EDR смотрит на поведение: Word запустил PowerShell, тот подключился к чужому адресу, создал файл и прописал его в автозапуск. Такая цепочка опасна, даже если файл никому не известен. Я смотрю события до и после, записываю время, файл и адрес, передаю на вторую линию и предлагаю изолировать компьютер. При изоляции он отрезан от сети, но EDR продолжает его видеть, а память сохраняется.",
+    "checklist": [
+      "Антивирус сравнивает с известным",
+      "EDR видит цепочку действий",
+      "События до и после",
+      "Изоляция вместо выключения",
+      "Передача на L2 с фактами"
+    ]
+  },
+  "life": {
+    "work": {
+      "situation": "Антивирус молчит. EDR показывает: Word запустил PowerShell, тот скачал файл и прописал его в автозапуск. Самого вируса в базах ещё нет.",
+      "action": "Аналитик читает цепочку действий целиком и видит, что опасно поведение, а не файл. Он передаёт её на L2 с просьбой изолировать компьютер.",
+      "result": "Компьютер изолировали кнопкой в EDR, не вставая с места. Антивирус узнал этот файл только на следующий день."
+    },
+    "home": "Телефон спрашивает: «Разрешить фонарику доступ к контактам?» Вирусов в базе нет, но поведение странное. Вы рассуждаете как EDR: зачем фонарику контакты?",
+    "today": "Откройте на телефоне разрешения приложений. Найдите, у кого есть доступ к контактам, микрофону и геолокации. Заберите лишнее."
+  },
+  "vm": {
+    "system": "Kali Linux",
+    "steps": [
+      {
+        "command": "journalctl -b | grep -A 3 -i \"started\" | head -20",
+        "look": "После каждой находки ещё три строки. Далёкие куски разделяет «--»."
+      },
+      {
+        "command": "seq 1 10 | grep -B 2 -A 1 -w 5",
+        "look": "Строки 3, 4, 5 и 6: две до и одна после."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "NIST: endpoint detection and response",
+      "url": "https://csrc.nist.gov/glossary/term/endpoint_detection_and_response"
+    },
+    {
+      "title": "Microsoft Defender: изоляция компьютера",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts"
+    },
+    {
+      "title": "Microsoft Defender: обзор EDR",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/overview-endpoint-detection-response"
+    },
+    {
+      "title": "OWASP: Web Application Firewall",
+      "url": "https://community.owasp.org/Web_Application_Firewall"
+    },
+    {
+      "title": "OWASP CRS: баллы и порог",
+      "url": "https://coreruleset.org/docs/2-how-crs-works/2-1-anomaly_scoring/"
+    },
+    {
+      "title": "OWASP CRS: группы правил",
+      "url": "https://coreruleset.org/docs/3-about-rules/rules/"
+    },
+    {
+      "title": "NIST: data loss prevention",
+      "url": "https://csrc.nist.gov/glossary/term/data_loss_prevention"
+    },
+    {
+      "title": "NIST: defense in depth",
+      "url": "https://csrc.nist.gov/glossary/term/defense_in_depth"
+    }
+  ],
+  "checked": "2026-12-31"
+}

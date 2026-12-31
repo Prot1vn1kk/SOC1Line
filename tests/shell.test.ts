@@ -28,6 +28,8 @@ describe('имитация терминала', () => {
   })
   it('grep с ключами', () => {
     expect(out('grep -A 1 a a.txt')).toBe('a 1\nb 2')
+    expect(out('grep -rl b /home/kali')).toBe('/home/kali/a.txt')
+    expect(out('grep -l нет a.txt')).toBe('')
     expect(out('grep -n -B 1 a a.txt')).toBe('1-b 2\n2:a 1')
     expect(out('grep -c b a.txt')).toBe('2')
     expect(out('grep -vn b a.txt')).toBe('2:a 1')

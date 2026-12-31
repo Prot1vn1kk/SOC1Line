@@ -10,6 +10,7 @@ import { ReviewPage } from './pages/ReviewPage'
 import { TestPage } from './pages/TestPage'
 import { useProgress, useStorageProblem } from './storage/store'
 import { startSync, useSync } from './storage/sync'
+import { AccountButton } from './ui/AccountButton'
 import { Sidebar } from './ui/Sidebar'
 import { Loading } from './ui/bits'
 import { useHotkeys } from './ui/useHotkeys'
@@ -51,7 +52,6 @@ function StorageWarning() {
 
 export function App() {
   useHotkeys()
-  const guest = useSync().status === 'off'
   useEffect(startSync, [])
   const due = dueReviews(useProgress(), localDay()).length
   return (
@@ -62,9 +62,7 @@ export function App() {
         <Link to="/" className="brand">
           SOC<b>1</b>Line
         </Link>
-        <Link to="/account" className="enter">
-          {guest ? 'Войти' : 'Аккаунт'}
-        </Link>
+        <AccountButton />
         <nav className="tabs" aria-label="Разделы">
           <NavLink to="/" end>
             Уроки

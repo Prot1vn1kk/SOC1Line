@@ -156,6 +156,8 @@ test('весь модуль 1: сети вместе с Linux', async ({ page })
   for (const { id } of allModules[1]!.lessons) await passLesson(page, id, false, '01-net')
   await page.goto('/#/commands')
   await noSideScroll(page)
+  // Разбор команд раскрывается по уроку.
+  await page.locator('.commands summary').filter({ hasText: /^1\.2/ }).click()
   await expect(page.getByText('ip neigh', { exact: true }).first()).toBeVisible()
 })
 

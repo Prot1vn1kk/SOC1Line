@@ -528,6 +528,15 @@
       "Индикаторы проверить на других компьютерах"
     ]
   },
+  "life": {
+    "work": {
+      "situation": "Антивирус удалил файл teaupd.exe и отчитался: «Угроза устранена». Дело хотят закрыть.",
+      "action": "Аналитик смотрит события Sysmon: кто создал файл, куда он подключался, где прописался. Запись в автозапуске осталась, и на соседнем компьютере такой же хеш.",
+      "result": "Угрозу устранили по-настоящему: убрали автозапуск, проверили второй компьютер, закрыли адрес."
+    },
+    "home": "Вы удалили сомнительную программу. Проверьте то же, что проверил бы Sysmon: не осталась ли она в автозагрузке, не поменяла ли стартовую страницу и расширения браузера.",
+    "today": "Просмотрите расширения в браузере. У каждого откройте, к каким сайтам есть доступ. Удалите те, которыми не пользовались месяц."
+  },
   "vm": {
     "system": "Windows, программа PowerShell",
     "steps": [
@@ -565,6 +574,26 @@
     {
       "title": "MITRE ATT&CK T1071.001: Web Protocols",
       "url": "https://attack.mitre.org/techniques/T1071/001/"
+    },
+    {
+      "title": "Microsoft: событие 4697, новая служба",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4697"
+    },
+    {
+      "title": "Microsoft: событие 4698, новое задание",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698"
+    },
+    {
+      "title": "MITRE ATT&CK T1543.003: Windows Service",
+      "url": "https://attack.mitre.org/techniques/T1543/003/"
+    },
+    {
+      "title": "MITRE ATT&CK T1053.005: Scheduled Task",
+      "url": "https://attack.mitre.org/techniques/T1053/005/"
+    },
+    {
+      "title": "Microsoft, архив блога: событие 7045 в журнале System",
+      "url": "https://learn.microsoft.com/en-us/archive/blogs/nathangau/using-scom-to-detect-service-creation"
     }
   ],
   "checked": "2026-12-25"

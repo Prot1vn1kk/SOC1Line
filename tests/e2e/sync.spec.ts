@@ -190,6 +190,29 @@ test('удалить прогресс можно только с паролем'
   await expect.poll(() => server.lessons(ME), { timeout: 10_000 }).toEqual([])
 })
 
+test('на компьютере вход и аккаунт стоят в правом верхнем углу', async ({ browser }) => {
+  const server = fakeServer()
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false })
+  await server.attach(context)
+  const page = await context.newPage()
+  await page.goto('/')
+  const corner = async (name: string | RegExp) => {
+    const link = page.getByRole('link', { name })
+    await expect(link).toHaveCount(1)
+    const box = (await link.boundingBox())!
+    expect(box.y).toBeLessThan(80)
+    expect(1440 - box.x - box.width).toBeLessThan(80)
+    return link
+  }
+  await (await corner('Войти')).click()
+  await expect(page.getByRole('heading', { name: 'Вход' })).toBeVisible()
+  await register(page, ME)
+  await page.goto('/#/')
+  await (await corner(/Аккаунт.*Прогресс сохранён/)).click()
+  await expect(page.getByText(ME)).toBeVisible()
+  await context.close()
+})
+
 test('пустой браузер не стирает аккаунт', async ({ browser }) => {
   const server = fakeServer()
   const page = await device(browser, server)

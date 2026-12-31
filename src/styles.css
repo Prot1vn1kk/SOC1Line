@@ -172,7 +172,17 @@ input[aria-invalid='true'] { border-color: var(--bad); }
 .account .tick { border: 0; }
 .account .buttons { margin-bottom: 0; }
 .email { overflow-wrap: anywhere; }
-.enter { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Вход и аккаунт: всегда в правом верхнем углу */
+.account-corner { display: flex; align-items: center; gap: 1rem; }
+.enter { min-height: 44px; padding: .4rem 1.25rem; }
+.account-note, .me small { display: none; }
+.me { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .25rem .8rem .25rem .3rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); text-decoration: none; }
+.me:hover { border-color: var(--signal); }
+.me b { font-weight: 600; font-size: .95rem; }
+.me.bad { border-color: var(--bad); }
+.me.bad small { color: var(--bad); }
+.avatar { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; flex: none; border-radius: 50%; background: var(--signal); color: var(--signal-ink); font: 600 1rem var(--mono); }
 .entry { display: flex; gap: .5rem; }
 .entry button { flex: none; }
 .entry + .muted { margin-top: .75rem; }
@@ -210,18 +220,38 @@ input[aria-invalid='true'] { border-color: var(--bad); }
 .subnet { display: grid; gap: .75rem; margin-bottom: 1rem; }
 .subnet label { font-size: .95rem; color: var(--muted); }
 
-/* Шпаргалка команд */
-.commands { border-top: 1px solid var(--line); padding: 1rem 0 .25rem; }
-.commands dl { margin: 0; }
-.commands dl div { padding: .5rem 0; }
-.commands dd { color: var(--muted); }
-.commands .example { background: none; padding: 0; color: var(--text); overflow-wrap: anywhere; }
-.commands.later dt, .commands.later dd { opacity: .65; }
+/* Команды: разбор перед терминалом и шпаргалка */
+.cmds { max-width: 52rem; margin: 2.25rem 0 1.5rem; }
+ul.cmds { margin-top: 0; }
+.cmds ul, ul.cmds { list-style: none; padding: 0; }
+.cmd { border-top: 1px solid var(--line); padding: 1rem 0 .9rem; margin: 0; }
+.cmd-line { display: block; width: fit-content; max-width: 100%; margin-bottom: .6rem; padding: .35rem .6rem; color: var(--ok); overflow-wrap: anywhere; }
+.cmd p { margin-bottom: .6rem; }
+.cmd dl { margin: 0 0 .75rem; display: grid; gap: .4rem; }
+.cmd dl div { display: grid; grid-template-columns: minmax(3rem, 8.5rem) 1fr; gap: .2rem .8rem; }
+.cmd dt { font-weight: 400; overflow-wrap: anywhere; }
+.cmd dt code { background: none; padding: 0; color: var(--signal); }
+.cmd dd { color: var(--muted); font-size: .95rem; }
+.cmd .cmd-use { margin: 0; font-size: .95rem; }
+.cmds summary, .commands summary { min-height: 48px; padding: .75rem 0; cursor: pointer; }
+.cmds details { border-top: 1px solid var(--line); }
+.commands { border-top: 1px solid var(--line); }
+.commands summary span { display: inline-block; vertical-align: top; max-width: calc(100% - 1.5rem); }
+.hints dl { margin: 0; display: grid; gap: .6rem; }
+.hints dt { font-weight: 400; }
+.hints dt code { overflow-wrap: anywhere; color: var(--text); }
+
+/* Практическое применение */
+.life { margin-top: 2rem; }
+.life ol { list-style: none; padding: 0; margin: 0 0 1.25rem; }
+.life li { margin: 0; padding: 0 0 .9rem 1rem; border-left: 2px solid var(--signal); }
+.life li:last-child { padding-bottom: 0; }
+.life li p { margin: .15rem 0 0; }
 
 @media (min-width: 700px) {
   main { padding: 2rem 1rem 4rem; }
   h1 { font-size: 2.1rem; }
-  .enter { order: 1; }
+  .account-corner { order: 1; }
   .tabs { position: static; display: flex; margin-left: auto; margin-right: 1.25rem; gap: 1.25rem; background: none; border: 0; padding: 0; }
   .tabs a { min-height: 44px; border-top: 0; border-bottom: 3px solid transparent; }
   .tabs a.active { border-bottom-color: var(--signal); }
@@ -248,13 +278,23 @@ kbd {
 
 @media (min-width: 1080px) {
   body { font-size: 1.03rem; }
-  #root { display: grid; grid-template-columns: 18rem minmax(0, 1fr); }
-  .top { display: none; }
-  main { width: 100%; max-width: 72rem; margin: 0; padding: 2.75rem 3.5rem 4rem; }
+  #root { display: grid; grid-template-columns: 18rem minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  main { width: 100%; max-width: 72rem; margin: 0; padding: 1.25rem 3.5rem 4rem; }
+
+  /* Справа сверху остаётся только вход: название и разделы есть в боковом меню */
+  .top { width: 100%; max-width: none; margin: 0; padding: 1rem 2rem 0; justify-content: flex-end; }
+  .top .brand, .top .tabs { display: none; }
+  .account-corner { min-height: 52px; }
+  .account-note { display: inline; color: var(--muted); font-size: .92rem; }
+  .enter { min-height: 48px; padding: .5rem 1.75rem; }
+  .me { min-height: 52px; padding: .35rem 1.2rem .35rem .45rem; }
+  .avatar { width: 2.5rem; height: 2.5rem; font-size: 1.15rem; }
+  .me-text { display: grid; line-height: 1.25; }
+  .me small { display: block; font-size: .85rem; }
 
   /* Боковое меню */
   .side {
-    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column; grid-row: 1 / span 2; position: sticky; top: 0; height: 100vh; overflow-y: auto;
     padding: 1.5rem 1rem; background: var(--panel); border-right: 1px solid var(--line);
   }
   .side .brand { font-size: 1.15rem; padding: 0 .75rem 1.25rem; }

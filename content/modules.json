@@ -10,39 +10,7 @@
         "skill": "Устройство компьютера",
         "minutes": 30,
         "linux": {
-          "skill": "Первые команды",
-          "commands": [
-            {
-              "name": "whoami",
-              "what": "Имя текущего пользователя",
-              "example": "whoami"
-            },
-            {
-              "name": "pwd",
-              "what": "В какой вы папке",
-              "example": "pwd"
-            },
-            {
-              "name": "ls",
-              "what": "Что лежит в папке",
-              "example": "ls /var/log"
-            },
-            {
-              "name": "nproc",
-              "what": "Сколько процессоров доступно",
-              "example": "nproc"
-            },
-            {
-              "name": "free",
-              "what": "Оперативная память",
-              "example": "free -h"
-            },
-            {
-              "name": "df",
-              "what": "Место на дисках",
-              "example": "df -h"
-            }
-          ]
+          "skill": "Первые команды"
         }
       },
       {
@@ -51,39 +19,7 @@
         "skill": "Операционная система",
         "minutes": 30,
         "linux": {
-          "skill": "Чтение файлов и справка",
-          "commands": [
-            {
-              "name": "cat",
-              "what": "Показать файл целиком",
-              "example": "cat /etc/os-release"
-            },
-            {
-              "name": "head",
-              "what": "Начало файла",
-              "example": "head -n 3 /var/log/dpkg.log"
-            },
-            {
-              "name": "tail",
-              "what": "Конец файла",
-              "example": "tail -n 2 /var/log/dpkg.log"
-            },
-            {
-              "name": "uname",
-              "what": "Сведения о ядре",
-              "example": "uname -r"
-            },
-            {
-              "name": "man",
-              "what": "Справка по команде",
-              "example": "man head"
-            },
-            {
-              "name": "apt list",
-              "what": "Какие программы ждут обновления",
-              "example": "apt list --upgradable"
-            }
-          ]
+          "skill": "Чтение файлов и справка"
         }
       },
       {
@@ -92,44 +28,7 @@
         "skill": "Файлы и пути",
         "minutes": 35,
         "linux": {
-          "skill": "Файлы в терминале",
-          "commands": [
-            {
-              "name": "cd",
-              "what": "Перейти в папку",
-              "example": "cd Downloads"
-            },
-            {
-              "name": "ls -a",
-              "what": "Показать и скрытые файлы",
-              "example": "ls -la"
-            },
-            {
-              "name": "mkdir",
-              "what": "Создать папку",
-              "example": "mkdir case-01"
-            },
-            {
-              "name": "cp",
-              "what": "Скопировать",
-              "example": "cp report.txt case-01/"
-            },
-            {
-              "name": "mv",
-              "what": "Переместить или переименовать",
-              "example": "mv old.txt new.txt"
-            },
-            {
-              "name": "rm",
-              "what": "Удалить без корзины",
-              "example": "rm old.txt"
-            },
-            {
-              "name": "echo >",
-              "what": "Записать текст в файл",
-              "example": "echo проверено > notes.txt"
-            }
-          ]
+          "skill": "Файлы в терминале"
         }
       },
       {
@@ -138,34 +37,7 @@
         "skill": "Процессы и службы",
         "minutes": 35,
         "linux": {
-          "skill": "Процессы и конвейер",
-          "commands": [
-            {
-              "name": "ps",
-              "what": "Список процессов",
-              "example": "ps -ef"
-            },
-            {
-              "name": "|",
-              "what": "Передать вывод следующей команде",
-              "example": "ps -ef | grep ssh"
-            },
-            {
-              "name": "grep",
-              "what": "Оставить строки с нужным словом",
-              "example": "grep Failed auth.log"
-            },
-            {
-              "name": "kill",
-              "what": "Попросить процесс завершиться",
-              "example": "kill 2044"
-            },
-            {
-              "name": "systemctl status",
-              "what": "Состояние службы",
-              "example": "systemctl status ssh"
-            }
-          ]
+          "skill": "Процессы и конвейер"
         }
       },
       {
@@ -174,29 +46,7 @@
         "skill": "Пользователи и права",
         "minutes": 35,
         "linux": {
-          "skill": "Права доступа",
-          "commands": [
-            {
-              "name": "id",
-              "what": "Кто я и в каких группах",
-              "example": "id"
-            },
-            {
-              "name": "ls -l",
-              "what": "Права и владелец файла",
-              "example": "ls -l /etc/shadow"
-            },
-            {
-              "name": "sudo",
-              "what": "Выполнить одну команду от root",
-              "example": "sudo cat /etc/shadow"
-            },
-            {
-              "name": "chmod",
-              "what": "Изменить права",
-              "example": "chmod 600 keys.txt"
-            }
-          ]
+          "skill": "Права доступа"
         }
       },
       {
@@ -205,34 +55,7 @@
         "skill": "Работа SOC",
         "minutes": 45,
         "linux": {
-          "skill": "Поиск в журнале",
-          "commands": [
-            {
-              "name": "wc -l",
-              "what": "Посчитать строки",
-              "example": "wc -l auth.log"
-            },
-            {
-              "name": "grep -c",
-              "what": "Посчитать строки со словом",
-              "example": "grep -c Failed auth.log"
-            },
-            {
-              "name": "cut",
-              "what": "Взять нужное поле",
-              "example": "cut -d \" \" -f 9 auth.log"
-            },
-            {
-              "name": "sort",
-              "what": "Отсортировать",
-              "example": "sort names.txt"
-            },
-            {
-              "name": "uniq -c",
-              "what": "Посчитать повторы",
-              "example": "sort names.txt | uniq -c"
-            }
-          ]
+          "skill": "Поиск в журнале"
         }
       }
     ]
@@ -248,34 +71,7 @@
         "skill": "IP-адреса и подсети",
         "minutes": 45,
         "linux": {
-          "skill": "Адреса машины",
-          "commands": [
-            {
-              "name": "ip a",
-              "what": "Адреса и сетевые карты",
-              "example": "ip a"
-            },
-            {
-              "name": "ip -br a",
-              "what": "То же коротко",
-              "example": "ip -br a"
-            },
-            {
-              "name": "hostname -I",
-              "what": "Только IP-адреса",
-              "example": "hostname -I"
-            },
-            {
-              "name": "grep -v",
-              "what": "Строки, где слова нет",
-              "example": "grep -v 192.168 hosts.txt"
-            },
-            {
-              "name": "sort -u",
-              "what": "Убрать повторы",
-              "example": "sort -u hosts.txt"
-            }
-          ]
+          "skill": "Адреса машины"
         }
       },
       {
@@ -284,24 +80,7 @@
         "skill": "MAC, ARP и шлюз",
         "minutes": 40,
         "linux": {
-          "skill": "Соседи и маршруты",
-          "commands": [
-            {
-              "name": "ip route",
-              "what": "Куда уходят пакеты",
-              "example": "ip route"
-            },
-            {
-              "name": "ip neigh",
-              "what": "Соседи: IP и MAC",
-              "example": "ip neigh"
-            },
-            {
-              "name": "ping -c",
-              "what": "Отвечает ли устройство",
-              "example": "ping -c 4 192.168.10.1"
-            }
-          ]
+          "skill": "Соседи и маршруты"
         }
       },
       {
@@ -310,24 +89,7 @@
         "skill": "Модель OSI",
         "minutes": 40,
         "linux": {
-          "skill": "Поиск неисправности",
-          "commands": [
-            {
-              "name": "ip -br link",
-              "what": "Включены ли сетевые карты",
-              "example": "ip -br link"
-            },
-            {
-              "name": "tracepath -n",
-              "what": "Путь до адреса",
-              "example": "tracepath -n 198.51.100.20"
-            },
-            {
-              "name": "resolv.conf",
-              "what": "Какой DNS-сервер настроен",
-              "example": "cat /etc/resolv.conf"
-            }
-          ]
+          "skill": "Поиск неисправности"
         }
       },
       {
@@ -336,29 +98,7 @@
         "skill": "TCP, UDP и порты",
         "minutes": 45,
         "linux": {
-          "skill": "Открытые порты",
-          "commands": [
-            {
-              "name": "ss -tln",
-              "what": "Какие TCP-порты ждут подключений",
-              "example": "ss -tln"
-            },
-            {
-              "name": "ss -tulpn",
-              "what": "Порты и программы, нужен sudo",
-              "example": "sudo ss -tulpn"
-            },
-            {
-              "name": "ss -tn",
-              "what": "Текущие TCP-соединения",
-              "example": "ss -tn"
-            },
-            {
-              "name": "grep -w",
-              "what": "Искать целое слово",
-              "example": "grep -w 22 /etc/services"
-            }
-          ]
+          "skill": "Открытые порты"
         }
       },
       {
@@ -367,29 +107,7 @@
         "skill": "DNS и DHCP",
         "minutes": 45,
         "linux": {
-          "skill": "Имена и журнал DNS",
-          "commands": [
-            {
-              "name": "dig",
-              "what": "Спросить DNS-сервер",
-              "example": "dig portal.example"
-            },
-            {
-              "name": "dig +short",
-              "what": "Только ответ",
-              "example": "dig +short portal.example"
-            },
-            {
-              "name": "sort -rn",
-              "what": "Большие числа сверху",
-              "example": "sort -rn counts.txt"
-            },
-            {
-              "name": "head",
-              "what": "Первые строки итога",
-              "example": "sort -rn counts.txt | head -n 3"
-            }
-          ]
+          "skill": "Имена и журнал DNS"
         }
       },
       {
@@ -398,24 +116,7 @@
         "skill": "HTTP и HTTPS",
         "minutes": 45,
         "linux": {
-          "skill": "Журнал веб-сервера",
-          "commands": [
-            {
-              "name": "curl -I",
-              "what": "Только заголовки ответа",
-              "example": "curl -I https://portal.example"
-            },
-            {
-              "name": "cut -f 1,7",
-              "what": "Несколько полей сразу",
-              "example": "cut -d \" \" -f 1,7 access.log"
-            },
-            {
-              "name": "grep ' 404 '",
-              "what": "Точный поиск в кавычках",
-              "example": "grep ' 404 ' access.log"
-            }
-          ]
+          "skill": "Журнал веб-сервера"
         }
       },
       {
@@ -424,24 +125,7 @@
         "skill": "NAT и фаервол",
         "minutes": 50,
         "linux": {
-          "skill": "Журнал фаервола",
-          "commands": [
-            {
-              "name": "nft list ruleset",
-              "what": "Правила фаервола",
-              "example": "sudo nft list ruleset"
-            },
-            {
-              "name": "sort -n",
-              "what": "Сортировать как числа",
-              "example": "sort -n ports.txt"
-            },
-            {
-              "name": ">>",
-              "what": "Дописать в конец файла",
-              "example": "grep deny fw.log >> report.txt"
-            }
-          ]
+          "skill": "Журнал фаервола"
         }
       }
     ]
@@ -449,7 +133,7 @@
   {
     "id": "02-theory",
     "title": "Теория ИБ",
-    "about": "Конфиденциальность, целостность, доступность, риск, аутентификация и авторизация, хеш и шифрование",
+    "about": "Конфиденциальность, целостность, доступность, риск, аутентификация и авторизация, хеш и шифрование, законы",
     "lessons": [
       {
         "id": "01-cia",
@@ -457,24 +141,7 @@
         "skill": "Свойства информации",
         "minutes": 40,
         "linux": {
-          "skill": "Сравнить файлы и найти по правам",
-          "commands": [
-            {
-              "name": "find -perm",
-              "what": "Найти файлы с такими правами",
-              "example": "find /srv -perm 666"
-            },
-            {
-              "name": "find -name",
-              "what": "Найти файлы по имени",
-              "example": "find /srv -name \"*.csv\""
-            },
-            {
-              "name": "diff",
-              "what": "Показать разницу двух файлов",
-              "example": "diff old.ini new.ini"
-            }
-          ]
+          "skill": "Сравнить файлы и найти по правам"
         }
       },
       {
@@ -483,24 +150,7 @@
         "skill": "Оценка риска",
         "minutes": 40,
         "linux": {
-          "skill": "Обновления и сортировка по столбцу",
-          "commands": [
-            {
-              "name": "apt list --upgradable",
-              "what": "Какие программы ждут обновления",
-              "example": "apt list --upgradable"
-            },
-            {
-              "name": "sort -t -k",
-              "what": "Сортировка по нужному столбцу",
-              "example": "sort -t \",\" -k 5 -rn risks.csv"
-            },
-            {
-              "name": "systemctl list-units",
-              "what": "Какие службы запущены",
-              "example": "systemctl list-units --type=service"
-            }
-          ]
+          "skill": "Обновления и сортировка по столбцу"
         }
       },
       {
@@ -509,29 +159,7 @@
         "skill": "Вход и права",
         "minutes": 45,
         "linux": {
-          "skill": "Учётные записи и права",
-          "commands": [
-            {
-              "name": "/etc/passwd",
-              "what": "Список учётных записей",
-              "example": "cut -d \":\" -f 1,3,7 /etc/passwd"
-            },
-            {
-              "name": "/etc/group",
-              "what": "Кто в какой группе",
-              "example": "grep \"^sudo\" /etc/group"
-            },
-            {
-              "name": "last",
-              "what": "Кто и когда входил",
-              "example": "last"
-            },
-            {
-              "name": "sudo -l",
-              "what": "Что мне разрешено от root",
-              "example": "sudo -l"
-            }
-          ]
+          "skill": "Учётные записи и права"
         }
       },
       {
@@ -540,24 +168,16 @@
         "skill": "Хеш и шифрование",
         "minutes": 45,
         "linux": {
-          "skill": "Хеши и Base64",
-          "commands": [
-            {
-              "name": "sha256sum",
-              "what": "Посчитать хеш файла",
-              "example": "sha256sum report.sh"
-            },
-            {
-              "name": "sha256sum -c",
-              "what": "Сверить файлы со списком",
-              "example": "sha256sum -c SHA256SUMS"
-            },
-            {
-              "name": "base64 -d",
-              "what": "Прочитать текст в Base64",
-              "example": "base64 -d note.b64"
-            }
-          ]
+          "skill": "Хеши и Base64"
+        }
+      },
+      {
+        "id": "05-law",
+        "title": "Законы: что обязана сделать компания",
+        "skill": "Законы и сроки",
+        "minutes": 40,
+        "linux": {
+          "skill": "Найти личные данные и посчитать людей"
         }
       }
     ]
@@ -573,24 +193,7 @@
         "skill": "Фишинг",
         "minutes": 45,
         "linux": {
-          "skill": "Разбор письма",
-          "commands": [
-            {
-              "name": "grep -E",
-              "what": "Найти любое из нескольких слов",
-              "example": "grep -E \"^(From|Reply-To)\" letter.eml"
-            },
-            {
-              "name": "grep -o",
-              "what": "Показать только совпавшую часть",
-              "example": "grep -o \"to=[^ ]*\" mail.log"
-            },
-            {
-              "name": "grep -oE https?",
-              "what": "Вытащить все ссылки",
-              "example": "grep -oE 'https?://[^\"<> ]+' letter.eml"
-            }
-          ]
+          "skill": "Разбор письма"
         }
       },
       {
@@ -599,19 +202,7 @@
         "skill": "Атаки на пароли",
         "minutes": 45,
         "linux": {
-          "skill": "Журнал входов",
-          "commands": [
-            {
-              "name": "grep -oE \"from [0-9.]+\"",
-              "what": "Вынуть адреса из журнала",
-              "example": "grep -oE \"from [0-9.]+\" auth.log"
-            },
-            {
-              "name": "grep | sort | uniq -c",
-              "what": "Посчитать, кто повторяется",
-              "example": "grep -oE \"from [0-9.]+\" auth.log | sort | uniq -c"
-            }
-          ]
+          "skill": "Журнал входов"
         }
       },
       {
@@ -620,29 +211,7 @@
         "skill": "Вредоносные программы",
         "minutes": 50,
         "linux": {
-          "skill": "Поиск вредоноса на компьютере",
-          "commands": [
-            {
-              "name": "ps aux",
-              "what": "Процессы с нагрузкой",
-              "example": "ps aux"
-            },
-            {
-              "name": "crontab -l",
-              "what": "Задания по расписанию",
-              "example": "crontab -l"
-            },
-            {
-              "name": "ls -la /tmp",
-              "what": "Скрытые файлы во временной папке",
-              "example": "ls -la /tmp"
-            },
-            {
-              "name": "grep -f",
-              "what": "Искать всё из списка",
-              "example": "grep -f iocs.txt hashes.txt"
-            }
-          ]
+          "skill": "Поиск вредоноса на компьютере"
         }
       },
       {
@@ -651,24 +220,7 @@
         "skill": "Сетевые атаки",
         "minutes": 45,
         "linux": {
-          "skill": "Счёт по минутам и подмена ARP",
-          "commands": [
-            {
-              "name": "cut -c",
-              "what": "Вырезать символы по номерам",
-              "example": "cut -c 1-16 arp.log"
-            },
-            {
-              "name": "grep -o \":14:[0-9]*\"",
-              "what": "Вынуть час и минуту",
-              "example": "grep -o \":14:[0-9]*\" access.log"
-            },
-            {
-              "name": "ss -s",
-              "what": "Сводка по соединениям",
-              "example": "ss -s"
-            }
-          ]
+          "skill": "Счёт по минутам и подмена ARP"
         }
       },
       {
@@ -677,19 +229,7 @@
         "skill": "Веб-атаки",
         "minutes": 45,
         "linux": {
-          "skill": "Атаки в журнале сайта",
-          "commands": [
-            {
-              "name": "grep -iE \"a|b\"",
-              "what": "Любое из слов, регистр неважен",
-              "example": "grep -iE \"union|script\" access.log"
-            },
-            {
-              "name": "cut -d '\"'",
-              "what": "Разделитель — кавычка",
-              "example": "cut -d '\"' -f 2 access.log"
-            }
-          ]
+          "skill": "Атаки в журнале сайта"
         }
       },
       {
@@ -698,24 +238,7 @@
         "skill": "Этапы атаки",
         "minutes": 50,
         "linux": {
-          "skill": "Хронология из нескольких журналов",
-          "commands": [
-            {
-              "name": "sort файл файл",
-              "what": "Сложить журналы в один по времени",
-              "example": "sort mail.log host.log net.log"
-            },
-            {
-              "name": "grep -h",
-              "what": "Искать в нескольких файлах без имён",
-              "example": "grep -h sales-04 *.log"
-            },
-            {
-              "name": ">",
-              "what": "Сохранить хронологию",
-              "example": "sort *.log > timeline.txt"
-            }
-          ]
+          "skill": "Хронология из нескольких журналов"
         }
       }
     ]
@@ -723,7 +246,7 @@
   {
     "id": "04-soc",
     "title": "Работа SOC",
-    "about": "Событие, алерт, инцидент, SIEM, IRP, плейбук, эскалация, agent harness, prompt injection",
+    "about": "Событие, алерт, инцидент, SIEM, IRP, плейбук, эскалация, ИИ-агенты, средства защиты, проверка индикаторов",
     "lessons": [
       {
         "id": "01-siem",
@@ -731,24 +254,7 @@
         "skill": "SIEM и правила",
         "minutes": 45,
         "linux": {
-          "skill": "Журнал systemd",
-          "commands": [
-            {
-              "name": "journalctl -u",
-              "what": "Журнал одной службы",
-              "example": "journalctl -u ssh"
-            },
-            {
-              "name": "journalctl -p err",
-              "what": "Только ошибки",
-              "example": "journalctl -p err"
-            },
-            {
-              "name": "journalctl --since",
-              "what": "Записи с нужного времени",
-              "example": "journalctl --since \"1 hour ago\""
-            }
-          ]
+          "skill": "Журнал systemd"
         }
       },
       {
@@ -757,19 +263,7 @@
         "skill": "Разбор алерта",
         "minutes": 45,
         "linux": {
-          "skill": "Очередь алертов в терминале",
-          "commands": [
-            {
-              "name": "grep ФАЙЛ ФАЙЛ",
-              "what": "Искать сразу в нескольких файлах",
-              "example": "grep srv-buh alerts.csv assets.csv"
-            },
-            {
-              "name": "cut -d \",\"",
-              "what": "Поля файла CSV",
-              "example": "cut -d \",\" -f 1,4 alerts.csv"
-            }
-          ]
+          "skill": "Очередь алертов в терминале"
         }
       },
       {
@@ -778,24 +272,7 @@
         "skill": "Реагирование и эскалация",
         "minutes": 50,
         "linux": {
-          "skill": "Сохранить улики",
-          "commands": [
-            {
-              "name": "mkdir -p",
-              "what": "Создать папку вместе с родительскими",
-              "example": "mkdir -p cases/IR-7"
-            },
-            {
-              "name": "cp + sha256sum",
-              "what": "Копия улики и её хеш",
-              "example": "sha256sum auth.log > SHA256SUMS"
-            },
-            {
-              "name": "chmod 400",
-              "what": "Файл только для чтения",
-              "example": "chmod 400 auth.log"
-            }
-          ]
+          "skill": "Сохранить улики"
         }
       },
       {
@@ -804,19 +281,34 @@
         "skill": "ИИ-агенты в SOC",
         "minutes": 40,
         "linux": {
-          "skill": "Журнал действий агента",
-          "commands": [
-            {
-              "name": "grep -v -E",
-              "what": "Всё, кроме разрешённого",
-              "example": "grep -v -E \"search_logs|read_mail\" agent.log"
-            },
-            {
-              "name": "grep -f СПИСОК -v",
-              "what": "Всё, чего нет в списке",
-              "example": "grep -v -f allowed.txt agent.log"
-            }
-          ]
+          "skill": "Журнал действий агента"
+        }
+      },
+      {
+        "id": "05-netdef",
+        "title": "Средства защиты сети",
+        "skill": "Защита сети",
+        "minutes": 45,
+        "linux": {
+          "skill": "Журналы VPN, прокси и IDS"
+        }
+      },
+      {
+        "id": "06-hostdef",
+        "title": "Защита компьютеров и данных",
+        "skill": "EDR, WAF и DLP",
+        "minutes": 45,
+        "linux": {
+          "skill": "Строки до и после находки"
+        }
+      },
+      {
+        "id": "07-intel",
+        "title": "Проверка адресов, доменов и файлов",
+        "skill": "Обогащение алерта",
+        "minutes": 45,
+        "linux": {
+          "skill": "Узнать владельца адреса и возраст домена"
         }
       }
     ]
@@ -832,29 +324,7 @@
         "skill": "Службы systemd",
         "minutes": 45,
         "linux": {
-          "skill": "systemctl и таймеры",
-          "commands": [
-            {
-              "name": "systemctl cat",
-              "what": "Файл настроек службы",
-              "example": "systemctl cat ssh"
-            },
-            {
-              "name": "systemctl list-timers",
-              "what": "Что запустится по расписанию",
-              "example": "systemctl list-timers"
-            },
-            {
-              "name": "systemctl is-enabled",
-              "what": "Включён ли автозапуск",
-              "example": "systemctl is-enabled ssh"
-            },
-            {
-              "name": "ls /etc/systemd/system",
-              "what": "Службы, добавленные вручную",
-              "example": "ls /etc/systemd/system"
-            }
-          ]
+          "skill": "systemctl и таймеры"
         }
       },
       {
@@ -863,24 +333,7 @@
         "skill": "Пакеты и целостность",
         "minutes": 40,
         "linux": {
-          "skill": "dpkg и история apt",
-          "commands": [
-            {
-              "name": "dpkg -S",
-              "what": "Какому пакету принадлежит файл",
-              "example": "dpkg -S /usr/bin/ss"
-            },
-            {
-              "name": "dpkg -V",
-              "what": "Сверить файлы пакета с базой",
-              "example": "dpkg -V iproute2"
-            },
-            {
-              "name": "history.log",
-              "what": "Кто и что ставил через apt",
-              "example": "cat /var/log/apt/history.log"
-            }
-          ]
+          "skill": "dpkg и история apt"
         }
       },
       {
@@ -889,29 +342,7 @@
         "skill": "Журналы Linux",
         "minutes": 50,
         "linux": {
-          "skill": "awk и journalctl",
-          "commands": [
-            {
-              "name": "awk '{print $1}'",
-              "what": "Напечатать нужные столбцы",
-              "example": "awk '{print $1, $3}' auth.log"
-            },
-            {
-              "name": "awk -F, '$5 > 1000'",
-              "what": "Отобрать по числу в столбце",
-              "example": "awk -F, '$5 > 1000' traffic.csv"
-            },
-            {
-              "name": "awk … END",
-              "what": "Посчитать сумму",
-              "example": "awk -F, '{s += $5} END {print s}' traffic.csv"
-            },
-            {
-              "name": "journalctl --since --until",
-              "what": "Записи за промежуток",
-              "example": "journalctl --since \"03:00\" --until \"03:40\""
-            }
-          ]
+          "skill": "awk и journalctl"
         }
       },
       {
@@ -920,29 +351,7 @@
         "skill": "Скрипты bash",
         "minutes": 50,
         "linux": {
-          "skill": "Переменные, for и if",
-          "commands": [
-            {
-              "name": "n=$(команда)",
-              "what": "Сохранить вывод в переменную",
-              "example": "n=$(grep -c Failed auth.log)"
-            },
-            {
-              "name": "for … do … done",
-              "what": "Повторить для каждого",
-              "example": "for ip in $(cat ips.txt); do grep -c $ip auth.log; done"
-            },
-            {
-              "name": "if … then … fi",
-              "what": "Сделать при условии",
-              "example": "if [ \"$n\" -gt 5 ]; then echo много; fi"
-            },
-            {
-              "name": "chmod +x",
-              "what": "Разрешить запуск файла",
-              "example": "chmod +x check.sh"
-            }
-          ]
+          "skill": "Переменные, for и if"
         }
       },
       {
@@ -951,29 +360,7 @@
         "skill": "Разбор сервера",
         "minutes": 60,
         "linux": {
-          "skill": "Полный осмотр",
-          "commands": [
-            {
-              "name": "find -name '*.php'",
-              "what": "Программы там, где их быть не должно",
-              "example": "find /var/www/html/img -name '*.php'"
-            },
-            {
-              "name": "awk -F: '$3 == 0'",
-              "what": "Кто ещё с правами root",
-              "example": "awk -F: '$3 == 0' /etc/passwd"
-            },
-            {
-              "name": "authorized_keys",
-              "what": "Ключи для входа без пароля",
-              "example": "cat ~/.ssh/authorized_keys"
-            },
-            {
-              "name": "ss -tnp",
-              "what": "Кто и куда соединён",
-              "example": "ss -tnp"
-            }
-          ]
+          "skill": "Полный осмотр"
         }
       }
     ]
@@ -989,29 +376,7 @@
         "skill": "Журнал Windows",
         "minutes": 45,
         "linux": {
-          "skill": "jq: чтение JSON",
-          "commands": [
-            {
-              "name": "jq '.Поле'",
-              "what": "Достать поле из JSON",
-              "example": "jq '.EventID' events.json"
-            },
-            {
-              "name": "jq 'select(…)'",
-              "what": "Отобрать записи по условию",
-              "example": "jq 'select(.EventID == 4625)' events.json"
-            },
-            {
-              "name": "jq -r",
-              "what": "Вывести без кавычек",
-              "example": "jq -r '.Computer' events.json"
-            },
-            {
-              "name": "@tsv",
-              "what": "Собрать поля в таблицу",
-              "example": "jq -r '[.EventID, .Computer] | @tsv' events.json"
-            }
-          ]
+          "skill": "jq: чтение JSON"
         }
       },
       {
@@ -1020,19 +385,7 @@
         "skill": "События входа",
         "minutes": 50,
         "linux": {
-          "skill": "jq и подсчёт входов",
-          "commands": [
-            {
-              "name": "jq … and …",
-              "what": "Два условия сразу",
-              "example": "jq 'select(.EventID == 4624 and .LogonType == 10)' logons.json"
-            },
-            {
-              "name": "jq -r … | sort | uniq -c",
-              "what": "Посчитать значения поля",
-              "example": "jq -r '.IpAddress' logons.json | sort | uniq -c"
-            }
-          ]
+          "skill": "jq и подсчёт входов"
         }
       },
       {
@@ -1041,19 +394,7 @@
         "skill": "Active Directory",
         "minutes": 55,
         "linux": {
-          "skill": "jq: кто что изменил",
-          "commands": [
-            {
-              "name": "jq … or …",
-              "what": "Одно из условий",
-              "example": "jq 'select(.EventID == 4720 or .EventID == 4728)' dc.json"
-            },
-            {
-              "name": "jq 'contains'",
-              "what": "Поле содержит текст",
-              "example": "jq 'select(.EventID == 4728 and (.MemberName | contains(\"smirnova\")))' dc.json"
-            }
-          ]
+          "skill": "jq: кто что изменил"
         }
       },
       {
@@ -1062,19 +403,7 @@
         "skill": "Запуск программ",
         "minutes": 50,
         "linux": {
-          "skill": "Расшифровка команд",
-          "commands": [
-            {
-              "name": "base64 -d | iconv",
-              "what": "Прочитать команду PowerShell",
-              "example": "base64 -d cmd.b64 | iconv -f UTF-16LE -t UTF-8"
-            },
-            {
-              "name": "jq 'test'",
-              "what": "Поле подходит под шаблон",
-              "example": "jq 'select(.ParentProcessName | test(\"WINWORD\"))' proc.json"
-            }
-          ]
+          "skill": "Расшифровка команд"
         }
       },
       {
@@ -1083,19 +412,7 @@
         "skill": "Sysmon",
         "minutes": 55,
         "linux": {
-          "skill": "История процесса через jq",
-          "commands": [
-            {
-              "name": "jq -c '{…}'",
-              "what": "Короткая запись из нужных полей",
-              "example": "jq -c '{TimeCreated, EventID, Image}' sysmon.json"
-            },
-            {
-              "name": "jq 'endswith'",
-              "what": "Поле заканчивается текстом",
-              "example": "jq 'select(.Image != null and (.Image | endswith(\"teaupd.exe\")))' sysmon.json"
-            }
-          ]
+          "skill": "История процесса через jq"
         }
       }
     ]
@@ -1111,24 +428,7 @@
         "skill": "Связка журналов",
         "minutes": 50,
         "linux": {
-          "skill": "date и общая хронология",
-          "commands": [
-            {
-              "name": "date -u -d",
-              "what": "Перевести время в UTC",
-              "example": "date -u -d \"2026-12-22T09:13:03+03:00\" +%FT%TZ"
-            },
-            {
-              "name": "cat a b | sort",
-              "what": "Слить журналы по времени",
-              "example": "cat fw.csv mail.csv | sort"
-            },
-            {
-              "name": "cut -d, -f2-",
-              "what": "Все столбцы со второго",
-              "example": "cut -d, -f2- fw.csv"
-            }
-          ]
+          "skill": "date и общая хронология"
         }
       },
       {
@@ -1137,29 +437,7 @@
         "skill": "Анализ трафика",
         "minutes": 55,
         "linux": {
-          "skill": "tshark и фильтры",
-          "commands": [
-            {
-              "name": "tshark -r",
-              "what": "Прочитать запись трафика",
-              "example": "tshark -r office.pcap"
-            },
-            {
-              "name": "tshark -Y",
-              "what": "Показать пакеты по фильтру",
-              "example": "tshark -r office.pcap -Y \"dns\""
-            },
-            {
-              "name": "-T fields -e",
-              "what": "Вывести только поля",
-              "example": "tshark -r office.pcap -Y dns -T fields -e dns.qry.name"
-            },
-            {
-              "name": "-q -z conv,ip",
-              "what": "Кто с кем говорил",
-              "example": "tshark -r office.pcap -q -z conv,ip"
-            }
-          ]
+          "skill": "tshark и фильтры"
         }
       },
       {
@@ -1168,24 +446,7 @@
         "skill": "Трафик заражения",
         "minutes": 55,
         "linux": {
-          "skill": "tshark: файл, маяк, выгрузка",
-          "commands": [
-            {
-              "name": "http.request",
-              "what": "Что скачивали",
-              "example": "tshark -r infection.pcap -Y http.request -T fields -e http.host -e http.request.uri"
-            },
-            {
-              "name": "http.file_data",
-              "what": "Первые байты файла",
-              "example": "tshark -r infection.pcap -Y http.content_type -T fields -e http.content_type -e http.file_data"
-            },
-            {
-              "name": "awk '{print $1 - p; p = $1}'",
-              "what": "Промежутки между событиями",
-              "example": "awk '{print $1 - p; p = $1}' times.txt"
-            }
-          ]
+          "skill": "tshark: файл, маяк, выгрузка"
         }
       },
       {
@@ -1194,24 +455,7 @@
         "skill": "Отчёт",
         "minutes": 60,
         "linux": {
-          "skill": "Сборка отчёта",
-          "commands": [
-            {
-              "name": "sha256sum -c",
-              "what": "Проверить, что улики не менялись",
-              "example": "sha256sum -c SHA256SUMS"
-            },
-            {
-              "name": "grep -ohE",
-              "what": "Достать только совпадения",
-              "example": "grep -ohE \"203\\.0\\.113\\.[0-9]+\" timeline.csv"
-            },
-            {
-              "name": "grep -c '^## '",
-              "what": "Посчитать разделы отчёта",
-              "example": "grep -c '^## ' report.md"
-            }
-          ]
+          "skill": "Сборка отчёта"
         }
       }
     ]
@@ -1227,39 +471,7 @@
         "skill": "Git",
         "minutes": 45,
         "linux": {
-          "skill": "git add, commit, log, diff",
-          "commands": [
-            {
-              "name": "git status",
-              "what": "Что изменилось",
-              "example": "git status"
-            },
-            {
-              "name": "git add",
-              "what": "Выбрать файлы для снимка",
-              "example": "git add report.md"
-            },
-            {
-              "name": "git commit -m",
-              "what": "Сделать снимок с подписью",
-              "example": "git commit -m \"Добавлен разбор SSH\""
-            },
-            {
-              "name": "git log --oneline",
-              "what": "История коротко",
-              "example": "git log --oneline"
-            },
-            {
-              "name": "git diff",
-              "what": "Что поменялось в тексте",
-              "example": "git diff"
-            },
-            {
-              "name": "git restore",
-              "what": "Вернуть файл к снимку",
-              "example": "git restore report.md"
-            }
-          ]
+          "skill": "git add, commit, log, diff"
         }
       },
       {
@@ -1268,39 +480,7 @@
         "skill": "GitHub",
         "minutes": 50,
         "linux": {
-          "skill": "clone, ветки, push",
-          "commands": [
-            {
-              "name": "git clone",
-              "what": "Скачать репозиторий с историей",
-              "example": "git clone https://github.example/student/soc-notes.git"
-            },
-            {
-              "name": "git switch -c",
-              "what": "Новая ветка",
-              "example": "git switch -c fix-time"
-            },
-            {
-              "name": "git merge",
-              "what": "Влить ветку в текущую",
-              "example": "git merge fix-time"
-            },
-            {
-              "name": "git remote -v",
-              "what": "Куда отправляем",
-              "example": "git remote -v"
-            },
-            {
-              "name": "git push -u origin main",
-              "what": "Первая отправка ветки",
-              "example": "git push -u origin main"
-            },
-            {
-              "name": "git log -p",
-              "what": "История вместе с текстом правок",
-              "example": "git log -p"
-            }
-          ]
+          "skill": "clone, ветки, push"
         }
       },
       {
@@ -1309,24 +489,7 @@
         "skill": "Портфолио",
         "minutes": 60,
         "linux": {
-          "skill": "Проверка перед публикацией",
-          "commands": [
-            {
-              "name": "grep -rn",
-              "what": "Искать во всех файлах папки",
-              "example": "grep -rniE \"password|token|пароль\" ."
-            },
-            {
-              "name": "grep -L",
-              "what": "Файлы, где текста нет (в Kali)",
-              "example": "grep -L \"## Чего не знаю\" cases/*.md"
-            },
-            {
-              "name": "git remote add",
-              "what": "Подключить адрес репозитория",
-              "example": "git remote add origin https://github.example/student/soc-notes.git"
-            }
-          ]
+          "skill": "Проверка перед публикацией"
         }
       }
     ]
@@ -1348,24 +511,7 @@
         "skill": "Основы Python",
         "minutes": 50,
         "linux": {
-          "skill": "Запуск программ Python",
-          "commands": [
-            {
-              "name": "python3 файл.py",
-              "what": "Выполнить программу",
-              "example": "python3 hello.py"
-            },
-            {
-              "name": "python3",
-              "what": "Режим вопрос-ответ, выход — exit()",
-              "example": "python3"
-            },
-            {
-              "name": "python3 -m venv",
-              "what": "Отдельная папка для библиотек",
-              "example": "python3 -m venv ~/venv"
-            }
-          ]
+          "skill": "Запуск программ Python"
         }
       },
       {
@@ -1374,19 +520,7 @@
         "skill": "Python для журналов",
         "minutes": 55,
         "linux": {
-          "skill": "Свои программы для журналов",
-          "commands": [
-            {
-              "name": "python3 top.py",
-              "what": "Программа для журнала вместо длинного конвейера",
-              "example": "python3 top.py"
-            },
-            {
-              "name": "python3 x.py > отчёт",
-              "what": "Сохранить вывод программы",
-              "example": "python3 alert.py > alerts.txt"
-            }
-          ]
+          "skill": "Свои программы для журналов"
         }
       },
       {
@@ -1395,29 +529,7 @@
         "skill": "CTF и план",
         "minutes": 60,
         "linux": {
-          "skill": "Мини-CTF: все команды курса",
-          "commands": [
-            {
-              "name": "ls -la",
-              "what": "Показать скрытое",
-              "example": "ls -la"
-            },
-            {
-              "name": "find . -name",
-              "what": "Искать в глубине",
-              "example": "find . -name \"*.key\""
-            },
-            {
-              "name": "base64 -d",
-              "what": "Раскодировать",
-              "example": "base64 -d note.txt"
-            },
-            {
-              "name": "strings",
-              "what": "Текст внутри двоичного файла (в Kali)",
-              "example": "strings program | grep SOC"
-            }
-          ]
+          "skill": "Мини-CTF: все команды курса"
         }
       }
     ]

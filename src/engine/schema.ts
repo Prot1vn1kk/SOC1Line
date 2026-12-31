@@ -155,6 +155,13 @@ export const lessonSchema = z.object({
   practice: z.array(z.discriminatedUnion('type', [matchSchema, casesSchema, subnetSchema, orderSchema, eventsSchema, cardSchema])).min(1),
   lab: labSchema,
   explain: z.object({ prompt: text, reference: text, checklist: z.array(text).min(2) }),
+  /** Практическое применение: случай с работы, польза в обычной жизни и дело на сегодня. */
+  life: z.strictObject({
+    work: z.strictObject({ situation: z.string().min(60), action: z.string().min(60), result: z.string().min(40) }),
+    home: z.string().min(60),
+    /** Что сделать самому за несколько минут. Показывается в итоге урока. */
+    today: z.string().min(40),
+  }),
   /** Настоящие команды для виртуальной машины. */
   vm: z
     .object({
@@ -181,14 +188,27 @@ export const modulesSchema = z.array(
         title: text,
         skill: text,
         minutes: z.number().int().min(5).max(60),
-        /** Чему учит шаг «Linux» и какие команды в нём новые. */
-        linux: z.object({
-          skill: text,
-          commands: z.array(z.object({ name: text, what: text, example: text })).min(1),
-        }),
+        /** Чему учит шаг «Linux». Сами команды — в commands.json. */
+        linux: z.strictObject({ skill: text }),
       }),
     ),
   }),
+)
+
+/** Новые команды каждого урока: «модуль/урок» → список. */
+export const commandsSchema = z.record(
+  z.string(),
+  z
+    .array(
+      z.strictObject({
+        name: text,
+        what: text,
+        example: text,
+        parts: z.array(z.tuple([text, text])).min(1).optional(),
+        use: z.string().min(30),
+      }),
+    )
+    .min(1),
 )
 
 export type Question = z.infer<typeof questionSchema>

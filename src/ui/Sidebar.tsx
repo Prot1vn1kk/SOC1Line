@@ -2,14 +2,11 @@ import { Link, NavLink } from 'react-router'
 import { allLessons, extras, modules, readyIds } from '../engine/content'
 import { DAILY_GOAL, dueReviews, localDay, moduleOpen, skillScore, streak, testPassed } from '../engine/progress'
 import { useProgress } from '../storage/store'
-import { useSync } from '../storage/sync'
 import { plural } from './bits'
-
 
 /** Боковое меню для широкого экрана. На телефоне скрыто, там работает нижняя панель. */
 export function Sidebar() {
   const p = useProgress()
-  const guest = useSync().status === 'off'
   const due = dueReviews(p, localDay()).length
   const days = streak(p, localDay())
   return (
@@ -42,9 +39,6 @@ export function Sidebar() {
           </li>
           <li>
             <NavLink to="/progress">Прогресс</NavLink>
-          </li>
-          <li>
-            <NavLink to="/account">{guest ? 'Войти' : 'Аккаунт'}</NavLink>
           </li>
         </ul>
         {modules

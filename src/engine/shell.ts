@@ -76,7 +76,7 @@ const HELP: Record<string, string> = {
   diff: 'diff СТАРЫЙ НОВЫЙ — показать разные строки: < есть только в первом файле, > только во втором',
   echo: 'echo ТЕКСТ — напечатать текст; echo ТЕКСТ > ФАЙЛ — записать в файл',
   find: "find ПАПКА -name '*.log' — найти файлы по имени; -type f — только файлы; -perm 777 — по правам; -user ИМЯ — по владельцу",
-  grep: 'grep ТЕКСТ ФАЙЛ — строки, где есть этот текст; -i без учёта регистра, -c посчитать, -v строки без него, -n с номерами, -o только совпавшая часть, -E сложный шаблон, -f СПИСОК искать всё из файла, -A 2 и ещё 2 строки после, -B 2 — до, -r во всех файлах папки, -q ничего не печатать, только проверить',
+  grep: 'grep ТЕКСТ ФАЙЛ — строки, где есть этот текст; -i без учёта регистра, -c посчитать, -v строки без него, -n с номерами, -l только имена файлов, -o только совпавшая часть, -E сложный шаблон, -f СПИСОК искать всё из файла, -A 2 и ещё 2 строки после, -B 2 — до, -r во всех файлах папки, -q ничего не печатать, только проверить',
   head: 'head -n 5 ФАЙЛ — первые 5 строк',
   kill: 'kill PID — попросить процесс завершиться',
   ls: 'ls ПАПКА — список файлов; -l подробно, -a вместе со скрытыми',
@@ -830,7 +830,7 @@ const COMMANDS: Record<string, Command> = {
   },
   grep: (ctx, args, stdin) => {
     const { flags, values, rest } = parse(args, 'efABC')
-    only('grep', flags, 'ivcnEwohqrR')
+    only('grep', flags, 'ivcnEwohqrRl')
     // -f: каждая строка файла — отдельный шаблон.
     const list = values.f === undefined ? undefined : lines(readFile(ctx, 'grep', values.f)).join('\n')
     const pattern = list ?? values.e ?? rest.shift()
@@ -858,6 +858,7 @@ const COMMANDS: Record<string, Command> = {
         .filter(([l]) => l.search(re) !== -1 !== flags.has('v'))
       hits += found.length
       const prefix = (texts.length > 1 || deep) && !flags.has('h') ? `${file}:` : ''
+      if (flags.has('l')) return found.length ? [file || '(standard input)'] : []
       if (flags.has('c')) return [prefix + found.length]
       if (flags.has('o')) return found.flatMap(([l, n]) => (l.match(re) ?? []).filter(Boolean).map((x) => prefix + (flags.has('n') ? `${n}:` : '') + x))
       const [before, later] = [Number(values.B ?? values.C ?? 0), Number(values.A ?? values.C ?? 0)]

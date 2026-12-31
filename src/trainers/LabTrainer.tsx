@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { passed, prompt, run, shellAfter, type Lab, type Shell } from '../engine/shell'
+import type { CommandInfo } from '../engine/usage'
 import { Verdict } from '../ui/bits'
+import { CommandHints } from '../ui/Commands'
 import { Terminal, type Entry } from './Terminal'
 
 interface Props {
@@ -10,9 +12,11 @@ interface Props {
   onSolve: (id: string, clean: boolean) => void
   /** Повторение: показать одно задание, остальные считать сделанными. */
   only?: number
+  /** Шпаргалка рядом с заданием. На повторении её нет: там команду вспоминают. */
+  commands?: CommandInfo[]
 }
 
-export function LabTrainer({ lab, solved, onSolve, only }: Props) {
+export function LabTrainer({ lab, solved, onSolve, only, commands }: Props) {
   const missions = only === undefined ? lab.missions : lab.missions.slice(only, only + 1)
   const doneCount = missions.filter((m) => m.id in solved).length
   const current = missions.find((m) => !(m.id in solved))
@@ -79,6 +83,7 @@ export function LabTrainer({ lab, solved, onSolve, only }: Props) {
               <b>Все задания выполнены.</b> Терминал остаётся открытым, можно пробовать дальше.
             </p>
           )}
+          {commands && <CommandHints list={commands} />}
           {doneCount > 0 && only === undefined && (
             <details className="done-list">
               <summary>Выполнено: {doneCount}</summary>
